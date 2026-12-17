@@ -259,7 +259,15 @@ export const NOT_FOUND_ROUTE = {
   noindex: true,
 }
 
-const BY_PATH = new Map(ROUTES.map((r) => [r.path, r]))
+/** Client portal + admin panel: prerendered as noindex shells, never in the sitemap. */
+export const PRIVATE_ROUTES = [
+  { path: '/login', title: 'Sign In | AE Seller Client Portal', description: 'Sign in to the AE Seller client portal to see your messages and replies from our team.', name: 'Sign In', noindex: true },
+  { path: '/signup', title: 'Create Account | AE Seller Client Portal', description: 'Create an AE Seller client portal account to message our team and track replies.', name: 'Create Account', noindex: true },
+  { path: '/account', title: 'My Account | AE Seller Client Portal', description: 'Your AE Seller client portal: messages, replies and profile.', name: 'My Account', noindex: true },
+  { path: '/admin', title: 'Admin Panel | AE Seller', description: 'AE Seller admin panel.', name: 'Admin Panel', noindex: true },
+]
+
+const BY_PATH = new Map([...ROUTES, ...PRIVATE_ROUTES].map((r) => [r.path, r]))
 
 function normalizePath(p) {
   if (!p) return '/'

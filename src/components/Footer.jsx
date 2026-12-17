@@ -79,6 +79,7 @@ export default function Footer() {
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms of Service</Link>
             <Link to="/sitemap">Sitemap</Link>
+            <Link to="/login" rel="nofollow">Client Login</Link>
           </div>
         </div>
       </div>

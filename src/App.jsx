@@ -59,6 +59,9 @@ import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import Sitemap from './pages/Sitemap'
 import NotFound from './pages/NotFound'
+import Login from './pages/portal/Login'
+import Account from './pages/portal/Account'
+import Admin from './pages/portal/Admin'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -127,6 +130,10 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/sitemap" element={<Sitemap />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Login />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <ServiceExtras />

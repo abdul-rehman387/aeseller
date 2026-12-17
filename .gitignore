@@ -35,3 +35,8 @@ seo-reports/
 
 .env
 node_modules/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+.env.local

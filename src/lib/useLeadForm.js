@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { getAccessToken } from './supabase'
 
 // Visually hidden but still in the DOM, so bots fill it and humans don't.
 const HONEYPOT_STYLE = {
@@ -23,7 +24,7 @@ const FALLBACK_ERROR =
  * Posts to the Supabase `lead` Edge Function (see supabase/functions/lead) with a
  * honeypot field and the time spent on the form for basic spam filtering.
  */
-export default function useLeadForm(formName, initial) {
+export default function useLeadForm(formName, initial, extra) {
   const [form, setForm] = useState(initial)
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
@@ -42,13 +43,15 @@ export default function useLeadForm(formName, initial) {
     setStatus('sending')
     setError('')
     try {
+      // Signed-in clients: link the message to their account so it shows in their portal.
+      const token = await getAccessToken().catch(() => null)
       const res = await fetch(LEAD_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({
           ...form,
           form: formName,
-          page: window.location.pathname,
+          page: extra?.page || window.location.pathname,
           website: honeypotRef.current?.value || '',
           elapsedMs: Date.now() - startedAt.current,
         }),
@@ -62,7 +65,16 @@ export default function useLeadForm(formName, initial) {
     }
   }
 
+  // Clear the form for another message (used by the client portal).
+  const reset = (next = initial) => {
+    setForm(next)
+    setStatus('idle')
+    setError('')
+    startedAt.current = Date.now()
+  }
+
   return {
+    reset,
     form,
     onChange,
     onSubmit,

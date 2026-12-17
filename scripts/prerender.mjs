@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const ssrEntry = path.join(root, 'dist-ssr', 'entry-server.js')
 
-const { render, ROUTES, NOT_FOUND_ROUTE, getSeo, buildHeadTags } = await import(pathToFileURL(ssrEntry).href)
+const { render, ROUTES, PRIVATE_ROUTES, NOT_FOUND_ROUTE, getSeo, buildHeadTags } = await import(pathToFileURL(ssrEntry).href)
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 
 const escapeAttr = (s) =>
@@ -51,7 +51,8 @@ function fileFor(routePath) {
 }
 
 let count = 0
-for (const route of ROUTES) {
+// Portal pages (/login, /account, /admin...) get a noindex shell; they stay out of the sitemap.
+for (const route of [...ROUTES, ...PRIVATE_ROUTES]) {
   const out = fileFor(route.path)
   fs.mkdirSync(path.dirname(out), { recursive: true })
   fs.writeFileSync(out, page(route.path, getSeo(route.path)))
@@ -79,4 +80,4 @@ const sitemap = [
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
 
 fs.rmSync(path.join(root, 'dist-ssr'), { recursive: true, force: true })
-console.log(`Prerendered ${count} pages + 404.html, wrote sitemap.xml`)
+console.log(`Prerendered ${count} pages (${PRIVATE_ROUTES.length} noindex portal pages) + 404.html, wrote sitemap.xml`)

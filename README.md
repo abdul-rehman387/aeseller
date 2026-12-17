@@ -53,6 +53,30 @@ npx supabase functions deploy lead --no-verify-jwt
 Never commit the Supabase secret key or SMTP password. View leads in the Supabase dashboard > Table Editor > `leads`
 (`email_status` shows whether the email was sent).
 
+## Client portal and admin panel
+
+Login uses Supabase Auth (email or username + password). Pages (noindex, not in the sitemap):
+
+| URL | Who | What |
+|---|---|---|
+| `/login`, `/signup` | everyone | Sign in, create an account, reset password |
+| `/account` | signed-in clients | Send messages, see AE Seller's replies, edit profile, change password |
+| `/admin` | admins | Overview, all website messages (search, status, reply, notes, delete), clients and admin roles |
+
+Database: `supabase/migrations/20261218000000_portal.sql` (profiles with `role`, `lead_messages` threads,
+Row Level Security so clients only see their own data and only admins see everything).
+
+**First admin:** in Supabase > Authentication > Users > *Add user*, create `contact@aeseller.com` with a password and
+tick *Auto Confirm User*, then run `npx supabase db push` (the migration promotes that email). Later admins:
+promote them in the admin panel (*Clients & admins*), or in the SQL editor:
+`update public.profiles set role = 'admin' where email = 'name@example.com';`
+
+**Easy sign-up (no confirmation email):** Supabase > Authentication > Sign In / Providers > Email > turn off
+*Confirm email*. Leave it on if you want to be sure every client owns their email address.
+
+**Password reset links:** Supabase > Authentication > URL Configuration: Site URL `https://aeseller.com`, and add
+`https://aeseller.com/**` and `http://localhost:5173/**` to Redirect URLs.
+
 ## Deploying
 
 Pushing to `main` builds and deploys hosting via `.github/workflows/firebase-hosting-merge.yml`.

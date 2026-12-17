@@ -8,13 +8,15 @@
 // Secrets (supabase secrets set ...): SMTP_HOST, SMTP_USER, SMTP_PASS, optional SMTP_PORT (465),
 // LEAD_TO, SMTP_FROM. SUPABASE_URL and the secret/service key are injected by Supabase.
 // Without SMTP secrets, leads are still saved (email_status = 'skipped').
+// If the visitor is signed in (Authorization: Bearer <access token>), the lead is linked to their
+// login so it appears in their client portal.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import nodemailer from 'npm:nodemailer@6'
 
 const GENERIC_ERROR =
   "We couldn't send your message right now. Please try again, or email contact@aeseller.com directly."
 const MIN_FILL_MS = 2500 // faster than a person can fill the form: treat as a bot
-const FORMS = new Set(['quote', 'consult', 'home', 'contact'])
+const FORMS = new Set(['quote', 'consult', 'home', 'contact', 'portal'])
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const ALLOWED_ORIGINS = [
@@ -86,9 +88,22 @@ Deno.serve(async (req) => {
   if (!lead.name) return json(400, { ok: false, error: 'Please enter your name.' })
   if (!EMAIL_RE.test(lead.email)) return json(400, { ok: false, error: 'Please enter a valid email address.' })
 
-  // 1. Save to the database first, so a lead is never lost if email fails.
   const db = createClient(env('SUPABASE_URL'), serviceKey(), { auth: { persistSession: false } })
-  const { data: row, error: dbError } = await db.from('leads').insert(lead).select('id').single()
+
+  // Signed-in client? Link the lead to their account.
+  let userId: string | null = null
+  const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
+  if (token.split('.').length === 3) {
+    const { data } = await db.auth.getUser(token)
+    userId = data?.user?.id ?? null
+  }
+
+  // 1. Save to the database first, so a lead is never lost if email fails.
+  const { data: row, error: dbError } = await db
+    .from('leads')
+    .insert({ ...lead, user_id: userId })
+    .select('id')
+    .single()
   if (dbError) console.error('lead insert failed', dbError)
 
   // 2. Email it.
@@ -107,6 +122,7 @@ Deno.serve(async (req) => {
       `Phone:   ${lead.phone || '-'}`,
       `Service: ${lead.service || '-'}`,
       `Page:    ${lead.page || '-'}`,
+      userId ? 'Account: registered client (reply in the admin panel)' : '',
       row ? `Lead #:  ${row.id}` : '',
       '',
       lead.message || '(no message)',
