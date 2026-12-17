@@ -10,12 +10,17 @@ const HONEYPOT_STYLE = {
   overflow: 'hidden',
 }
 
+// Supabase Edge Function (supabase/functions/lead): saves the lead to the `leads` table
+// and emails it to contact@aeseller.com. Override with VITE_LEAD_ENDPOINT if needed.
+const LEAD_ENDPOINT =
+  import.meta.env.VITE_LEAD_ENDPOINT || 'https://bmsmomoaagrzmozayoqt.supabase.co/functions/v1/lead'
+
 const FALLBACK_ERROR =
   "We couldn't send your message right now. Please try again, or email contact@aeseller.com directly."
 
 /**
  * Shared state + submit logic for every lead form on the site.
- * Posts to /api/lead (Firebase Function, see functions/index.js) with a
+ * Posts to the Supabase `lead` Edge Function (see supabase/functions/lead) with a
  * honeypot field and the time spent on the form for basic spam filtering.
  */
 export default function useLeadForm(formName, initial) {
@@ -37,7 +42,7 @@ export default function useLeadForm(formName, initial) {
     setStatus('sending')
     setError('')
     try {
-      const res = await fetch('/api/lead', {
+      const res = await fetch(LEAD_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

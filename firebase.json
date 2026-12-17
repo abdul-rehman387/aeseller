@@ -50,15 +50,6 @@
         "type": 301
       }
     ],
-    "rewrites": [
-      {
-        "source": "/api/lead",
-        "function": {
-          "functionId": "lead",
-          "region": "us-central1"
-        }
-      }
-    ],
     "headers": [
       {
         "source": "/assets/**",
@@ -88,16 +79,5 @@
         ]
       }
     ]
-  },
-  "functions": [
-    {
-      "source": "functions",
-      "codebase": "default",
-      "ignore": [
-        "node_modules",
-        ".git",
-        "*.local"
-      ]
-    }
-  ]
+  }
 }

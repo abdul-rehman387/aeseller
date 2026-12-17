@@ -11,8 +11,8 @@ How search-engine metadata, prerendering, sitemaps and monitoring work on aesell
 | Article meta | `src/data/blogPosts.js` | `metaDescription` per article (120-160 chars); falls back to the card text. |
 | SSR entry | `src/entry-server.jsx` | Renders the app with `StaticRouter` at build time. |
 | Prerender | `scripts/prerender.mjs` | Writes `dist/<route>.html` (real content + head), `404.html`, `sitemap.xml`. `robots.txt` is static in `public/`. |
-| Hosting | `firebase.json`, `.firebaserc` | Firebase Hosting: clean URLs, no trailing slash, real 404s, 301s for legacy equivalents, `/api/lead` -> Cloud Function. |
-| Lead form API | `functions/index.js` | `lead` function (us-central1): validates the contact/quote forms, drops spam (honeypot + timing), emails the lead via SMTP. |
+| Hosting | `firebase.json`, `.firebaserc` | Firebase Hosting: clean URLs, no trailing slash, real 404s, 301s for legacy equivalents |
+| Lead form API | `supabase/functions/lead/index.ts` | Supabase Edge Function: validates the forms, drops spam (honeypot + timing), saves to the `leads` table, emails contact@aeseller.com via SMTP. |
 
 `npm run build` = client build -> SSR build -> prerender. The browser hydrates the prerendered HTML (`src/main.jsx`).
 
@@ -61,10 +61,9 @@ Manual deploy instead: `npm run build && npx firebase-tools deploy --only hostin
 
 **www certificate:** as of 2026-12-17 `https://www.aeseller.com` fails TLS (no certificate). Fix with step 3 above (add `www` as a redirect domain), otherwise links to www lose their value.
 
-**Lead form function** (needs the Blaze plan; Cloud Functions are not available on Spark):
-1. `npx firebase-tools functions:secrets:set SMTP_HOST` (repeat for `SMTP_USER`, `SMTP_PASS`); `SMTP_PORT` and `LEAD_TO` are params asked for at deploy.
-2. `cd functions && npm install && cd .. && npx firebase-tools deploy --only functions`.
-3. Submit the contact form once and confirm the email arrives. Until this is deployed, `/api/lead` returns 404 and forms fail.
+**Lead forms (Supabase project `bmsmomoaagrzmozayoqt`):** see "Lead forms" in README.md for the one-time
+`npx supabase` setup (link, `db push`, SMTP secrets, `functions deploy lead --no-verify-jwt`). Submit the contact form
+once and confirm the row appears in the `leads` table and the email arrives.
 
 ## Search Console API setup (owner)
 
@@ -83,7 +82,7 @@ Source rebuilt from the live 2026-11-20 deployment (the October code in git was 
 
 **Added**
 - POS Software and ERP Software pages (`/pos-software`, `/erp-software`) with Service + FAQ schema.
-- `Seo.jsx`, `ServiceExtras`, `HeroCtas`, `WhatsAppFloat`, `useLeadForm` (posts to `/api/lead`), `functions/` lead email function.
+- `Seo.jsx`, `ServiceExtras`, `HeroCtas`, `WhatsAppFloat`, `useLeadForm` (posts to the Supabase `lead` Edge Function, which saves to the `leads` table and emails contact@aeseller.com).
 - Self-hosted fonts (`public/fonts`), responsive WebP portfolio mockups.
 - `metaDescription` for all 9 articles (were 80-98 chars, now 140-154).
 - Office addresses (Coquitlam, Karachi) as `PostalAddress` in Organization JSON-LD.

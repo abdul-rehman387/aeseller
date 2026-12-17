@@ -1,0 +1,6 @@
+# Supabase CLI config for aeseller.com (project ref bmsmomoaagrzmozayoqt).
+project_id = "aeseller"
+
+[functions.lead]
+# Public website form: visitors are not signed in, so no JWT is required.
+verify_jwt = false

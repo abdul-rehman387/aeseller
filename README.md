@@ -37,19 +37,21 @@ In the browser, `src/main.jsx` hydrates the prerendered markup.
 ## Lead forms
 
 All forms (quote modal, consult form, home and contact pages) use `src/lib/useLeadForm.js`, which posts
-JSON to `/api/lead`. `firebase.json` rewrites that path to the `lead` Cloud Function in `functions/`,
-which emails the lead over SMTP.
+JSON to the Supabase Edge Function `lead` (`supabase/functions/lead/index.ts`). It saves every lead to the
+`leads` table (`supabase/migrations/`) and emails it to contact@aeseller.com over SMTP.
 
-One-time setup, then deploy:
+One-time setup (Supabase CLI: `npx supabase ...`):
 
 ```bash
-cd functions && npm install && cd ..
-firebase functions:secrets:set SMTP_HOST
-firebase functions:secrets:set SMTP_USER
-firebase functions:secrets:set SMTP_PASS
-# optional, in functions/.env: SMTP_PORT=465  LEAD_TO=contact@aeseller.com
-firebase deploy --only functions
+npx supabase login
+npx supabase link --project-ref bmsmomoaagrzmozayoqt
+npx supabase db push                       # creates the leads table
+npx supabase secrets set SMTP_HOST=smtp.hostinger.com SMTP_PORT=465 SMTP_USER=contact@aeseller.com SMTP_PASS=...
+npx supabase functions deploy lead --no-verify-jwt
 ```
+
+Never commit the Supabase secret key or SMTP password. View leads in the Supabase dashboard > Table Editor > `leads`
+(`email_status` shows whether the email was sent).
 
 ## Deploying
 
