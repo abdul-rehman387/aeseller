@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Droplet, Landmark, Monitor, TrendingUp } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Droplet, h: 'Liquidity Protocols', p: 'AMMs and liquidity pools designed for capital efficiency and minimal slippage.' },
@@ -124,7 +124,7 @@ export default function DefiPlatforms() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=700&q=80" alt="DeFi platform development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=700&q=80&auto=format" alt="DeFi platform development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function DefiPlatforms() {
         </div>
       </div>
 
-      <PricingSection
-        title="DeFi Platform Investment Plans"
-        subtitle="Transparent packages for protocol MVPs, full platform builds, and ongoing audits. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function DefiPlatforms() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Building the Next DeFi Protocol?</h2>
               <p>Tell us about your protocol design and we'll map an architecture built for liquidity and security.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

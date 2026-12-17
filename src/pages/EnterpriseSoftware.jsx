@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Building, Link2, Lock, Settings } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Building, h: 'ERP & Internal Systems', p: 'Custom ERP, HR, and operations platforms built around how your teams actually work - not a rigid off-the-shelf template.' },
@@ -124,7 +124,7 @@ export default function EnterpriseSoftware() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1573164574572-cb89e39749b4?w=700&q=80" alt="Enterprise software team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1573164574572-cb89e39749b4?w=700&q=80&auto=format" alt="Enterprise software team" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function EnterpriseSoftware() {
         </div>
       </div>
 
-      <PricingSection
-        title="Enterprise Software Investment Plans"
-        subtitle="Transparent packages for internal tools, ERPs, and multi-tenant platforms - from a focused module to a full enterprise build. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function EnterpriseSoftware() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Modernize Your Operations?</h2>
               <p>Tell us what's slowing your teams down and we'll map a path to a system that scales with you.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

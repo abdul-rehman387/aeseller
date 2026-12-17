@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Cloud, Link2, RefreshCw, Search } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Search, h: 'Legacy Code Audits', p: 'Deep-dive assessments that map technical debt, security gaps, and modernization priorities before a single line changes.' },
@@ -125,7 +125,7 @@ export default function LegacyModernization() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=700&q=80" alt="Legacy system modernization" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=700&q=80&auto=format" alt="Legacy system modernization" loading="lazy" />
             </div>
           </div>
         </div>
@@ -142,11 +142,6 @@ export default function LegacyModernization() {
         </div>
       </div>
 
-      <PricingSection
-        title="Legacy Modernization Investment Plans"
-        subtitle="Transparent packages for audits, phased migrations, and full re-platforming - scoped around your risk tolerance and timeline. Every engagement starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -154,10 +149,10 @@ export default function LegacyModernization() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Retire Your Legacy Risk?</h2>
               <p>Tell us what system is holding you back and we'll map a modernization path that doesn't put the business on hold.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1587560699334-cc4ff634909a?w=800&q=80" alt="Server infrastructure" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1587560699334-cc4ff634909a?w=800&q=80&auto=format" alt="Server infrastructure" loading="lazy" />
             </div>
           </div>
         </div>

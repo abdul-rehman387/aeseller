@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, MessageCircle, Palette, Ruler, Target } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Target, h: 'Brand Positioning', p: 'Clear, differentiated positioning based on real competitive research, not internal opinion.' },
@@ -124,7 +124,7 @@ export default function BrandStrategy() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1620325867502-221cfb5faa5f?w=700&q=80" alt="Brand strategy workshop" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1620325867502-221cfb5faa5f?w=700&q=80&auto=format" alt="Brand strategy workshop" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function BrandStrategy() {
         </div>
       </div>
 
-      <PricingSection
-        title="Brand Strategy Investment Plans"
-        subtitle="Transparent packages for positioning workshops, full identity systems, and brand rollout support. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function BrandStrategy() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Time to Define Your Brand?</h2>
               <p>Tell us where your brand feels inconsistent today and we'll map a strategy to fix it everywhere at once.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

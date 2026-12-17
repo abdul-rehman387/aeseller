@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Building2, ClipboardList, Repeat, Shield } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Repeat, h: 'Pipeline Automation', p: 'Build, test, and deploy pipelines that run on every commit, not just when someone remembers to.' },
@@ -124,7 +124,7 @@ export default function AzureDevOps() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=700&q=80" alt="Azure DevOps pipeline" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=700&q=80&auto=format" alt="Azure DevOps pipeline" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function AzureDevOps() {
         </div>
       </div>
 
-      <PricingSection
-        title="Azure DevOps Investment Plans"
-        subtitle="Transparent packages for pipeline builds, migrations, and ongoing DevOps support. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function AzureDevOps() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Tired of Manual Releases?</h2>
               <p>Tell us how your team ships today and we'll map a pipeline that gets code to production safely, automatically.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

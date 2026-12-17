@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Fuel, Link2, ScrollText, Search } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: ScrollText, h: 'Custom Contract Development', p: 'Solidity and Rust contracts built around your exact business logic, not a copy-pasted template.' },
@@ -124,7 +124,7 @@ export default function SmartContracts() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=700&q=80" alt="Smart contract development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=700&q=80&auto=format" alt="Smart contract development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function SmartContracts() {
         </div>
       </div>
 
-      <PricingSection
-        title="Smart Contract Investment Plans"
-        subtitle="Transparent packages for single contracts, full protocol builds, and security audits. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function SmartContracts() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Put Value On-Chain?</h2>
               <p>Tell us what your contract needs to do and we'll map an architecture built to survive an audit.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

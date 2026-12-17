@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Cloud, DollarSign, Lock, TrendingUp } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Cloud, h: 'Infrastructure as Code', p: 'Terraform and CloudFormation templates so every environment is reproducible and version-controlled.' },
@@ -124,7 +124,7 @@ export default function AwsSolutions() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=700&q=80" alt="AWS cloud infrastructure" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=700&q=80&auto=format" alt="AWS cloud infrastructure" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function AwsSolutions() {
         </div>
       </div>
 
-      <PricingSection
-        title="AWS Solutions Investment Plans"
-        subtitle="Transparent packages for infrastructure builds, cost audits, and ongoing managed AWS. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function AwsSolutions() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Right-Size Your AWS Bill?</h2>
               <p>Tell us what your infrastructure looks like today and we'll map a build that scales without the waste.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

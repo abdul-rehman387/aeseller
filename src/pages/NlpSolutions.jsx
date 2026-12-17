@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Globe, MessageSquare, Search, Tag } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: MessageSquare, h: 'Conversational AI', p: 'Chatbots and virtual assistants built on LLMs, grounded in your own data via RAG.' },
@@ -125,7 +125,7 @@ export default function NlpSolutions() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=700&q=80" alt="NLP chatbot and language processing" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=700&q=80&auto=format" alt="NLP chatbot and language processing" loading="lazy" />
             </div>
           </div>
         </div>
@@ -142,11 +142,6 @@ export default function NlpSolutions() {
         </div>
       </div>
 
-      <PricingSection
-        title="NLP Solutions Investment Plans"
-        subtitle="Transparent packages for chatbots, document intelligence, and semantic search builds. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -154,10 +149,10 @@ export default function NlpSolutions() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Have Text or Speech Worth Automating?</h2>
               <p>Tell us what you're trying to read, classify, or respond to and we'll map an NLP system that understands it.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, DollarSign, Palette, RefreshCw, Zap } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const benefits = [
   { ic: Zap, h: 'Faster Time-to-Market', p: 'Ship to iOS and Android simultaneously from one shared codebase instead of building twice.' },
@@ -122,7 +122,7 @@ export default function CrossPlatformApps() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1596742578443-7682ef5251cd?w=700&q=80" alt="Cross-platform app development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1596742578443-7682ef5251cd?w=700&q=80&auto=format" alt="Cross-platform app development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -139,12 +139,6 @@ export default function CrossPlatformApps() {
         </div>
       </div>
 
-      <PricingSection
-        title="Cross-Platform App Investment Plans"
-        subtitle="Transparent packages for shared-codebase apps - from a lightweight MVP to a full enterprise build. Every project starts with a free discovery call."
-        gray={false}
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -152,10 +146,10 @@ export default function CrossPlatformApps() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Launch on Every Platform?</h2>
               <p>Tell us about your app idea and we'll recommend the right cross-platform framework for your budget, timeline, and performance needs.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

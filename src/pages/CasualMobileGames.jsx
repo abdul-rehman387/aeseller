@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Banknote, BarChart3, Target, Zap } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Target, h: 'Core Loop Design', p: 'Tight, addictive gameplay loops prototyped and tested before full production begins.' },
@@ -124,7 +124,7 @@ export default function CasualMobileGames() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=700&q=80" alt="Casual mobile game development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=700&q=80&auto=format" alt="Casual mobile game development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function CasualMobileGames() {
         </div>
       </div>
 
-      <PricingSection
-        title="Casual Mobile Game Investment Plans"
-        subtitle="Transparent packages for prototypes, full production, and post-launch live-ops. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function CasualMobileGames() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Have a Casual Game Concept?</h2>
               <p>Tell us about your core loop idea and we'll map a build engineered for retention from day one.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

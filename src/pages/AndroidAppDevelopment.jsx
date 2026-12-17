@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Bell, CreditCard, Layers, MapPin, Rocket, ShieldCheck, Smartphone, Sparkles } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Smartphone, h: 'Native Android Apps', p: 'Kotlin and Jetpack Compose apps that follow Material Design and run smoothly on thousands of devices.' },
@@ -171,7 +171,7 @@ export default function AndroidAppDevelopment() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Our Work →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=700&q=80" alt="Android app" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=700&q=80&auto=format" alt="Android app" loading="lazy" />
             </div>
           </div>
         </div>
@@ -188,11 +188,6 @@ export default function AndroidAppDevelopment() {
         </div>
       </div>
 
-      <PricingSection
-        title="Android App Development Plans"
-        subtitle="From a focused Android MVP to a full enterprise deployment. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -200,10 +195,10 @@ export default function AndroidAppDevelopment() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Launch on Google Play?</h2>
               <p>Tell us about your app idea and we'll map out features, timeline, and cost for your Android build.</p>
-              <Link to="/contact" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

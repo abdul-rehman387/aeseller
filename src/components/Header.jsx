@@ -30,6 +30,8 @@ const megaLinks = [
     cat: 'Custom Software Development',
     href: '/services',
     links: [
+      { label: 'ERP & Management Software', href: '/erp-software-development' },
+      { label: 'POS Software', href: '/pos-software-development' },
       { label: 'Enterprise Software', href: '/enterprise-software' },
       { label: 'SaaS Development', href: '/saas-development' },
       { label: 'Legacy Modernization', href: '/legacy-modernization' },
@@ -102,7 +104,13 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => { setMenuOpen(false); setMegaOpen(false) }, [pathname])
+  // Close menus on route change (derived during render, not in an effect).
+  const [lastPath, setLastPath] = useState(pathname)
+  if (pathname !== lastPath) {
+    setLastPath(pathname)
+    setMenuOpen(false)
+    setMegaOpen(false)
+  }
 
   const openMega = () => { clearTimeout(megaTimer.current); setMegaOpen(true) }
   const closeMega = () => { megaTimer.current = setTimeout(() => setMegaOpen(false), 160) }
@@ -115,7 +123,7 @@ export default function Header() {
       <div className="wrap">
         <nav className="nav">
           <Link to="/" className="logo">
-            <img src={logo} alt="AE Seller Center" />
+            <img src={logo} alt="AE Seller" width="356" height="107" />
           </Link>
 
           <div className={`menu${menuOpen ? ' open' : ''}`}>
@@ -161,8 +169,8 @@ export default function Header() {
               <h3>Put AI to Work</h3>
               <p>AE Seller builds AI agents, bots, and automations that run your operations around the clock.</p>
               <img
-                src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=480&q=80"
-                alt="AI automation"
+                src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=480&q=80&auto=format"
+                alt=""
               />
               <Link to="/ai-agents-chatbots" className="btn btn-sm">Explore AI Services</Link>
             </div>

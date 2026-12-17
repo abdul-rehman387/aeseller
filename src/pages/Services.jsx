@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight } from 'lucide-react'
 import webDesignImg from '../assets/web-design.jpg'
 import webDevImg from '../assets/digital-idea.jpg'
@@ -8,8 +7,9 @@ import appDevImg from '../assets/mobile-app-development.webp'
 import ecommerceDevImg from '../assets/eCommerce.jpg'
 import uiuxImg from '../assets/UIUX-design.webp'
 import graphicDesignImg from '../assets/Graphic-Design.jpg'
+import HeroCtas from '../components/HeroCtas'
 
-const unsplash = (id) => `https://images.unsplash.com/photo-${id}?w=600&q=80`
+const unsplash = (id) => `https://images.unsplash.com/photo-${id}?w=600&q=80&auto=format`
 
 const serviceGroups = [
   {
@@ -59,7 +59,7 @@ const serviceGroups = [
       { h: 'CRM Development', img: '1454165804606-c3d57bc86b40' },
       { h: 'ERP Solutions', img: '1600880292203-757bb62b4baf' },
       { h: 'SaaS Development', img: '1461749280684-dccba630e2f6' },
-      { h: 'Custom Software Development', img: '1573164574572-cb89e39749b4' },
+      { h: 'Custom Software Development', img: '1573164574572-cb89e39749b4', href: '/enterprise-software' },
       { h: 'API Integration', img: '1517430816045-df4b7de11d1d' },
     ],
   },
@@ -67,19 +67,19 @@ const serviceGroups = [
     cat: 'Business Management Software',
     items: [
       { h: 'CRM Software', img: '1553729459-efe14ef6055d' },
-      { h: 'ERP Software', img: '1551434678-e076c223a692' },
-      { h: 'HRM Software', img: '1551288049-bebda4e38f71' },
-      { h: 'Accounting & Billing Software', img: '1543286386-713bdd548da4' },
-      { h: 'Inventory Management System', img: '1516321497487-e288fb19713f' },
-      { h: 'Payroll Management System', img: '1512418490979-92798cec1380' },
+      { h: 'ERP Software', img: '1551434678-e076c223a692', href: '/erp-software-development' },
+      { h: 'HRM Software', img: '1551288049-bebda4e38f71', href: '/erp-software-development' },
+      { h: 'Accounting & Billing Software', img: '1543286386-713bdd548da4', href: '/erp-software-development' },
+      { h: 'Inventory Management System', img: '1516321497487-e288fb19713f', href: '/erp-software-development' },
+      { h: 'Payroll Management System', img: '1512418490979-92798cec1380', href: '/erp-software-development' },
     ],
   },
   {
     cat: 'Sales & Operations Software',
     items: [
-      { h: 'POS System', img: '1472851294608-062f824d29cc' },
-      { h: 'Order Management System', img: '1556742049-0cfed4f6a45d' },
-      { h: 'Warehouse Management System', img: '1600585154340-be6161a56a0c' },
+      { h: 'POS System', img: '1472851294608-062f824d29cc', href: '/pos-software-development' },
+      { h: 'Order Management System', img: '1556742049-0cfed4f6a45d', href: '/pos-software-development' },
+      { h: 'Warehouse Management System', img: '1600585154340-be6161a56a0c', href: '/erp-software-development' },
       { h: 'Supply Chain Management Software', img: '1557426272-fc759fdf7a8d' },
       { h: 'Booking & Reservation System', img: '1600880292089-90a7e086ee0c' },
     ],
@@ -87,10 +87,10 @@ const serviceGroups = [
   {
     cat: 'Industry-Specific Solutions',
     items: [
-      { h: 'School / Institute Management System', img: '1523240795612-9a054b0db644' },
-      { h: 'Hospital / Clinic Management Software', img: '1631815589968-fdb09a223b1e' },
+      { h: 'School / Institute Management System', img: '1523240795612-9a054b0db644', href: '/erp-software-development' },
+      { h: 'Hospital / Clinic Management Software', img: '1631815589968-fdb09a223b1e', href: '/erp-software-development' },
       { h: 'Real Estate Management System', img: '1497215842964-222b430dc094' },
-      { h: 'Restaurant Management System', img: '1556761175-5973dc0f32e7' },
+      { h: 'Restaurant Management System', img: '1556761175-5973dc0f32e7', href: '/pos-software-development' },
       { h: 'Hotel Management System', img: '1516321318423-f06f85e504b3' },
     ],
   },
@@ -208,7 +208,7 @@ export default function Services() {
               <div className="svc-grid svc-grid-catalog">
                 {group.items.map(s => (
                   <Link key={s.h} to={s.href || '/services'} className="svc">
-                    <img src={s.src || unsplash(s.img)} alt={s.h} loading="lazy" />
+                    <img src={s.src || unsplash(s.img)} alt="" loading="lazy" />
                     <div className="ov" />
                     <h3>{s.h}</h3>
                     <span className="arr"><ArrowRight size={16} strokeWidth={2} /></span>
@@ -248,8 +248,6 @@ export default function Services() {
         </div>
       </section>
 
-      <PricingSection />
-
       {/* CTA */}
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
@@ -258,10 +256,10 @@ export default function Services() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Not Sure Which Service You Need?</h2>
               <p>Talk to our team - we'll help you scope the right solution, estimate cost, and choose the best technology stack.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

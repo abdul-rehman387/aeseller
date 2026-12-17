@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Bell, Camera, Compass, WifiOff } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Compass, h: 'Native Navigation', p: 'Smooth, platform-correct navigation and gestures using React Navigation and native transitions.' },
@@ -124,7 +124,7 @@ export default function ReactNativeApps() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1546146830-2cca9512c68e?w=700&q=80" alt="React Native app development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1546146830-2cca9512c68e?w=700&q=80&auto=format" alt="React Native app development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,12 +141,6 @@ export default function ReactNativeApps() {
         </div>
       </div>
 
-      <PricingSection
-        title="React Native App Investment Plans"
-        subtitle="Transparent packages for React Native builds - from a lightweight MVP to a full enterprise app. Every project starts with a free discovery call."
-        gray={false}
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -154,10 +148,10 @@ export default function ReactNativeApps() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Build Your React Native App?</h2>
               <p>Let's scope your app, pick the right native modules, and map a path to launch on both app stores.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Glasses, Hand, Smartphone, Target } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Glasses, h: 'Immersive Gameplay Design', p: 'Mechanics designed around comfort, presence, and natural interaction, not retrofitted from flat-screen games.' },
@@ -124,7 +124,7 @@ export default function ArVrGames() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=700&q=80" alt="VR headset game development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=700&q=80&auto=format" alt="VR headset game development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function ArVrGames() {
         </div>
       </div>
 
-      <PricingSection
-        title="AR/VR Game Investment Plans"
-        subtitle="Transparent packages for prototypes, full immersive builds, and multi-headset support. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function ArVrGames() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Building for VR or AR?</h2>
               <p>Tell us about your concept and target headsets and we'll map a build designed for comfort from day one.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

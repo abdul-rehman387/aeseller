@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, DollarSign, FlaskConical, Target, TrendingUp } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Target, h: 'Campaign Strategy & Setup', p: 'Google, Meta, and LinkedIn campaigns structured around your actual sales funnel.' },
@@ -124,7 +124,7 @@ export default function PpcAdvertising() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1553028826-f4804a6dba3b?w=700&q=80" alt="PPC advertising campaign management" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1553028826-f4804a6dba3b?w=700&q=80&auto=format" alt="PPC advertising campaign management" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function PpcAdvertising() {
         </div>
       </div>
 
-      <PricingSection
-        title="PPC Advertising Investment Plans"
-        subtitle="Transparent packages for campaign setup, ongoing management, and conversion tracking rebuilds. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function PpcAdvertising() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Not Sure Where Your Ad Budget Is Going?</h2>
               <p>Tell us what you're spending today and we'll map a plan to bring your cost-per-lead down.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

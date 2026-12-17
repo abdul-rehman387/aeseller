@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Blocks, Globe, PenLine, Zap } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Blocks, h: 'Headless CMS Integration', p: 'Sanity, Contentful, or Strapi wired into your frontend with a clean, structured content model.' },
@@ -124,7 +124,7 @@ export default function CmsSolutions() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=700&q=80" alt="CMS content workflow" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=700&q=80&auto=format" alt="CMS content workflow" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function CmsSolutions() {
         </div>
       </div>
 
-      <PricingSection
-        title="CMS Solutions Investment Plans"
-        subtitle="Transparent packages for CMS integration, migration, and multi-language content builds. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function CmsSolutions() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Free Up Your Content Team?</h2>
               <p>Tell us how your team publishes today and we'll map a CMS setup that gets engineering out of the loop.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

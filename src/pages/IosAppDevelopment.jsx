@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Bell, CreditCard, Rocket, ShieldCheck, Smartphone, Sparkles, Tablet, Watch } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Smartphone, h: 'Native iPhone Apps', p: 'Swift and SwiftUI apps that feel at home on iOS - fast, fluid, and built to Apple\'s Human Interface Guidelines.' },
@@ -171,7 +171,7 @@ export default function IosAppDevelopment() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Our Work →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=700&q=80" alt="iPhone app" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=700&q=80&auto=format" alt="iPhone app" loading="lazy" />
             </div>
           </div>
         </div>
@@ -188,11 +188,6 @@ export default function IosAppDevelopment() {
         </div>
       </div>
 
-      <PricingSection
-        title="iOS App Development Plans"
-        subtitle="From a focused iPhone MVP to a full Apple-ecosystem product. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -200,10 +195,10 @@ export default function IosAppDevelopment() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Launch on the App Store?</h2>
               <p>Tell us about your app idea and we'll map out features, timeline, and cost for your iOS build.</p>
-              <Link to="/contact" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

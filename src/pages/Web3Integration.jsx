@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, CreditCard, Lock, Satellite, Wallet } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Wallet, h: 'Wallet Integration', p: 'MetaMask, WalletConnect, and Coinbase Wallet support added to your existing frontend.' },
@@ -124,7 +124,7 @@ export default function Web3Integration() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1622630998477-20aa696ecb05?w=700&q=80" alt="Web3 wallet integration" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1622630998477-20aa696ecb05?w=700&q=80&auto=format" alt="Web3 wallet integration" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function Web3Integration() {
         </div>
       </div>
 
-      <PricingSection
-        title="Web3 Integration Investment Plans"
-        subtitle="Transparent packages for wallet integration, token-gating, and full Web3 front-ends. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function Web3Integration() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Bring Your Product On-Chain?</h2>
               <p>Tell us what your existing product looks like and we'll map the fastest path to adding Web3 features.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

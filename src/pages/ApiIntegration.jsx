@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Hammer, Plug, Repeat, Shield } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Plug, h: 'Third-Party Integrations', p: 'Connect Stripe, Salesforce, HubSpot, QuickBooks, and hundreds of other SaaS platforms into one unified workflow.' },
@@ -125,7 +125,7 @@ export default function ApiIntegration() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1517430816045-df4b7de11d1d?w=700&q=80" alt="API integration development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517430816045-df4b7de11d1d?w=700&q=80&auto=format" alt="API integration development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -142,11 +142,6 @@ export default function ApiIntegration() {
         </div>
       </div>
 
-      <PricingSection
-        title="API Integration Investment Plans"
-        subtitle="Transparent packages for single integrations, multi-platform sync layers, and full public API builds. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -154,10 +149,10 @@ export default function ApiIntegration() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Connect Your Stack?</h2>
               <p>Tell us which tools need to talk to each other and we'll map the integration architecture to get there.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80" alt="API development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80&auto=format" alt="API development" loading="lazy" />
             </div>
           </div>
         </div>

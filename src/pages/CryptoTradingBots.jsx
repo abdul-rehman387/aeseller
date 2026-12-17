@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, ChartLine, Gauge, KeyRound, Shield } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: ChartLine, h: 'Strategy Automation', p: 'Turn your rules - grid, DCA, trend-following, arbitrage - into bots that execute exactly as specified.' },
@@ -125,7 +125,7 @@ export default function CryptoTradingBots() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Our Work →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=700&q=80" alt="Crypto trading dashboard" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=700&q=80&auto=format" alt="Crypto trading dashboard" loading="lazy" />
             </div>
           </div>
           <p style={{ fontSize: 12.5, color: 'var(--slate)', maxWidth: 820, margin: '0 auto', textAlign: 'center' }}>
@@ -146,11 +146,6 @@ export default function CryptoTradingBots() {
         </div>
       </div>
 
-      <PricingSection
-        title="Trading Bot Development Plans"
-        subtitle="From a single-exchange strategy bot to a multi-venue execution platform. Every engagement starts with a free strategy review."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -158,10 +153,10 @@ export default function CryptoTradingBots() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Have a Strategy Worth Automating?</h2>
               <p>Share your rules with us and we'll scope a bot, a backtest plan, and the risk controls it needs.</p>
-              <Link to="/contact" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Strategy Review</Link>
+              <HeroCtas label="Book a Free Strategy Review" />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

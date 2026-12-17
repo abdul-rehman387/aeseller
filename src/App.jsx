@@ -1,7 +1,11 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Header from './components/Header'
 import Footer from './components/Footer'
+import Seo from './components/Seo'
+import ServiceExtras from './components/ServiceExtras'
+import WhatsAppFloat from './components/WhatsAppFloat'
+import useSiteEffects from './lib/useSiteEffects'
 import Home from './pages/Home'
 import Services from './pages/Services'
 import Industries from './pages/Industries'
@@ -12,9 +16,10 @@ import Portfolio from './pages/Portfolio'
 import MobileApp from './pages/MobileApp'
 import IosAppDevelopment from './pages/IosAppDevelopment'
 import AndroidAppDevelopment from './pages/AndroidAppDevelopment'
-import Checkout from './pages/Checkout'
 import CrossPlatformApps from './pages/CrossPlatformApps'
 import ReactNativeApps from './pages/ReactNativeApps'
+import PosSoftware from './pages/PosSoftware'
+import ErpSoftware from './pages/ErpSoftware'
 import EnterpriseSoftware from './pages/EnterpriseSoftware'
 import SaaSDevelopment from './pages/SaaSDevelopment'
 import LegacyModernization from './pages/LegacyModernization'
@@ -53,6 +58,7 @@ import About from './pages/About'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import Sitemap from './pages/Sitemap'
+import NotFound from './pages/NotFound'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -60,10 +66,13 @@ function ScrollToTop() {
   return null
 }
 
+// The router is provided by the caller: BrowserRouter in main.jsx, StaticRouter when prerendering.
 export default function App() {
+  useSiteEffects()
   return (
-    <Router>
+    <>
       <ScrollToTop />
+      <Seo />
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -76,9 +85,10 @@ export default function App() {
         <Route path="/mobile-app-development" element={<MobileApp />} />
         <Route path="/ios-app-development" element={<IosAppDevelopment />} />
         <Route path="/android-app-development" element={<AndroidAppDevelopment />} />
-        <Route path="/checkout" element={<Checkout />} />
         <Route path="/cross-platform-apps" element={<CrossPlatformApps />} />
         <Route path="/react-native-apps" element={<ReactNativeApps />} />
+        <Route path="/pos-software-development" element={<PosSoftware />} />
+        <Route path="/erp-software-development" element={<ErpSoftware />} />
         <Route path="/enterprise-software" element={<EnterpriseSoftware />} />
         <Route path="/saas-development" element={<SaaSDevelopment />} />
         <Route path="/legacy-modernization" element={<LegacyModernization />} />
@@ -117,8 +127,11 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/sitemap" element={<Sitemap />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
+      <ServiceExtras />
       <Footer />
-    </Router>
+      <WhatsAppFloat />
+    </>
   )
 }

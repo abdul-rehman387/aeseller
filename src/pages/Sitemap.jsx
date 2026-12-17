@@ -23,6 +23,8 @@ const columns = [
       { label: 'Android App Development', href: '/android-app-development' },
       { label: 'Cross-Platform Apps', href: '/cross-platform-apps' },
       { label: 'React Native Apps', href: '/react-native-apps' },
+      { label: 'POS Software', href: '/pos-software-development' },
+      { label: 'ERP & Management Software', href: '/erp-software-development' },
       { label: 'Enterprise Software', href: '/enterprise-software' },
       { label: 'SaaS Development', href: '/saas-development' },
       { label: 'Legacy Modernization', href: '/legacy-modernization' },
@@ -79,7 +81,7 @@ export default function Sitemap() {
           <div className="sitemap-grid">
             {columns.map(col => (
               <div key={col.h} className="sitemap-col">
-                <h4>{col.h}</h4>
+                <h2>{col.h}</h2>
                 {col.links.map(l => (
                   l.external
                     ? <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>

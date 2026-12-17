@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, BrainCircuit, Database, MessageSquare, Plug } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: BrainCircuit, h: 'Autonomous AI Agents', p: 'Goal-driven agents that plan, call tools, and complete multi-step tasks - from lead research to ticket triage.' },
@@ -124,7 +124,7 @@ export default function AiAgentsChatbots() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Our Work →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=700&q=80" alt="AI agent" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=700&q=80&auto=format" alt="AI agent" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function AiAgentsChatbots() {
         </div>
       </div>
 
-      <PricingSection
-        title="AI Agent & Chatbot Plans"
-        subtitle="From a single website chatbot to a fleet of autonomous agents. Every engagement starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function AiAgentsChatbots() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Hire Your First AI Agent?</h2>
               <p>Tell us which task eats the most hours each week - we'll show you how an agent could take it over.</p>
-              <Link to="/contact" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

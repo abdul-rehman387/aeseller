@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
 import { ArrowRight } from 'lucide-react'
 import { industries } from '../data/industries'
+import HeroCtas from '../components/HeroCtas'
 
 const moreIndustries = [
   { h: 'IT Services & MSPs', p: 'AI helpdesk agents, automated ticket triage, and monitoring alerts that let small IT teams support more clients.', hot: true },
@@ -69,7 +70,7 @@ export default function Industries() {
           <div className="ind-grid">
             {industries.map(ind => (
               <div key={ind.h} className="ind">
-                <img src={ind.img} alt={ind.h} loading="lazy" />
+                <img src={ind.img} alt="" loading="lazy" />
                 <div className="ov" />
                 <h3>{ind.h}</h3>
                 <p>{ind.p}</p>
@@ -120,7 +121,7 @@ export default function Industries() {
               <Link to="/workflow-automation" className="btn" style={{ marginTop: 20 }}>Explore Workflow Automation →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=700&q=80" alt="IT team working on support automation" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=700&q=80&auto=format" alt="IT team working on support automation" loading="lazy" />
             </div>
           </div>
         </div>
@@ -144,10 +145,10 @@ export default function Industries() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Don't See Your Industry?</p>
               <h2>We Adapt Fast to New Domains</h2>
               <p>Our discovery process gets our engineers fluent in your industry's compliance, workflows, and users within weeks - not months.</p>
-              <Link to="/contact" className="btn" style={{ background: 'var(--orange)' }}>Talk to an Industry Expert</Link>
+              <HeroCtas label="Talk to an Industry Expert" />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

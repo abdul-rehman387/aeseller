@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Map, Scale, Search, Shield } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Search, h: 'AI Opportunity Assessment', p: 'Audit your data, workflows, and tooling to find the highest-ROI AI use cases for your business.' },
@@ -125,7 +125,7 @@ export default function AiConsulting() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=700&q=80" alt="AI strategy consulting" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=700&q=80&auto=format" alt="AI strategy consulting" loading="lazy" />
             </div>
           </div>
         </div>
@@ -142,11 +142,6 @@ export default function AiConsulting() {
         </div>
       </div>
 
-      <PricingSection
-        title="AI Consulting Investment Plans"
-        subtitle="Transparent packages for readiness assessments, roadmap workshops, and ongoing advisory. Every engagement starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -154,10 +149,10 @@ export default function AiConsulting() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Not Sure Where to Start With AI?</h2>
               <p>Tell us where you're stuck and we'll help you find the use cases worth actually funding.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

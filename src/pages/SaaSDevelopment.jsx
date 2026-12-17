@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, BarChart3, Building2, CreditCard, KeyRound } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Building2, h: 'Multi-Tenant Architecture', p: 'Data isolation and tenant-aware infrastructure designed to scale from your first customer to your ten-thousandth.' },
@@ -124,7 +124,7 @@ export default function SaaSDevelopment() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1642132652795-4a46f8ce789e?w=700&q=80" alt="SaaS dashboard" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1642132652795-4a46f8ce789e?w=700&q=80&auto=format" alt="SaaS dashboard" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function SaaSDevelopment() {
         </div>
       </div>
 
-      <PricingSection
-        title="SaaS Development Investment Plans"
-        subtitle="Transparent packages for SaaS builds - from a billing-ready MVP to a full multi-tenant platform. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function SaaSDevelopment() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Build Your SaaS Product?</h2>
               <p>Let's scope your MVP, pick the right billing model, and map a path to your first paying customer.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

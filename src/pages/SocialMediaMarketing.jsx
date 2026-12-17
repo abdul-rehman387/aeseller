@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, BarChart3, FileEdit, MessageSquare, Palette } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: FileEdit, h: 'Content Creation & Scheduling', p: 'A planned, consistent content calendar across every platform that matters to your audience.' },
@@ -124,7 +124,7 @@ export default function SocialMediaMarketing() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1611926653458-09294b3142bf?w=700&q=80" alt="Social media marketing content" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1611926653458-09294b3142bf?w=700&q=80&auto=format" alt="Social media marketing content" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function SocialMediaMarketing() {
         </div>
       </div>
 
-      <PricingSection
-        title="Social Media Marketing Investment Plans"
-        subtitle="Transparent packages for content creation, scheduling, and community management. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function SocialMediaMarketing() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Grow a Real Audience?</h2>
               <p>Tell us which platforms matter most to your customers and we'll map a content strategy built for growth.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

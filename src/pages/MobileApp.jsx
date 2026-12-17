@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Bot, Building, CheckCircle2, Code2, DollarSign, Gamepad2, Globe, HeartPulse, Lock, Medal, Phone, RefreshCw, Rocket, Shield, ShoppingCart, Smartphone, Star, TrendingUp } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
+import { PHONE_HREF, WHATSAPP_DISPLAY } from '../data/contact'
 
 const trustBrands = ['MOBIUS','KINDER MORGAN','UTMB','WORLD COOP','camh','SAUDI BELL']
 
@@ -80,10 +81,10 @@ export default function MobileApp() {
           <h1>Mobile App Development Company USA</h1>
           <p className="hero-p">We build iOS, Android, and cross-platform apps that users love and businesses depend on. 800+ apps shipped, 98% client retention.</p>
           <div className="hero-btns">
-            <Link to="/" className="btn">Get a Free Quote</Link>
-            <a href="tel:+18325550190" className="call-link">
+            <Link to="/contact" className="btn">Get a Free Quote</Link>
+            <a href={PHONE_HREF} className="call-link">
               <span className="c"><Phone size={16} strokeWidth={1.75} /></span>
-              +1 (832) 555-0190
+              {WHATSAPP_DISPLAY}
             </a>
           </div>
         </div>
@@ -191,7 +192,7 @@ export default function MobileApp() {
                 <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
               </div>
               <div className="pf-img">
-                <img src={`https://images.unsplash.com/photo-${c.img}?w=700&q=80`} alt={c.h} loading="lazy" />
+                <img src={`https://images.unsplash.com/photo-${c.img}?w=700&q=80&auto=format`} alt="" loading="lazy" />
               </div>
             </div>
           ))}
@@ -241,7 +242,7 @@ export default function MobileApp() {
               <div key={t.name} className="tcard">
                 <div
                   className="ph"
-                  style={{ backgroundImage: `url(https://images.unsplash.com/photo-${t.face}?w=600&q=80)` }}
+                  style={{ backgroundImage: `url(https://images.unsplash.com/photo-${t.face}?w=600&q=80&auto=format)` }}
                 />
                 <div className="bd">
                   <div className="stars">{t.stars}</div>
@@ -290,7 +291,7 @@ export default function MobileApp() {
           </div>
           <div className="est-grid">
             <div className="est-img">
-              <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=700&q=80" alt="Mobile app" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=700&q=80&auto=format" alt="Mobile app" loading="lazy" />
             </div>
             <div className="est-box">
               <div className="est-bar"><i /></div>
@@ -301,18 +302,13 @@ export default function MobileApp() {
                   {opt}
                 </div>
               ))}
-              <Link to="/" className="btn" style={{ marginTop: 24, width: '100%', justifyContent: 'center' }}>
+              <Link to="/contact" className="btn" style={{ marginTop: 24, width: '100%', justifyContent: 'center' }}>
                 Get My Free Estimate →
               </Link>
             </div>
           </div>
         </div>
       </section>
-
-      <PricingSection
-        title="Mobile App Investment Plans"
-        subtitle="From a lightweight MVP to a full-scale enterprise app - transparent packages with no hidden fees. Every project starts with a free discovery call."
-      />
 
       {/* CTA */}
       <section className="sec" style={{ paddingTop: 0 }}>
@@ -322,10 +318,10 @@ export default function MobileApp() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Start Today</p>
               <h2>Ready to Build Your Mobile App?</h2>
               <p>Our team is ready to start. Let's schedule a free technical discovery call and map out your path to launch.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Call</Link>
+              <HeroCtas label="Book a Free Call" />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

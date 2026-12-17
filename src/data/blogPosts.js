@@ -1,6 +1,7 @@
 export const blogPosts = [
   {
     slug: 'ai-transforming-enterprise-software-2026',
+    metaDescription: 'How AI agents, LLM-generated tools, and narrow automation are reshaping enterprise software in 2026 - and where companies are seeing real ROI.',
     h: 'How AI is Transforming Enterprise Software in 2026',
     p: 'Explore the top AI-driven patterns reshaping how companies build and deploy custom software.',
     img: '1674027444485-cec3da58eef4',
@@ -20,6 +21,7 @@ export const blogPosts = [
   },
   {
     slug: 'react-native-vs-flutter',
+    metaDescription: 'React Native vs Flutter compared on performance (Fabric vs Impeller), ecosystem, and developer velocity - and how to pick the right one for your app.',
     h: 'React Native vs Flutter: Which Should You Pick?',
     p: 'A head-to-head comparison to help you choose the right cross-platform framework for your app.',
     img: '1480694313141-fce5e697ee25',
@@ -42,6 +44,7 @@ export const blogPosts = [
   },
   {
     slug: 'hiring-a-software-development-partner',
+    metaDescription: 'How to vet a software development partner: discovery sprints, IP ownership, post-launch SLAs, and sprint communication every CTO should demand.',
     h: 'The Definitive Guide to Hiring a Software Development Partner',
     p: '10 critical questions every CTO should ask before signing a software outsourcing contract.',
     img: '1607799279861-4dd421887fb3',
@@ -63,6 +66,7 @@ export const blogPosts = [
   },
   {
     slug: 'cloud-cost-optimization-strategies',
+    metaDescription: 'Practical cloud cost optimization for AWS and Azure: right-sizing, storage tiers, reserved and spot capacity, and tagging - without hurting reliability.',
     h: 'Cloud Cost Optimization: 7 Strategies That Actually Work',
     p: 'Practical ways engineering teams are trimming AWS and Azure bills without sacrificing reliability.',
     img: '1695668548342-c0c1ad479aee',
@@ -76,6 +80,7 @@ export const blogPosts = [
   },
   {
     slug: 'hipaa-compliant-apps-checklist',
+    metaDescription: 'A developer checklist for HIPAA-compliant apps: PHI encryption, access logging, BAAs, least-privilege access, and breach procedures to build in early.',
     h: 'Building HIPAA-Compliant Apps: A Developer’s Checklist',
     p: 'The technical and process controls every healthcare app needs before it reaches production.',
     img: '1576091160399-112ba8d25d1d',
@@ -89,6 +94,7 @@ export const blogPosts = [
   },
   {
     slug: 'generative-ai-for-product-teams-2026',
+    metaDescription: 'How product teams are using generative AI in 2026: finding the repetitive task an LLM can remove, and shipping AI features users keep using.',
     h: 'What Generative AI Means for Product Teams in 2026',
     p: 'How product managers are embedding LLMs into roadmaps without losing sight of user value.',
     img: '1697577418970-95d99b5a55cf',
@@ -102,6 +108,7 @@ export const blogPosts = [
   },
   {
     slug: 'microservices-vs-monoliths',
+    metaDescription: 'Microservices vs monolith: a practical framework for when to split a service out, the operational costs involved, and why modular monoliths often win.',
     h: 'Microservices vs Monoliths: Choosing the Right Architecture',
     p: 'A practical framework for deciding when to split - and when to stay monolithic for longer.',
     img: '1542831371-29b0f74f9713',
@@ -115,6 +122,7 @@ export const blogPosts = [
   },
   {
     slug: 'devops-cicd-pipelines-2026',
+    metaDescription: 'CI/CD pipelines that scale in 2026: fast feedback, canary and blue-green deploys, and automated rollback that cut incidents while shipping more often.',
     h: 'DevOps in 2026: CI/CD Pipelines That Scale',
     p: 'Lessons from shipping 800+ releases a year without slowing engineering velocity.',
     img: '1639066648921-82d4500abf1a',
@@ -128,6 +136,7 @@ export const blogPosts = [
   },
   {
     slug: 'dedicated-mobile-team-signs',
+    metaDescription: '5 signs your startup has outgrown a single mobile contractor - release bottlenecks, iOS/Android drift, stability issues - and when to build a mobile team.',
     h: '5 Signs Your Startup Needs a Dedicated Mobile Team',
     p: 'How to tell when it is time to move beyond a single contractor and build a real mobile practice.',
     img: '1519389950473-47ba0277781c',

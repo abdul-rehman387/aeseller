@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, FileText, Repeat, Sparkles, Webhook } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Repeat, h: 'Process Automation', p: 'Map your repetitive tasks and replace them with reliable, event-driven workflows that run on their own.' },
@@ -125,7 +125,7 @@ export default function WorkflowAutomation() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Our Work →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=700&q=80" alt="Workflow automation dashboard" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=700&q=80&auto=format" alt="Workflow automation dashboard" loading="lazy" />
             </div>
           </div>
         </div>
@@ -142,11 +142,6 @@ export default function WorkflowAutomation() {
         </div>
       </div>
 
-      <PricingSection
-        title="Workflow Automation Plans"
-        subtitle="Start with one high-impact workflow or automate an entire department. Every engagement starts with a free process audit."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -154,10 +149,10 @@ export default function WorkflowAutomation() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>What Would You Automate First?</h2>
               <p>Walk us through your most repetitive process and we'll map out exactly how to automate it.</p>
-              <Link to="/contact" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Process Audit</Link>
+              <HeroCtas label="Book a Free Process Audit" />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

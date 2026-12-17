@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { Activity, ArrowRight, Cpu, Network, Server } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Server, h: 'Node Deployment & Hosting', p: 'Automated provisioning of full, archive, and RPC nodes with snapshots, upgrades, and failover.' },
@@ -125,7 +125,7 @@ export default function MiningNodeTools() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Our Work →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=700&q=80" alt="Server infrastructure" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=700&q=80&auto=format" alt="Server infrastructure" loading="lazy" />
             </div>
           </div>
         </div>
@@ -142,11 +142,6 @@ export default function MiningNodeTools() {
         </div>
       </div>
 
-      <PricingSection
-        title="Mining & Node Tooling Plans"
-        subtitle="From a monitoring dashboard to fully automated node fleets. Every engagement starts with a free infrastructure review."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -154,10 +149,10 @@ export default function MiningNodeTools() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Tired of Babysitting Your Nodes?</h2>
               <p>Tell us about your setup and we'll show you how to automate deployment, monitoring, and recovery.</p>
-              <Link to="/contact" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Infrastructure Review</Link>
+              <HeroCtas label="Book a Free Infrastructure Review" />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

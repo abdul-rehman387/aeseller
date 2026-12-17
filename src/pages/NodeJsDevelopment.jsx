@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { Archive, ArrowRight, Puzzle, RefreshCw, TrendingUp } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Puzzle, h: 'REST & GraphQL APIs', p: 'Well-documented, versioned APIs designed around how your clients actually consume data.' },
@@ -125,7 +125,7 @@ export default function NodeJsDevelopment() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1587560699334-cc4ff634909a?w=700&q=80" alt="Node.js backend infrastructure" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1587560699334-cc4ff634909a?w=700&q=80&auto=format" alt="Node.js backend infrastructure" loading="lazy" />
             </div>
           </div>
         </div>
@@ -142,11 +142,6 @@ export default function NodeJsDevelopment() {
         </div>
       </div>
 
-      <PricingSection
-        title="Node.js Development Investment Plans"
-        subtitle="Transparent packages for single APIs, event-driven services, and full backend platforms. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -154,10 +149,10 @@ export default function NodeJsDevelopment() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Scale Your Backend?</h2>
               <p>Tell us what's slowing your API down and we'll map an architecture that can actually handle your growth.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Camera, Factory, FileText, Settings } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Camera, h: 'Object Detection & Tracking', p: 'Real-time detection and tracking tuned to your specific objects and environment.' },
@@ -124,7 +124,7 @@ export default function ComputerVision() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1555255707-c07966088b7b?w=700&q=80" alt="Computer vision system" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1555255707-c07966088b7b?w=700&q=80&auto=format" alt="Computer vision system" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function ComputerVision() {
         </div>
       </div>
 
-      <PricingSection
-        title="Computer Vision Investment Plans"
-        subtitle="Transparent packages for detection pilots, production-line integration, and full edge deployment. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function ComputerVision() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Give Your Software Sight?</h2>
               <p>Tell us what you need to detect, count, or inspect and we'll map a vision system that runs where you need it to.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

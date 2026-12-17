@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, Globe, Monitor, Puzzle, Target } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Monitor, h: 'High-Fidelity Rendering', p: 'Lumen and Nanite pipelines tuned for visual quality without tanking frame rate.' },
@@ -124,7 +124,7 @@ export default function UnrealEngine() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=700&q=80" alt="Unreal Engine game development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=700&q=80&auto=format" alt="Unreal Engine game development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function UnrealEngine() {
         </div>
       </div>
 
-      <PricingSection
-        title="Unreal Engine Investment Plans"
-        subtitle="Transparent packages for prototypes, full production builds, and multiplayer infrastructure. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function UnrealEngine() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Building the Next AAA-Grade Title?</h2>
               <p>Tell us about your game vision and target platforms and we'll map a build that hits your performance bar.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

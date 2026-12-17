@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, BarChart3, CreditCard, Package, ShoppingCart } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: ShoppingCart, h: 'Headless Storefronts', p: 'Decoupled frontends on Next.js connected to Shopify, commerce APIs, or a custom catalog.' },
@@ -124,7 +124,7 @@ export default function EcommerceDevelopment() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=700&q=80" alt="E-commerce storefront development" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=700&q=80&auto=format" alt="E-commerce storefront development" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function EcommerceDevelopment() {
         </div>
       </div>
 
-      <PricingSection
-        title="E-Commerce Investment Plans"
-        subtitle="Transparent packages for storefront builds, platform migrations, and checkout optimization. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function EcommerceDevelopment() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Sell More, Faster?</h2>
               <p>Tell us about your storefront and we'll map a build or migration plan that moves the conversion numbers you care about.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>

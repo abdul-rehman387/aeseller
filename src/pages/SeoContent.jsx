@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import PricingSection from '../components/PricingSection'
 import { ArrowRight, BarChart3, Link2, PenLine, Wrench } from 'lucide-react'
+import HeroCtas from '../components/HeroCtas'
 
 const capabilities = [
   { ic: Wrench, h: 'Technical SEO', p: 'Site speed, crawlability, and structured data fixes that remove the ceiling on your rankings.' },
@@ -124,7 +124,7 @@ export default function SeoContent() {
               <Link to="/portfolio" className="btn" style={{ marginTop: 20 }}>View Case Study →</Link>
             </div>
             <div className="pf-img">
-              <img src="https://images.unsplash.com/photo-1533750349088-cd871a92f312?w=700&q=80" alt="SEO and content marketing" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1533750349088-cd871a92f312?w=700&q=80&auto=format" alt="SEO and content marketing" loading="lazy" />
             </div>
           </div>
         </div>
@@ -141,11 +141,6 @@ export default function SeoContent() {
         </div>
       </div>
 
-      <PricingSection
-        title="SEO & Content Investment Plans"
-        subtitle="Transparent packages for technical audits, content production, and ongoing SEO strategy. Every project starts with a free discovery call."
-      />
-
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="cta-band grad-blue">
@@ -153,10 +148,10 @@ export default function SeoContent() {
               <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 12 }}>Get Started</p>
               <h2>Ready to Rank for What Matters?</h2>
               <p>Tell us about your current organic traffic and we'll map a strategy built to compound, not spike and fade.</p>
-              <Link to="/" className="btn" style={{ background: 'var(--orange)' }}>Book a Free Consultation</Link>
+              <HeroCtas />
             </div>
             <div className="pic">
-              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80" alt="Team" loading="lazy" />
+              <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&q=80&auto=format" alt="" loading="lazy" />
             </div>
           </div>
         </div>
