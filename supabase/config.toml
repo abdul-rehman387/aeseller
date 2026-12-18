@@ -4,3 +4,7 @@ project_id = "aeseller"
 [functions.lead]
 # Public website form: visitors are not signed in, so no JWT is required.
 verify_jwt = false
+
+[functions.delete-account]
+# Checks the user token itself (see index.ts).
+verify_jwt = false

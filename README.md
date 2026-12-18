@@ -77,6 +77,21 @@ promote them in the admin panel (*Clients & admins*), or in the SQL editor:
 **Password reset links:** Supabase > Authentication > URL Configuration: Site URL `https://aeseller.com`, and add
 `https://aeseller.com/**` and `http://localhost:5173/**` to Redirect URLs.
 
+## Marketplace
+
+`/marketplace` lists approved sellers (developers/agencies) and their services; `/marketplace/<slug>` is a seller's
+page (`vercel.json` rewrites it to the prerendered `marketplace/profile.html` shell, which loads the data).
+
+- Anyone signed in can create a seller profile in **My Account > Seller profile**: photo, bio, skills, rates,
+  portfolio (with screenshots, stored in the public `marketplace` storage bucket) and services with prices.
+- New sellers are **pending** until an admin approves them in **Admin > Marketplace** (approve, reject, hide, feature).
+- Contact sharing: a seller's email/phone/WhatsApp is shown to signed-in users only; a buyer's request sends their
+  name/email/phone to the seller (**My Account > Marketplace requests**). No payments in the app.
+- **My Account > Settings > Delete my account** calls the `delete-account` Edge Function (required by Google Play).
+
+Database: `supabase/migrations/20261219000000_marketplace.sql`. Deploy functions with
+`npx supabase functions deploy <name> --no-verify-jwt --use-api`.
+
 ## Deploying
 
 Hosting is **Vercel**, connected to this GitHub repo: every push to `main` deploys aeseller.com, and every

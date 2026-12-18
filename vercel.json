@@ -76,13 +76,19 @@
       ]
     },
     {
-      "source": "/(login|signup|account|admin)",
+      "source": "/(login|signup|account|admin|marketplace/profile)",
       "headers": [
         {
           "key": "X-Robots-Tag",
           "value": "noindex"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/marketplace/:slug",
+      "destination": "/marketplace/profile"
     }
   ]
 }

@@ -1,16 +1,28 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import useLeadForm from '../../lib/useLeadForm'
 import { SERVICE_OPTIONS } from '../../data/contact'
 import { Loading, NeedLogin, PortalShell, StatusBadge, Thread } from './ui'
 import { fmtDate } from './format'
+import { SUPABASE_URL } from '../../lib/supabase'
+import SellerDashboard from '../market/SellerDashboard'
+import Requests from '../market/Requests'
+
+const TABS = [
+  { id: 'messages', label: 'Messages to AE Seller' },
+  { id: 'seller', label: 'Seller profile' },
+  { id: 'requests', label: 'Marketplace requests' },
+  { id: 'settings', label: 'Settings' },
+]
 
 /** /account: the client portal. */
 export default function Account() {
   const auth = useAuth()
   const navigate = useNavigate()
   const { loading, user, profile, supabase, isAdmin } = auth
+  const [params, setParams] = useSearchParams()
+  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'messages'
 
   const logout = async () => {
     await auth.signOut()
@@ -35,17 +47,31 @@ export default function Account() {
       {loading ? (
         <Loading />
       ) : !user ? (
-        <NeedLogin next="/account" />
+        <NeedLogin next={`/account${tab !== 'messages' ? `?tab=${tab}` : ''}`} />
       ) : (
-        <div className="pt-grid">
-          <div>
-            <MyMessages supabase={supabase} user={user} profile={profile} />
-          </div>
-          <div>
-            <ProfileCard supabase={supabase} user={user} profile={profile} onSaved={auth.reload} />
-            <PasswordCard supabase={supabase} />
-          </div>
-        </div>
+        <>
+          <nav className="pt-tabs pt-tabs-bar" aria-label="Account sections">
+            {TABS.map((t) => (
+              <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setParams({ tab: t.id })} aria-current={tab === t.id ? 'page' : undefined}>
+                {t.label}
+              </button>
+            ))}
+          </nav>
+          {tab === 'messages' && <MyMessages supabase={supabase} user={user} profile={profile} />}
+          {tab === 'seller' && <SellerDashboard supabase={supabase} user={user} profile={profile} />}
+          {tab === 'requests' && <Requests supabase={supabase} user={user} />}
+          {tab === 'settings' && (
+            <div className="pt-grid pt-grid-even">
+              <div>
+                <ProfileCard supabase={supabase} user={user} profile={profile} onSaved={auth.reload} />
+              </div>
+              <div>
+                <PasswordCard supabase={supabase} />
+                <DeleteAccountCard supabase={supabase} user={user} onDeleted={() => navigate('/', { replace: true })} />
+              </div>
+            </div>
+          )}
+        </>
       )}
     </PortalShell>
   )
@@ -238,6 +264,52 @@ function PasswordCard({ supabase }) {
         </div>
         <button className="btn btn-sm" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
         {msg && <span className="pt-ok"> {msg}</span>}
+        {error && <p className="form-error" role="alert">{error}</p>}
+      </form>
+    </div>
+  )
+}
+
+function DeleteAccountCard({ supabase, user, onDeleted }) {
+  const [confirm, setConfirm] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const del = async (e) => {
+    e.preventDefault()
+    if (confirm.trim().toLowerCase() !== 'delete') return
+    setBusy(true)
+    setError('')
+    try {
+      const { data } = await supabase.auth.getSession()
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${data.session?.access_token}` },
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok || !body.ok) throw new Error(body.error || 'Could not delete the account.')
+      await supabase.auth.signOut()
+      onDeleted()
+    } catch (err) {
+      setError(friendlyError(err))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="pt-card form-card">
+      <h2>Delete my account</h2>
+      <p className="pt-small pt-muted" style={{ marginBottom: 14 }}>
+        Permanently deletes your login ({user.email}), profile, seller profile, portfolio, services, images and
+        marketplace requests. This cannot be undone.
+      </p>
+      <form onSubmit={del}>
+        <div className="fld">
+          <input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder='Type "delete" to confirm' aria-label='Type "delete" to confirm' />
+        </div>
+        <button className="btn btn-sm btn-ghost pt-danger" disabled={busy || confirm.trim().toLowerCase() !== 'delete'}>
+          {busy ? 'Deleting…' : 'Delete my account permanently'}
+        </button>
         {error && <p className="form-error" role="alert">{error}</p>}
       </form>
     </div>

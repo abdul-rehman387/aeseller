@@ -3,10 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import { Loading, NeedLogin, PortalShell, StatusBadge, Thread } from './ui'
 import { STATUS_LABELS, fmtDate } from './format'
+import AdminMarketplace from '../market/AdminMarketplace'
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'messages', label: 'Messages' },
+  { id: 'marketplace', label: 'Marketplace' },
   { id: 'clients', label: 'Clients & admins' },
 ]
 const FORM_LABELS = {
@@ -68,6 +70,7 @@ export default function Admin() {
           </nav>
           {tab === 'overview' && <Overview supabase={supabase} go={go} />}
           {tab === 'messages' && <Messages supabase={supabase} me={user} params={params} go={go} />}
+          {tab === 'marketplace' && <AdminMarketplace supabase={supabase} />}
           {tab === 'clients' && <Clients supabase={supabase} me={user} go={go} />}
         </>
       )}
@@ -91,10 +94,11 @@ function Overview({ supabase, go }) {
       count(supabase.from('leads').select('id', { count: 'exact', head: true })),
       count(supabase.from('profiles').select('id', { count: 'exact', head: true })),
       count(supabase.from('leads').select('id', { count: 'exact', head: true }).eq('email_status', 'failed')),
+      count(supabase.from('seller_profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
       supabase.from('leads').select('id, created_at, name, service, status').order('created_at', { ascending: false }).limit(6),
     ])
-      .then(([fresh, week, total, users, failed, r]) => {
-        setStats({ fresh, week, total, users, failed })
+      .then(([fresh, week, total, users, failed, pendingSellers, r]) => {
+        setStats({ fresh, week, total, users, failed, pendingSellers })
         setRecent(r.data || [])
       })
       .catch((e) => setError(friendlyError(e)))
@@ -111,6 +115,12 @@ function Overview({ supabase, go }) {
         <button className="pt-stat" onClick={() => go('messages')}><b>{stats.total}</b><span>All messages</span></button>
         <button className="pt-stat" onClick={() => go('clients')}><b>{stats.users}</b><span>Accounts</span></button>
       </div>
+      {stats.pendingSellers > 0 && (
+        <p className="pt-warn">
+          {stats.pendingSellers} seller{stats.pendingSellers === 1 ? '' : 's'} waiting for approval.{' '}
+          <button className="pt-link" onClick={() => go('marketplace')}>Review now</button>
+        </p>
+      )}
       {stats.failed > 0 && (
         <p className="pt-warn">
           {stats.failed} message{stats.failed === 1 ? '' : 's'} could not be emailed to contact@aeseller.com (check the SMTP

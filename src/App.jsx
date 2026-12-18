@@ -62,6 +62,8 @@ import NotFound from './pages/NotFound'
 import Login from './pages/portal/Login'
 import Account from './pages/portal/Account'
 import Admin from './pages/portal/Admin'
+import Marketplace from './pages/market/Marketplace'
+import SellerPage from './pages/market/SellerPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -130,6 +132,8 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/sitemap" element={<Sitemap />} />
+        <Route path="/marketplace" element={<Marketplace />} />
+        <Route path="/marketplace/:slug" element={<SellerPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Login />} />
         <Route path="/account" element={<Account />} />

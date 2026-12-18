@@ -169,6 +169,7 @@ export const PAGE_ROUTES = [
   { path: '/industries', title: 'AI & Automation for Tech Companies | AE Seller', description: 'AI agents, bots, and automation built for IT service providers, SaaS companies, fintech, and Web3 teams - designed around how technology businesses operate.', name: 'Industries' },
   { path: '/technologies', title: 'Our Technology Stack | AE Seller', description: 'The languages, frameworks, and cloud platforms AE Seller uses to build software - React, Node.js, Python, .NET, Flutter, AWS, Azure, PostgreSQL and more.', name: 'Technologies' },
   { path: '/insights', title: 'Software Development Blog & Insights | AE Seller', description: 'Practical, engineering-led articles on software development, mobile apps, AI, cloud, and DevOps from the AE Seller team.', name: 'Insights' },
+  { path: '/marketplace', title: 'Hire Developers & IT Services | AE Seller Marketplace', description: 'Find verified developers and agencies on the AE Seller Marketplace: browse portfolios, compare services and prices, and contact sellers directly.', name: 'Marketplace' },
   { path: '/portfolio', title: 'Software Development Portfolio | AE Seller', description: 'Browse AE Seller projects: e-commerce stores, CRM and inventory dashboards, institute management systems, tracking apps, and mobile applications.', name: 'Portfolio' },
   { path: '/mobile-app-development', title: 'Mobile App Development Company | AE Seller', description: 'Native iOS, Android, and cross-platform mobile app development - from product strategy and UI/UX to App Store and Google Play launch and ongoing support.', name: 'Mobile App Development', service: 'Mobile App Development' },
   { path: '/ios-app-development', title: 'iOS App Development Services | AE Seller', description: 'Native iOS apps in Swift and SwiftUI - polished, secure, and App Store-ready - for startups launching a first product and businesses extending to Apple devices.', name: 'iOS App Development', crumbs: [MOBILE], service: 'iOS App Development' },
@@ -265,6 +266,8 @@ export const PRIVATE_ROUTES = [
   { path: '/signup', title: 'Create Account | AE Seller Client Portal', description: 'Create an AE Seller client portal account to message our team and track replies.', name: 'Create Account', noindex: true },
   { path: '/account', title: 'My Account | AE Seller Client Portal', description: 'Your AE Seller client portal: messages, replies and profile.', name: 'My Account', noindex: true },
   { path: '/admin', title: 'Admin Panel | AE Seller', description: 'AE Seller admin panel.', name: 'Admin Panel', noindex: true },
+  // Shell for /marketplace/<seller> (vercel.json rewrites every seller URL to it); the page sets its own title.
+  { path: '/marketplace/profile', title: 'Seller Profile | AE Seller Marketplace', description: 'A seller on the AE Seller Marketplace: portfolio, services and contact details.', name: 'Seller Profile', noindex: true, crumbs: [{ name: 'Marketplace', path: '/marketplace' }] },
 ]
 
 const BY_PATH = new Map([...ROUTES, ...PRIVATE_ROUTES].map((r) => [r.path, r]))
@@ -276,7 +279,10 @@ function normalizePath(p) {
 }
 
 export function getRoute(pathname) {
-  return BY_PATH.get(normalizePath(pathname)) || null
+  const p = normalizePath(pathname)
+  if (BY_PATH.has(p)) return BY_PATH.get(p)
+  if (/^\/marketplace\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/marketplace/profile')
+  return null
 }
 
 export const absUrl = (path) => (path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`)
