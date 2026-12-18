@@ -66,8 +66,8 @@ Login uses Supabase Auth (email or username + password). Pages (noindex, not in 
 Database: `supabase/migrations/20261218000000_portal.sql` (profiles with `role`, `lead_messages` threads,
 Row Level Security so clients only see their own data and only admins see everything).
 
-**First admin:** in Supabase > Authentication > Users > *Add user*, create `contact@aeseller.com` with a password and
-tick *Auto Confirm User*, then run `npx supabase db push` (the migration promotes that email). Later admins:
+**First admin:** in Supabase > Authentication > Users > *Add user*, create `contact@aeseller.com` (or `arofficial2u@gmail.com`) with a password and
+tick *Auto Confirm User*, then run `npx supabase db push` (the migration promotes those emails). Later admins:
 promote them in the admin panel (*Clients & admins*), or in the SQL editor:
 `update public.profiles set role = 'admin' where email = 'name@example.com';`
 

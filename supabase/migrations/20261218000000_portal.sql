@@ -267,8 +267,9 @@ create trigger touch_lead_on_message
   for each row execute function public.touch_lead_on_message();
 
 ------------------------------------------------------------------------------------------
--- First admin: the contact@aeseller.com login, if it already exists.
+-- First admins: these logins, if they already exist.
 -- Create it first in Supabase > Authentication > Users > Add user (tick "Auto Confirm"),
 -- or run this line again in the SQL editor after creating it.
 ------------------------------------------------------------------------------------------
-update public.profiles set role = 'admin' where lower(email) = 'contact@aeseller.com';
+update public.profiles set role = 'admin'
+ where lower(email) in ('contact@aeseller.com', 'arofficial2u@gmail.com');
