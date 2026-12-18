@@ -21,8 +21,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const ALLOWED_ORIGINS = [
   /^https:\/\/(www\.)?aeseller\.com$/,
-  /^https:\/\/ae-seler(--[\w-]+)?\.web\.app$/, // live + Firebase preview channels
-  /^https:\/\/ae-seler\.firebaseapp\.com$/,
+  /^https:\/\/[\w-]+\.vercel\.app$/, // Vercel preview deployments
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
 ]
 

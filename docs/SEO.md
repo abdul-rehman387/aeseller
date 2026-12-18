@@ -11,7 +11,7 @@ How search-engine metadata, prerendering, sitemaps and monitoring work on aesell
 | Article meta | `src/data/blogPosts.js` | `metaDescription` per article (120-160 chars); falls back to the card text. |
 | SSR entry | `src/entry-server.jsx` | Renders the app with `StaticRouter` at build time. |
 | Prerender | `scripts/prerender.mjs` | Writes `dist/<route>.html` (real content + head), `404.html`, `sitemap.xml`. `robots.txt` is static in `public/`. |
-| Hosting | `firebase.json`, `.firebaserc` | Firebase Hosting: clean URLs, no trailing slash, real 404s, 301s for legacy equivalents |
+| Hosting | `vercel.json` | Vercel (deploys from GitHub `main`): clean URLs, no trailing slash, real 404s, 301s for legacy equivalents |
 | Lead form API | `supabase/functions/lead/index.ts` | Supabase Edge Function: validates the forms, drops spam (honeypot + timing), saves to the `leads` table, emails contact@aeseller.com via SMTP. |
 
 `npm run build` = client build -> SSR build -> prerender. The browser hydrates the prerendered HTML (`src/main.jsx`).
@@ -39,31 +39,19 @@ Components must not read `window`/`document` during render (only in effects) or 
 
 ## Legacy URLs
 
-The domain previously hosted a WooCommerce store and an unrelated blog (~570 URLs in the Wayback Machine). `firebase.json` 301-redirects the few with a real equivalent (`/about-us`, `/contact-2`, `/privacy-policy(-2)`, `/terms-and-conditions`, `/blog`, `/brand/ae-seller` -> `/about`, plus `/checkout` -> `/contact` since the checkout page was removed). Everything else returns 404 from `404.html` (Firebase Hosting cannot send 410; Google treats 404 the same in practice). Never redirect obsolete URLs to the homepage.
+The domain previously hosted a WooCommerce store and an unrelated blog (~570 URLs in the Wayback Machine). `vercel.json` 301-redirects the few with a real equivalent (`/about-us`, `/contact-2`, `/privacy-policy(-2)`, `/terms-and-conditions`, `/blog`, `/brand/ae-seller` -> `/about`, plus `/checkout` -> `/contact` since the checkout page was removed). Everything else returns 404 from `404.html` (static hosting sends 404 rather than 410; Google treats 404 the same in practice). Never redirect obsolete URLs to the homepage.
 
-## Hosting: Firebase (project `ae-seler`, free Spark plan)
+## Hosting: Vercel
 
-Spark limits: 10 GB storage, ~360 MB/day transfer. The site is ~47 MB; the heaviest page is /portfolio (~8 MB of PNGs), so compress those images to stay well inside the daily limit.
+Vercel is connected to `abdul-rehman387/aeseller`: pushing to `main` deploys live, other branches get preview URLs.
 
-**One-time GitHub deploy setup** (lets the workflows deploy):
-1. `npx firebase-tools login`
-2. `npx firebase-tools init hosting:github` in this repo - choose `abdul-rehman387/aeseller`. It creates a service account and stores it as a GitHub secret; make sure the secret is named `FIREBASE_SERVICE_ACCOUNT_AE_SELER` (the name the workflows use) and **decline** its offer to overwrite the existing workflow files and `firebase.json`.
-3. Every PR now gets a preview URL (`ae-seler--pr...web.app`); every merge to `main` deploys to live (`ae-seler.web.app`).
+**Domain:** in Vercel > Project > Settings > Domains, set `aeseller.com` as the primary domain and
+`www.aeseller.com` to **Redirect to aeseller.com** (308). Every canonical URL, the sitemap and structured data use
+`https://aeseller.com`, so the apex must be the one that serves pages.
 
-Manual deploy instead: `npm run build && npx firebase-tools deploy --only hosting`.
+After a deploy, run `node scripts/seo-live-check.mjs` and submit `https://aeseller.com/sitemap.xml` in Search Console.
 
-**Custom domain from Hostinger** (only after the live `ae-seler.web.app` looks right):
-1. Firebase console > Hosting > **Add custom domain** > `aeseller.com`.
-2. Copy the TXT record and A record(s) Firebase shows. In Hostinger hPanel > Domains > DNS / Nameservers > DNS records: **delete** the old `@` A record (216.198.79.1, Vercel) and any `@` AAAA record, then add Firebase's TXT and A records exactly as shown.
-3. Add `www.aeseller.com` as a second custom domain, choose **Redirect to aeseller.com**, and add the record Firebase shows for `www` (replace the existing www CNAME).
-4. DNS + SSL usually take from minutes up to 24 hours. Then run `node scripts/seo-live-check.mjs` - all checks should pass - and submit `https://aeseller.com/sitemap.xml` in Search Console.
-5. Disconnect the old Vercel project (Vercel > Project > Settings > Git > Disconnect, then delete the project) so it stops commenting on PRs.
-
-**www certificate:** as of 2026-12-17 `https://www.aeseller.com` fails TLS (no certificate). Fix with step 3 above (add `www` as a redirect domain), otherwise links to www lose their value.
-
-**Lead forms (Supabase project `bmsmomoaagrzmozayoqt`):** see "Lead forms" in README.md for the one-time
-`npx supabase` setup (link, `db push`, SMTP secrets, `functions deploy lead --no-verify-jwt`). Submit the contact form
-once and confirm the row appears in the `leads` table and the email arrives.
+**Lead forms / portal:** Supabase project `bmsmomoaagrzmozayoqt`; see "Lead forms" and "Client portal" in README.md.
 
 ## Search Console API setup (owner)
 
@@ -74,7 +62,13 @@ once and confirm the row appears in the `leads` table and the email arrives.
 
 ## Rollback
 
-All changes are build-time. To revert prerendering only: set `"build": "vite build"` in `package.json` and restore the catch-all rewrite `{ "source": "**", "destination": "/index.html" }` in `firebase.json` (this also restores the soft-404 problem).
+All changes are build-time. To revert prerendering only: set `"build": "vite build"` in `package.json` and add an SPA rewrite in `vercel.json` (this also restores the soft-404 problem).
+
+## Changelog - 2026-12-18 portal, Supabase, Vercel only
+
+- Firebase removed (`firebase.json`, `.firebaserc`, Firebase workflows). Hosting is Vercel; redirects and cache headers moved to `vercel.json`.
+- Lead forms -> Supabase Edge Function `lead` (saves to `leads`, emails contact@aeseller.com).
+- Client portal (`/login`, `/signup`, `/account`) and admin panel (`/admin`): noindex, not in the sitemap.
 
 ## Changelog - 2026-12-17 rebuild + SEO pass
 

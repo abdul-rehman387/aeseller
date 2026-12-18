@@ -44,7 +44,7 @@ function page(url, seo) {
 }
 
 // "/" -> index.html, "/about" -> about.html, "/insights/x" -> insights/x.html
-// (firebase.json sets cleanUrls, so /about serves about.html).
+// (vercel.json sets cleanUrls, so /about serves about.html).
 function fileFor(routePath) {
   if (routePath === '/') return path.join(dist, 'index.html')
   return path.join(dist, `${routePath.slice(1)}.html`)
@@ -59,7 +59,7 @@ for (const route of [...ROUTES, ...PRIVATE_ROUTES]) {
   count++
 }
 
-// Unknown URLs: Firebase serves 404.html with a 404 status.
+// Unknown URLs: Vercel serves 404.html with a 404 status.
 fs.writeFileSync(path.join(dist, '404.html'), page(NOT_FOUND_ROUTE.path, getSeo(NOT_FOUND_ROUTE.path)))
 
 const SITE = 'https://aeseller.com'

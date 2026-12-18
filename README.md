@@ -1,6 +1,6 @@
 # AE Seller website (aeseller.com)
 
-React 19 + Vite site, prerendered to static HTML at build time and hosted on Firebase Hosting
+React 19 + Vite site, prerendered to static HTML at build time and hosted on Vercel
 (project `expisoft`).
 
 ## Commands
@@ -79,8 +79,8 @@ promote them in the admin panel (*Clients & admins*), or in the SQL editor:
 
 ## Deploying
 
-Pushing to `main` builds and deploys hosting via `.github/workflows/firebase-hosting-merge.yml`.
-Manual deploy: `npm run build && firebase deploy --only hosting`.
+Hosting is **Vercel**, connected to this GitHub repo: every push to `main` deploys aeseller.com, and every
+other branch/PR gets a preview URL. Settings live in `vercel.json`: `cleanUrls` and `trailingSlash: false`
+(so `/about` serves `about.html`), 301 redirects for old URLs, cache headers, and `404.html` for unknown paths.
 
-`firebase.json` sets `cleanUrls` and `trailingSlash: false` (so `/about` serves `about.html`), redirects
-`/checkout` to `/contact`, and sets long cache headers for hashed assets and fonts.
+Stack: GitHub (code) -> Vercel (website) -> Supabase (database, logins, lead-form function).
