@@ -8,9 +8,11 @@ import { fmtDate } from './format'
 import { SUPABASE_URL } from '../../lib/supabase'
 import SellerDashboard from '../market/SellerDashboard'
 import Requests from '../market/Requests'
+import Purchases from '../market/Purchases'
 
 const TABS = [
   { id: 'messages', label: 'Messages to AE Seller' },
+  { id: 'purchases', label: 'My purchases' },
   { id: 'seller', label: 'Seller profile' },
   { id: 'requests', label: 'Marketplace requests' },
   { id: 'settings', label: 'Settings' },
@@ -58,6 +60,7 @@ export default function Account() {
             ))}
           </nav>
           {tab === 'messages' && <MyMessages supabase={supabase} user={user} profile={profile} />}
+          {tab === 'purchases' && <Purchases supabase={supabase} />}
           {tab === 'seller' && <SellerDashboard supabase={supabase} user={user} profile={profile} />}
           {tab === 'requests' && <Requests supabase={supabase} user={user} />}
           {tab === 'settings' && (

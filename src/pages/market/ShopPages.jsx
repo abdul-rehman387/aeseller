@@ -1,0 +1,243 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Heart, ShoppingCart, Trash2, CheckCircle2, MessageCircle } from 'lucide-react'
+import { getSupabase } from '../../lib/supabase'
+import useAuth, { friendlyError } from '../../lib/useAuth'
+import { WHATSAPP_HREF } from '../../data/contact'
+import { PortalShell } from '../portal/ui'
+import { PRODUCT_LIST_COLS, effectivePrice, getCategory, priceLabel, productPath } from './catalog'
+import { CategoryIcon, Price } from './ProductCard'
+import { shop, useShop } from './shop'
+
+/** Loads the published products for a list of ids (keeps the list's order). */
+function useProducts(ids, ready) {
+  const key = ids.join(',')
+  const [rows, setRows] = useState({ key: null, list: [] })
+  useEffect(() => {
+    if (!ready) return
+    let on = true
+    const list = key ? key.split(',') : []
+    if (!list.length) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- empty list, nothing to fetch
+      setRows({ key, list: [] })
+      return
+    }
+    getSupabase()
+      .then((supabase) => supabase.from('products').select(PRODUCT_LIST_COLS).in('id', list).eq('status', 'published'))
+      .then(({ data }) => {
+        if (!on) return
+        const byId = new Map((data || []).map((p) => [p.id, p]))
+        setRows({ key, list: list.map((id) => byId.get(id)).filter(Boolean) })
+      })
+      .catch(() => on && setRows({ key, list: [] }))
+    return () => {
+      on = false
+    }
+  }, [key, ready])
+  return rows.key === key && ready ? rows.list : null
+}
+
+function Thumb({ p }) {
+  const cat = getCategory(p.category)
+  return (
+    <Link to={productPath(p.slug)} className="st-line-thumb">
+      {p.thumbnail_url ? <img src={p.thumbnail_url} alt="" loading="lazy" /> : cat && <CategoryIcon name={cat.icon} size={26} />}
+    </Link>
+  )
+}
+
+/** /cart: cart + checkout. */
+export function Cart() {
+  const state = useShop()
+  const auth = useAuth()
+  const items = useProducts(state.cart, state.ready)
+  const [phone, setPhone] = useState('')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(null)
+
+  const totals = useMemo(() => {
+    const m = {}
+    for (const p of items || []) m[p.currency || 'USD'] = (m[p.currency || 'USD'] || 0) + effectivePrice(p)
+    return Object.entries(m)
+  }, [items])
+  const free = totals.length > 0 && totals.every(([, v]) => v === 0)
+
+  const remove = (id) => shop.toggleCart(id, false).catch((e) => setError(friendlyError(e)))
+  const saveForLater = async (id) => {
+    try {
+      await shop.toggleWish(id, true)
+      await shop.toggleCart(id, false)
+    } catch (e) {
+      setError(friendlyError(e))
+    }
+  }
+
+  const checkout = async (e) => {
+    e.preventDefault()
+    if (!items?.length) return
+    setBusy(true)
+    setError('')
+    const ids = items.map((p) => p.id)
+    const { data: orderId, error: err } = await auth.supabase.rpc('place_order', {
+      p_product_ids: ids,
+      p_phone: phone.trim() || null,
+      p_note: note.trim() || null,
+    })
+    if (err) {
+      setBusy(false)
+      return setError(friendlyError(err))
+    }
+    const { data: order } = await auth.supabase.from('orders').select('order_no, status, total, currency').eq('id', orderId).maybeSingle()
+    shop.dropFromCart(ids)
+    setBusy(false)
+    setDone(order || { status: free ? 'completed' : 'pending' })
+  }
+
+  if (done) {
+    return (
+      <PortalShell eyebrow="Marketplace" title={done.status === 'completed' ? 'Your products are ready' : 'Order received'}>
+        <div className="pt-card pt-center st-done">
+          <CheckCircle2 size={44} className="st-done-icon" />
+          {done.status === 'completed' ? (
+            <>
+              <h2>Thanks! Your download is ready.</h2>
+              <p className="pt-muted">Find your files and details under My purchases at any time.</p>
+              <Link className="btn" to="/account?tab=purchases">Go to my downloads</Link>
+            </>
+          ) : (
+            <>
+              <h2>Order {done.order_no ? `#${done.order_no}` : ''} received</h2>
+              <p className="pt-muted">
+                Total {priceLabel(done.total, done.currency)}. Our team will contact you shortly by email
+                {phone || auth.profile?.phone ? ' or WhatsApp' : ''} with payment options. As soon as payment is confirmed,
+                your downloads appear under My purchases.
+              </p>
+              <div className="st-empty-ctas">
+                <Link className="btn" to="/account?tab=purchases">View my orders</Link>
+                <a className="btn btn-ghost" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> WhatsApp us</a>
+              </div>
+            </>
+          )}
+        </div>
+      </PortalShell>
+    )
+  }
+
+  return (
+    <PortalShell eyebrow="Marketplace" title="Your cart" actions={<Link className="btn btn-sm btn-ghost" to="/marketplace">Continue shopping</Link>}>
+      {items === null ? (
+        <p className="pt-muted pt-pad" role="status">Loading your cart…</p>
+      ) : items.length === 0 ? (
+        <div className="pt-card pt-center">
+          <ShoppingCart size={40} className="st-empty-icon" />
+          <h2>Your cart is empty</h2>
+          <p className="pt-muted">Browse templates, software, automations and AI tools.</p>
+          <Link className="btn" to="/marketplace">Browse the marketplace</Link>
+        </div>
+      ) : (
+        <div className="st-cart">
+          <ul className="st-lines">
+            {items.map((p) => (
+              <li key={p.id} className="st-line">
+                <Thumb p={p} />
+                <div className="st-line-info">
+                  <Link to={productPath(p.slug)}><strong>{p.title}</strong></Link>
+                  <span className="pt-small pt-muted">by {p.seller_name || 'AE Seller'}</span>
+                  <div className="st-line-btns">
+                    <button type="button" onClick={() => saveForLater(p.id)}><Heart size={14} /> Save for later</button>
+                    <button type="button" onClick={() => remove(p.id)}><Trash2 size={14} /> Remove</button>
+                  </div>
+                </div>
+                <Price p={p} />
+              </li>
+            ))}
+          </ul>
+
+          <form className="pt-card st-summary" onSubmit={checkout}>
+            <h2>Order summary</h2>
+            <div className="st-sum-row"><span>Items</span><span>{items.length}</span></div>
+            {totals.map(([cur, v]) => (
+              <div key={cur} className="st-sum-row st-sum-total"><span>Total</span><strong>{priceLabel(v, cur)}</strong></div>
+            ))}
+            {totals.length > 1 && <p className="form-error">Products in different currencies must be ordered separately.</p>}
+
+            {auth.loading ? null : !auth.user ? (
+              <>
+                <p className="pt-muted pt-small">Sign in or create a free account to check out. Your cart is kept.</p>
+                <Link className="btn st-full" to={`/login?next=${encodeURIComponent('/cart')}`}>Sign in to check out</Link>
+                <Link className="btn btn-ghost st-full" to={`/signup?next=${encodeURIComponent('/cart')}`}>Create account</Link>
+              </>
+            ) : (
+              <>
+                {!free && (
+                  <>
+                    <div className="fld">
+                      <label htmlFor="st-phone">WhatsApp / phone (optional)</label>
+                      <input id="st-phone" type="tel" maxLength={40} value={phone} placeholder={auth.profile?.phone || '+1 555 000 0000'} onChange={(e) => setPhone(e.target.value)} />
+                    </div>
+                    <div className="fld">
+                      <label htmlFor="st-note">Note (optional)</label>
+                      <textarea id="st-note" rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Preferred payment method, licence details…" />
+                    </div>
+                  </>
+                )}
+                <button className="btn st-full" disabled={busy || totals.length > 1}>
+                  {busy ? 'Placing order…' : free ? 'Get free download' : 'Place order'}
+                </button>
+                {!free && <p className="pt-small pt-muted">No payment is taken now. We confirm your order and send payment options (bank transfer, PayPal and more) by email.</p>}
+              </>
+            )}
+            {error && <p className="form-error">{error}</p>}
+          </form>
+        </div>
+      )}
+    </PortalShell>
+  )
+}
+
+/** /wishlist */
+export function Wishlist() {
+  const state = useShop()
+  const items = useProducts(state.wish, state.ready)
+  const [error, setError] = useState('')
+  const run = (fn) => fn().catch((e) => setError(friendlyError(e)))
+
+  return (
+    <PortalShell eyebrow="Marketplace" title="Your wishlist" actions={<Link className="btn btn-sm btn-ghost" to="/cart">Cart ({state.cart.length})</Link>}>
+      {error && <p className="form-error">{error}</p>}
+      {items === null ? (
+        <p className="pt-muted pt-pad" role="status">Loading…</p>
+      ) : items.length === 0 ? (
+        <div className="pt-card pt-center">
+          <Heart size={40} className="st-empty-icon" />
+          <h2>No saved products yet</h2>
+          <p className="pt-muted">Tap the heart on any product to save it here.</p>
+          <Link className="btn" to="/marketplace">Browse the marketplace</Link>
+        </div>
+      ) : (
+        <ul className="st-lines st-lines-wide">
+          {items.map((p) => (
+            <li key={p.id} className="st-line">
+              <Thumb p={p} />
+              <div className="st-line-info">
+                <Link to={productPath(p.slug)}><strong>{p.title}</strong></Link>
+                <span className="pt-small pt-muted">{p.short_description}</span>
+                <div className="st-line-btns">
+                  {state.cart.includes(p.id) ? (
+                    <Link to="/cart"><ShoppingCart size={14} /> In cart</Link>
+                  ) : (
+                    <button type="button" onClick={() => run(() => shop.toggleCart(p.id, true))}><ShoppingCart size={14} /> Add to cart</button>
+                  )}
+                  <button type="button" onClick={() => run(() => shop.toggleWish(p.id, false))}><Trash2 size={14} /> Remove</button>
+                </div>
+              </div>
+              <Price p={p} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </PortalShell>
+  )
+}

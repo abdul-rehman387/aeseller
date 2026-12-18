@@ -9,7 +9,7 @@ const SELLER_COLS =
 const SERVICE_COLS =
   'id, title, category, price_from, currency, delivery_days, seller:seller_profiles(slug, display_name, avatar_url)'
 
-/** /marketplace: public directory of approved sellers and their services. */
+/** /marketplace/developers: public directory of approved sellers and their services. */
 export default function Marketplace() {
   const [view, setView] = useState('sellers')
   const [sellers, setSellers] = useState(null)
@@ -71,13 +71,15 @@ export default function Marketplace() {
     <>
       <section className="intro">
         <div className="wrap">
-          <span className="ghost">MARKETPLACE</span>
+          <span className="ghost">DEVELOPERS</span>
           <div className="intro-grid">
             <div>
               <p className="crumb">
                 <Link to="/">Home</Link>
                 <span className="sep">/</span>
-                <span className="cur">Marketplace</span>
+                <Link to="/marketplace">Marketplace</Link>
+                <span className="sep">/</span>
+                <span className="cur">Hire Developers</span>
               </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>AE Seller Marketplace</p>
               <h1>Hire Developers &amp; IT Experts</h1>

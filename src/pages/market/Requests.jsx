@@ -80,7 +80,7 @@ export default function Requests({ supabase, user }) {
         <h2>Requests I sent ({sent.length})</h2>
         {sent.length === 0 ? (
           <p className="pt-muted">
-            You haven't contacted any sellers yet. <Link to="/marketplace">Browse the marketplace</Link>.
+            You haven't contacted any sellers yet. <Link to="/marketplace/developers">Browse developers</Link>.
           </p>
         ) : (
           <ul className="pt-list">

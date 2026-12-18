@@ -54,7 +54,7 @@ export default function AdminMarketplace({ supabase }) {
           {FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <button className="btn btn-sm btn-ghost" onClick={load} title="Refresh">↻</button>
-        <Link className="btn btn-sm btn-ghost" to="/marketplace">Open marketplace</Link>
+        <Link className="btn btn-sm btn-ghost" to="/marketplace/developers">Open developer directory</Link>
       </div>
       {error && <p className="form-error">{error}</p>}
       {rows === null ? (

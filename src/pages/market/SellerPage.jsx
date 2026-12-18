@@ -54,7 +54,7 @@ export default function SellerPage() {
           <div className="pt-card pt-center">
             <h1 className="mk-h1-sm">{state.error === 'not-found' ? 'Seller not found' : 'Something went wrong'}</h1>
             <p className="pt-muted">{state.error === 'not-found' ? 'This profile does not exist or is not public yet.' : state.error}</p>
-            <Link className="btn" to="/marketplace">Back to the marketplace</Link>
+            <Link className="btn" to="/marketplace/developers">Back to developers</Link>
           </div>
         </div>
       </section>
@@ -76,6 +76,8 @@ export default function SellerPage() {
           <Link to="/">Home</Link>
           <span className="sep">/</span>
           <Link to="/marketplace">Marketplace</Link>
+          <span className="sep">/</span>
+          <Link to="/marketplace/developers">Developers</Link>
           <span className="sep">/</span>
           <span className="cur">{seller.display_name}</span>
         </p>

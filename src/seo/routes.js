@@ -1,6 +1,7 @@
 // Per-route SEO metadata (title, description, breadcrumbs, schema.org JSON-LD).
 // Plain JS with no React so it can also be used by the build-time prerender.
 import { blogPosts } from '../data/blogPosts.js'
+import { CATALOG, categoryPath, effectivePrice, productPath } from '../pages/market/catalog.js'
 
 export const SITE_URL = 'https://aeseller.com'
 export const SITE_NAME = 'AE Seller'
@@ -170,7 +171,8 @@ export const PAGE_ROUTES = [
   { path: '/industries', title: 'AI & Automation for Tech Companies | AE Seller', description: 'AI agents, bots, and automation built for IT service providers, SaaS companies, fintech, and Web3 teams - designed around how technology businesses operate.', name: 'Industries' },
   { path: '/technologies', title: 'Our Technology Stack | AE Seller', description: 'The languages, frameworks, and cloud platforms AE Seller uses to build software - React, Node.js, Python, .NET, Flutter, AWS, Azure, PostgreSQL and more.', name: 'Technologies' },
   { path: '/insights', title: 'Software Development Blog & Insights | AE Seller', description: 'Practical, engineering-led articles on software development, mobile apps, AI, cloud, and DevOps from the AE Seller team.', name: 'Insights' },
-  { path: '/marketplace', title: 'Hire Developers & IT Services | AE Seller Marketplace', description: 'Find verified developers and agencies on the AE Seller Marketplace: browse portfolios, compare services and prices, and contact sellers directly.', name: 'Marketplace' },
+  { path: '/marketplace', title: 'Digital Products Marketplace: Templates, Software & AI Tools', description: 'Buy digital products from AE Seller: business templates, n8n and Zapier automations, WordPress and Shopify themes, POS, CRM and ERP software, and AI business tools.', name: 'Marketplace', type: 'CollectionPage' },
+  { path: '/marketplace/developers', title: 'Hire Developers & IT Services | AE Seller Marketplace', description: 'Find verified developers and agencies on the AE Seller Marketplace: browse portfolios, compare services and prices, and contact sellers directly.', name: 'Hire Developers', crumbs: [{ name: 'Marketplace', path: '/marketplace' }] },
   { path: '/portfolio', title: 'Software Development Portfolio | AE Seller', description: 'Browse AE Seller projects: e-commerce stores, CRM and inventory dashboards, institute management systems, tracking apps, and mobile applications.', name: 'Portfolio' },
   { path: '/mobile-app-development', title: 'Mobile App Development Company | AE Seller', description: 'Native iOS, Android, and cross-platform mobile app development - from product strategy and UI/UX to App Store and Google Play launch and ongoing support.', name: 'Mobile App Development', service: 'Mobile App Development' },
   { path: '/ios-app-development', title: 'iOS App Development Services | AE Seller', description: 'Native iOS apps in Swift and SwiftUI - polished, secure, and App Store-ready - for startups launching a first product and businesses extending to Apple devices.', name: 'iOS App Development', crumbs: [MOBILE], service: 'iOS App Development' },
@@ -251,7 +253,29 @@ export const ARTICLE_ROUTES = blogPosts.map((post) => ({
 }))
 
 /** Every indexable route, in sitemap order. */
-export const ROUTES = [...PAGE_ROUTES, ...ARTICLE_ROUTES]
+const MARKETPLACE = { name: 'Marketplace', path: '/marketplace' }
+
+/** One indexable page per store category and subcategory (see src/pages/market/catalog.js). */
+export const STORE_ROUTES = CATALOG.flatMap((c) => [
+  {
+    path: categoryPath(c.slug),
+    title: `${c.name} | AE Seller Marketplace`,
+    description: c.description,
+    name: c.name,
+    crumbs: [MARKETPLACE],
+    type: 'CollectionPage',
+  },
+  ...c.subs.map((s) => ({
+    path: categoryPath(c.slug, s.slug),
+    title: `${s.name} - Buy & Download | AE Seller Marketplace`,
+    description: `Buy ${s.name} from AE Seller: ${c.short.toLowerCase()}. Instant access after purchase, with support from the AE Seller team.`,
+    name: s.name,
+    crumbs: [MARKETPLACE, { name: c.name, path: categoryPath(c.slug) }],
+    type: 'CollectionPage',
+  })),
+])
+
+export const ROUTES = [...PAGE_ROUTES, ...STORE_ROUTES, ...ARTICLE_ROUTES]
 
 export const NOT_FOUND_ROUTE = {
   path: '/404',
@@ -268,7 +292,12 @@ export const PRIVATE_ROUTES = [
   { path: '/account', title: 'My Account | AE Seller Client Portal', description: 'Your AE Seller client portal: messages, replies and profile.', name: 'My Account', noindex: true },
   { path: '/admin', title: 'Admin Panel | AE Seller', description: 'AE Seller admin panel.', name: 'Admin Panel', noindex: true },
   // Shell for /marketplace/<seller> (vercel.json rewrites every seller URL to it); the page sets its own title.
-  { path: '/marketplace/profile', title: 'Seller Profile | AE Seller Marketplace', description: 'A seller on the AE Seller Marketplace: portfolio, services and contact details.', name: 'Seller Profile', noindex: true, crumbs: [{ name: 'Marketplace', path: '/marketplace' }] },
+  { path: '/marketplace/profile', title: 'Seller Profile | AE Seller Marketplace', description: 'A seller on the AE Seller Marketplace: portfolio, services and contact details.', name: 'Seller Profile', noindex: true, crumbs: [{ name: 'Hire Developers', path: '/marketplace/developers' }] },
+  { path: '/cart', title: 'Your Cart | AE Seller Marketplace', description: 'Products in your AE Seller Marketplace cart.', name: 'Cart', noindex: true },
+  { path: '/wishlist', title: 'Your Wishlist | AE Seller Marketplace', description: 'Products you saved on the AE Seller Marketplace.', name: 'Wishlist', noindex: true },
+  // Shell for /marketplace/product/<slug> when the product was added after the last build
+  // (vercel.json rewrite). The product page writes its own title, canonical and JSON-LD.
+  { path: '/marketplace/product', title: 'Product | AE Seller Marketplace', description: 'A digital product on the AE Seller Marketplace.', name: 'Product', selfManaged: true, crumbs: [MARKETPLACE] },
 ]
 
 const BY_PATH = new Map([...ROUTES, ...PRIVATE_ROUTES].map((r) => [r.path, r]))
@@ -282,6 +311,7 @@ function normalizePath(p) {
 export function getRoute(pathname) {
   const p = normalizePath(pathname)
   if (BY_PATH.has(p)) return BY_PATH.get(p)
+  if (/^\/marketplace\/product\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/marketplace/product')
   if (/^\/marketplace\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/marketplace/profile')
   return null
 }
@@ -362,7 +392,7 @@ function breadcrumbs(route) {
 }
 
 function buildJsonLd(route, url) {
-  if (route.noindex) return null
+  if (route.noindex || route.selfManaged) return null
   const graph = [organization(route.path === '/')]
   if (route.path === '/') {
     graph.push({
@@ -436,7 +466,7 @@ export function getSeo(pathname) {
     route,
     title: route.title,
     description: route.description,
-    canonical: route.noindex ? null : url,
+    canonical: route.noindex || route.selfManaged ? null : url,
     robots: route.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     image: route.image || DEFAULT_IMAGE,
     ogType: route.article ? 'article' : 'website',
@@ -476,4 +506,59 @@ export function buildHeadTags(seo) {
     tags.push({ tag: 'script', attrs: { type: 'application/ld+json' }, text: JSON.stringify(seo.jsonLd) })
   }
   return tags
+}
+
+const clip = (t, n) => {
+  const v = String(t || '').replace(/\s+/g, ' ').trim()
+  return v.length > n ? `${v.slice(0, n - 1).replace(/[\s,.;:-]+\S*$/, '')}…` : v
+}
+
+/**
+ * <head> data for one product page (same shape as getSeo). Used by the product page in the
+ * browser and by the prerender for products that exist at build time. `p` is a products row.
+ */
+export function productSeo(p) {
+  const path = productPath(p.slug)
+  const url = absUrl(path)
+  const cat = CATALOG.find((c) => c.slug === p.category)
+  const sub = cat?.subs.find((x) => x.slug === p.subcategory)
+  const crumbs = [MARKETPLACE, ...(cat ? [{ name: cat.name, path: categoryPath(cat.slug) }] : []), ...(sub ? [{ name: sub.name, path: categoryPath(cat.slug, sub.slug) }] : [])]
+  const route = { path, name: p.title, crumbs, title: clip(`${p.title} | AE Seller Marketplace`, 70) }
+  const description = clip(p.short_description || p.description || `${p.title} by ${p.seller_name || SITE_NAME}.`, 160)
+  const image = p.thumbnail_url || DEFAULT_IMAGE
+  const price = effectivePrice(p)
+  const product = {
+    '@type': 'Product',
+    '@id': `${url}#product`,
+    name: p.title,
+    description: clip(p.description || p.short_description || p.title, 5000),
+    image: [image, ...(p.gallery || [])].slice(0, 6),
+    sku: p.id,
+    url,
+    category: [cat?.name, sub?.name].filter(Boolean).join(' > ') || undefined,
+    brand: { '@type': 'Brand', name: p.seller_name || SITE_NAME },
+    offers: {
+      '@type': 'Offer',
+      url,
+      price: price.toFixed(2),
+      priceCurrency: p.currency || 'USD',
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: ORG_REF,
+    },
+    ...(p.rating_count > 0
+      ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(p.rating_avg).toFixed(1), reviewCount: p.rating_count, bestRating: 5, worstRating: 1 } }
+      : {}),
+  }
+  return {
+    route,
+    title: route.title,
+    description,
+    canonical: url,
+    robots: 'index, follow, max-image-preview:large',
+    image,
+    ogType: 'product',
+    url,
+    jsonLd: { '@context': 'https://schema.org', '@graph': [organization(), breadcrumbs(route), product] },
+  }
 }

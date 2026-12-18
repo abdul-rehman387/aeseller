@@ -13,7 +13,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const ssrEntry = path.join(root, 'dist-ssr', 'entry-server.js')
 
-const { render, ROUTES, PRIVATE_ROUTES, NOT_FOUND_ROUTE, getSeo, buildHeadTags } = await import(pathToFileURL(ssrEntry).href)
+const { render, ROUTES, PRIVATE_ROUTES, NOT_FOUND_ROUTE, getSeo, buildHeadTags, productSeo, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } =
+  await import(pathToFileURL(ssrEntry).href)
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 
 const escapeAttr = (s) =>
@@ -59,6 +60,30 @@ for (const route of [...ROUTES, ...PRIVATE_ROUTES]) {
   count++
 }
 
+// Marketplace products published at build time get their own HTML with full <head> (title,
+// canonical, Product JSON-LD) and a sitemap entry. Products added later are served by the
+// /marketplace/product shell (vercel.json rewrite) until the next deploy.
+// Read with the public key, so only published products come back (RLS).
+let products = []
+try {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/products?status=eq.published&select=*&order=created_at.desc&limit=5000`,
+    { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, signal: AbortSignal.timeout(15000) },
+  )
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  products = await res.json()
+} catch (e) {
+  console.warn(`prerender: could not load marketplace products (${e.message}); product pages use the shell`)
+}
+for (const p of products) {
+  if (!/^[a-z0-9][a-z0-9-]{2,79}$/.test(p.slug)) continue
+  const seo = productSeo(p)
+  const out = fileFor(seo.route.path)
+  fs.mkdirSync(path.dirname(out), { recursive: true })
+  fs.writeFileSync(out, page(seo.route.path, seo))
+  count++
+}
+
 // Unknown URLs: Vercel serves 404.html with a 404 status.
 fs.writeFileSync(path.join(dist, '404.html'), page(NOT_FOUND_ROUTE.path, getSeo(NOT_FOUND_ROUTE.path)))
 
@@ -74,10 +99,18 @@ const sitemap = [
       '  </url>',
     ].join('\n'),
   ),
+  ...products.map((p) =>
+    [
+      '  <url>',
+      `    <loc>${SITE}/marketplace/product/${p.slug}</loc>`,
+      `    <lastmod>${String(p.updated_at).slice(0, 10)}</lastmod>`,
+      '  </url>',
+    ].join('\n'),
+  ),
   '</urlset>',
   '',
 ].join('\n')
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
 
 fs.rmSync(path.join(root, 'dist-ssr'), { recursive: true, force: true })
-console.log(`Prerendered ${count} pages (${PRIVATE_ROUTES.length} noindex portal pages) + 404.html, wrote sitemap.xml`)
+console.log(`Prerendered ${count} pages (${PRIVATE_ROUTES.length} portal/shell pages, ${products.length} products) + 404.html, wrote sitemap.xml`)

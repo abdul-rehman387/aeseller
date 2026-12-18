@@ -1,0 +1,113 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Download, ExternalLink, Star } from 'lucide-react'
+import { friendlyError } from '../../lib/useAuth'
+import { fmtDate } from '../portal/format'
+import { ORDER_STATUS, priceLabel, productPath } from './catalog'
+import { safeUrl } from './data'
+
+/** Account > My purchases: orders, downloads and delivery details. */
+export default function Purchases({ supabase }) {
+  const [orders, setOrders] = useState(null)
+  const [delivery, setDelivery] = useState({})
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState('')
+
+  const load = useCallback(async () => {
+    const { data, error: e } = await supabase
+      .from('orders')
+      .select('id, order_no, status, total, currency, created_at, completed_at, items:order_items(id, product_id, title, price, currency, product:products(slug, file_name))')
+      .order('created_at', { ascending: false })
+      .limit(200)
+    if (e) setError(friendlyError(e))
+    const list = data || []
+    const owned = [...new Set(list.filter((o) => o.status === 'completed').flatMap((o) => o.items.map((i) => i.product_id)).filter(Boolean))]
+    if (owned.length) {
+      const { data: d } = await supabase.from('product_delivery').select('product_id, note, link').in('product_id', owned)
+      setDelivery(Object.fromEntries((d || []).map((r) => [r.product_id, r])))
+    }
+    setOrders(list)
+  }, [supabase])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load() only sets state after awaiting the network
+    load()
+  }, [load])
+
+  const download = async (item) => {
+    setBusy(item.id)
+    setError('')
+    const path = `${item.product_id}/${item.product.file_name}`
+    const { data, error: e } = await supabase.storage.from('product-files').createSignedUrl(path, 120, { download: item.product.file_name })
+    setBusy('')
+    if (e) return setError(friendlyError(e))
+    window.location.assign(data.signedUrl)
+  }
+
+  if (orders === null) return <p className="pt-muted pt-pad" role="status">Loading your purchases…</p>
+
+  return (
+    <div className="pt-card">
+      {error && <p className="form-error">{error}</p>}
+      {orders.length === 0 ? (
+        <div className="pt-center">
+          <h2>No purchases yet</h2>
+          <p className="pt-muted">Products you buy or download for free appear here.</p>
+          <Link className="btn" to="/marketplace">Browse the marketplace</Link>
+        </div>
+      ) : (
+        <ul className="pt-list st-orders">
+          {orders.map((o) => (
+            <li key={o.id}>
+              <div className="st-order-head">
+                <strong>Order #{o.order_no}</strong>
+                <span className={`pt-badge st-os-${o.status}`}>{ORDER_STATUS[o.status]}</span>
+                <span className="pt-small pt-muted">{fmtDate(o.created_at)} · {priceLabel(o.total, o.currency)}</span>
+              </div>
+              {o.status === 'pending' && (
+                <p className="pt-small pt-muted">We'll email you payment options. Downloads unlock as soon as payment is confirmed.</p>
+              )}
+              <ul className="st-order-items">
+                {o.items.map((i) => {
+                  const d = delivery[i.product_id]
+                  const link = safeUrl(d?.link)
+                  return (
+                    <li key={i.id}>
+                      <div className="st-order-line">
+                        {i.product ? <Link to={productPath(i.product.slug)}>{i.title}</Link> : <span>{i.title}</span>}
+                        <span className="pt-muted">{priceLabel(i.price, i.currency)}</span>
+                      </div>
+                      {o.status === 'completed' && (
+                        <div className="st-deliver">
+                          {i.product?.file_name && (
+                            <button type="button" className="btn btn-sm" onClick={() => download(i)} disabled={busy === i.id}>
+                              <Download size={15} /> {busy === i.id ? 'Preparing…' : `Download ${i.product.file_name}`}
+                            </button>
+                          )}
+                          {link && (
+                            <a className="btn btn-sm btn-ghost" href={link} target="_blank" rel="noopener noreferrer">
+                              <ExternalLink size={15} /> Open access link
+                            </a>
+                          )}
+                          {i.product && (
+                            <Link className="btn btn-sm btn-ghost" to={`${productPath(i.product.slug)}#reviews`}>
+                              <Star size={15} /> Review
+                            </Link>
+                          )}
+                          {d?.note && <p className="st-note">{d.note}</p>}
+                          {!i.product?.file_name && !link && !d?.note && (
+                            <p className="pt-small pt-muted">Our team will send your access details by email.</p>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

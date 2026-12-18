@@ -64,6 +64,14 @@ After a deploy, run `node scripts/seo-live-check.mjs` and submit `https://aesell
 
 All changes are build-time. To revert prerendering only: set `"build": "vite build"` in `package.json` and add an SPA rewrite in `vercel.json` (this also restores the soft-404 problem).
 
+## Changelog - 2026-12-20 digital products marketplace
+
+- `/marketplace` is now the digital products store (`CollectionPage`); the developer directory moved to `/marketplace/developers`.
+- 43 new indexable category/subcategory pages (`STORE_ROUTES` in `src/seo/routes.js`), each with its own title, description and breadcrumbs.
+- Product pages: `productSeo()` builds title, description, canonical, Open Graph and `Product` + `Offer` (+ `AggregateRating` when reviewed) JSON-LD. Published products are fetched at build time, prerendered and added to the sitemap.
+- Header: Home | Services | Marketplace | Technologies | Portfolio | About Us | Login. Industries and Insights stay linked from the footer.
+- `/cart` and `/wishlist` are noindex.
+
 ## Changelog - 2026-12-19 brand name: AE Seller - Advanced Enterprise Seller
 
 - New logo (tagline "Advanced Enterprise"): `src/assets/AE-Seller-Logo(.light).webp`, full PNG `public/ae-seller-logo-full.png`.

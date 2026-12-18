@@ -2,6 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import logo from '../assets/AE-Seller-Logo.webp'
 import QuoteModal from './QuoteModal'
+import { ArrowRight, Users } from 'lucide-react'
+import { CATALOG, categoryPath } from '../pages/market/catalog'
+import { CategoryIcon } from '../pages/market/ProductCard'
 
 const megaLinks = [
   {
@@ -93,7 +96,8 @@ const megaLinks = [
 export default function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [megaOpen, setMegaOpen] = useState(false)
+  // Which mega menu is open: 'services', 'marketplace' or null.
+  const [megaOpen, setMegaOpen] = useState(null)
   const [quoteOpen, setQuoteOpen] = useState(false)
   const megaTimer = useRef(null)
   const { pathname } = useLocation()
@@ -109,11 +113,12 @@ export default function Header() {
   if (pathname !== lastPath) {
     setLastPath(pathname)
     setMenuOpen(false)
-    setMegaOpen(false)
+    setMegaOpen(null)
   }
 
-  const openMega = () => { clearTimeout(megaTimer.current); setMegaOpen(true) }
-  const closeMega = () => { megaTimer.current = setTimeout(() => setMegaOpen(false), 160) }
+  const openMega = (which) => { clearTimeout(megaTimer.current); setMegaOpen(which) }
+  const closeMega = () => { megaTimer.current = setTimeout(() => setMegaOpen(null), 160) }
+  const keepMega = () => clearTimeout(megaTimer.current)
 
   const isActive = (path) => pathname === path ? 'active' : ''
 
@@ -130,18 +135,26 @@ export default function Header() {
             <Link to="/" className={isActive('/')}>Home</Link>
 
             <div
-              className={`has-mega${megaOpen ? ' open' : ''}`}
-              onMouseEnter={openMega}
+              className={`has-mega${megaOpen === 'services' ? ' open' : ''}`}
+              onMouseEnter={() => openMega('services')}
               onMouseLeave={closeMega}
             >
-              <Link to="/services" className={isActive('/services')}>
+              <Link to="/services" className={isActive('/services')} aria-haspopup="true" aria-expanded={megaOpen === 'services'} onFocus={() => openMega('services')}>
                 Services <span className="chevron">▾</span>
               </Link>
             </div>
 
-            <Link to="/industries" className={isActive('/industries')}>Industries</Link>
+            <div
+              className={`has-mega${megaOpen === 'marketplace' ? ' open' : ''}`}
+              onMouseEnter={() => openMega('marketplace')}
+              onMouseLeave={closeMega}
+            >
+              <Link to="/marketplace" className={pathname.startsWith('/marketplace') ? 'active' : ''} aria-haspopup="true" aria-expanded={megaOpen === 'marketplace'} onFocus={() => openMega('marketplace')}>
+                Marketplace <span className="chevron">▾</span>
+              </Link>
+            </div>
+
             <Link to="/technologies" className={isActive('/technologies')}>Technologies</Link>
-            <Link to="/insights" className={isActive('/insights')}>Insights</Link>
             <Link to="/portfolio" className={isActive('/portfolio')}>Portfolio</Link>
             <Link to="/about" className={isActive('/about')}>About Us</Link>
             <Link to="/login" rel="nofollow" className={`nav-login ${isActive('/login') || isActive('/account') || ''}`.trim()}>Login</Link>
@@ -160,9 +173,10 @@ export default function Header() {
       </div>
 
       <div
-        className={`mega-menu${megaOpen ? ' open' : ''}`}
-        onMouseEnter={openMega}
+        className={`mega-menu${megaOpen === 'services' ? ' open' : ''}`}
+        onMouseEnter={keepMega}
         onMouseLeave={closeMega}
+        aria-hidden={megaOpen !== 'services'}
       >
         <div className="wrap">
           <div className="mega-inner">
@@ -190,6 +204,47 @@ export default function Header() {
                   </ul>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        className={`mega-menu mega-market${megaOpen === 'marketplace' ? ' open' : ''}`}
+        onMouseEnter={keepMega}
+        onMouseLeave={closeMega}
+        aria-hidden={megaOpen !== 'marketplace'}
+      >
+        <div className="wrap">
+          <div className="mm-cols">
+            {CATALOG.map((c) => (
+              <div key={c.slug} className="mm-col">
+                <Link to={categoryPath(c.slug)} className="mm-head" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>
+                  <span className="mm-icon"><CategoryIcon name={c.icon} size={20} /></span>
+                  <span>
+                    <strong>{c.name}</strong>
+                    <small>{c.short}</small>
+                  </span>
+                </Link>
+                <ul className="mega-links">
+                  {c.subs.map((s) => (
+                    <li key={s.slug}>
+                      <Link to={categoryPath(c.slug, s.slug)} tabIndex={megaOpen === 'marketplace' ? 0 : -1}>{s.name}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mm-foot">
+            <p>Templates, automations, software and AI tools from AE Seller - instant access after purchase.</p>
+            <div>
+              <Link to="/marketplace/developers" className="mm-dev" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>
+                <Users size={16} /> Hire Developers
+              </Link>
+              <Link to="/marketplace" className="btn btn-sm" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>
+                View All Products <ArrowRight size={15} />
+              </Link>
             </div>
           </div>
         </div>

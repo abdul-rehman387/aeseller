@@ -76,7 +76,7 @@
       ]
     },
     {
-      "source": "/(login|signup|account|admin|marketplace/profile)",
+      "source": "/(login|signup|account|admin|cart|wishlist|marketplace/profile)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -86,6 +86,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/marketplace/product/:slug",
+      "destination": "/marketplace/product"
+    },
     {
       "source": "/marketplace/:slug",
       "destination": "/marketplace/profile"

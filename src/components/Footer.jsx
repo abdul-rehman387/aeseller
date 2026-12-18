@@ -49,6 +49,7 @@ export default function Footer() {
             <h3>Company</h3>
             <Link to="/about">About AE Seller</Link>
             <Link to="/">Careers</Link>
+            <Link to="/industries">Industries</Link>
             <Link to="/insights">Blog & Insights</Link>
             <Link to="/portfolio">Portfolio</Link>
             <Link to="/">Press & Media</Link>
