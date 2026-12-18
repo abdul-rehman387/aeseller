@@ -64,6 +64,15 @@ After a deploy, run `node scripts/seo-live-check.mjs` and submit `https://aesell
 
 All changes are build-time. To revert prerendering only: set `"build": "vite build"` in `package.json` and add an SPA rewrite in `vercel.json` (this also restores the soft-404 problem).
 
+## Changelog - 2026-12-19 brand name: AE Seller - Advanced Enterprise Seller
+
+- New logo (tagline "Advanced Enterprise"): `src/assets/AE-Seller-Logo(.light).webp`, full PNG `public/ae-seller-logo-full.png`.
+- Name: brand stays **AE Seller**; full name **Advanced Enterprise Seller** (was "Advanced Enterprise Solutions").
+  Updated: home title/description, Organization + WebSite `alternateName`, Organization `image`, site description,
+  FAQ answer, home eyebrow, About intro, footer copyright, logo alt text, `application-name` meta.
+- Off-site: use exactly "AE Seller" (and "Advanced Enterprise Seller" where a full name fits) on Google Business
+  Profile, LinkedIn, Facebook, directories and the Play Store listing, so Google links them to one brand.
+
 ## Changelog - 2026-12-18 portal, Supabase, Vercel only
 
 - Firebase removed (`firebase.json`, `.firebaserc`, Firebase workflows). Hosting is Vercel; redirects and cache headers moved to `vercel.json`.

@@ -5381,3 +5381,25 @@ a.pic {
     padding: 8px 12px;
   }
 }
+/* New wider logo (with "Advanced Enterprise" tagline) */
+.logo img {
+  height: 42px;
+}
+header.scrolled .logo img {
+  height: 38px;
+}
+@media (width<=1200px) and (width>768px) {
+  .logo img,
+  header.scrolled .logo img {
+    height: 32px;
+  }
+}
+@media (width<=980px) and (width>768px) {
+  .logo img,
+  header.scrolled .logo img {
+    height: 24px;
+  }
+  .nav {
+    gap: 10px;
+  }
+}

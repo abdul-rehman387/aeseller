@@ -354,7 +354,7 @@ export default function Home() {
         <div className="hero3d-glow g2" aria-hidden="true" />
         <div className="wrap hero3d-inner">
           <div className="hero3d-copy">
-            <p className="eyebrow orange">AE Seller - Advanced Enterprise Solutions</p>
+            <p className="eyebrow orange">AE Seller - Advanced Enterprise Seller</p>
             <h1>
               {'Software, Web Apps, '}
               <span className="grad-text">POS & ERP</span>

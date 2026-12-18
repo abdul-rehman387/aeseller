@@ -30,7 +30,7 @@ export default function About() {
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>About AE Seller</p>
               <h1>About AE Seller: Custom Software &amp; Automation</h1>
               <p>
-                Welcome to AE Seller. We build the software, bots, and automations that help businesses run
+                Welcome to AE Seller (Advanced Enterprise Seller). We build the software, bots, and automations that help businesses run
                 smoother and grow faster. With a strong background in software development and e-commerce, we
                 understand the real-world challenges companies face every day - and we know how to fix them.
               </p>

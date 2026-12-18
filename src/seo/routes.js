@@ -4,9 +4,10 @@ import { blogPosts } from '../data/blogPosts.js'
 
 export const SITE_URL = 'https://aeseller.com'
 export const SITE_NAME = 'AE Seller'
-export const SITE_ALT_NAME = 'AE Seller - Advanced Enterprise Solutions'
+export const SITE_ALT_NAME = 'Advanced Enterprise Seller'
+export const SITE_FULL_NAME = 'AE Seller - Advanced Enterprise Seller'
 export const SITE_DESCRIPTION =
-  'AE Seller (Advanced Enterprise) is a software development company providing custom software, web apps, POS systems, ERP and management software, e-commerce, mobile apps, AI automation, and IT solutions.'
+  'AE Seller (Advanced Enterprise Seller) is a software development company providing custom software, web apps, POS systems, ERP and management software, e-commerce, mobile apps, AI automation, and IT solutions.'
 const SCHEMA_PHONE = '+1-424-441-6410'
 export const DEFAULT_IMAGE = `${SITE_URL}/favicon-512.png`
 const LOGO_URL = `${SITE_URL}/favicon-512.png`
@@ -45,7 +46,7 @@ const OFFER_CATALOG = [
 export const HOME_FAQ = [
   {
     q: 'What does AE Seller do?',
-    a: 'AE Seller (Advanced Enterprise) is a software development company. We build custom software, web applications, POS systems, ERP and business management software, e-commerce stores, mobile apps, and AI automation, and we provide IT solutions such as cloud setup, DevOps, and ongoing support.',
+    a: 'AE Seller (Advanced Enterprise Seller) is a software development company. We build custom software, web applications, POS systems, ERP and business management software, e-commerce stores, mobile apps, and AI automation, and we provide IT solutions such as cloud setup, DevOps, and ongoing support.',
   },
   {
     q: 'Can you build a custom POS system for my business?',
@@ -160,8 +161,8 @@ const MOBILE = { name: 'Mobile App Development', path: '/mobile-app-development'
 export const PAGE_ROUTES = [
   {
     path: '/',
-    title: 'AE Seller - Advanced Enterprise Software, POS & ERP Solutions',
-    description: 'AE Seller - Advanced Enterprise Solutions: custom software, web apps, POS systems, ERP and management software, e-commerce, and IT solutions for businesses.',
+    title: 'AE Seller - Advanced Enterprise Seller | Software, POS & ERP',
+    description: 'AE Seller (Advanced Enterprise Seller): custom software, web apps, POS systems, ERP and management software, e-commerce, and IT solutions for businesses.',
     faq: HOME_FAQ,
     updated: '2026-11-20',
   },
@@ -291,7 +292,8 @@ const organization = (withCatalog = false) => ({
   '@type': 'Organization',
   '@id': ORG_ID,
   name: SITE_NAME,
-  alternateName: [SITE_ALT_NAME, 'Advanced Enterprise'],
+  alternateName: [SITE_ALT_NAME, SITE_FULL_NAME, 'Advanced Enterprise', 'aeseller.com'],
+  image: `${SITE_URL}/ae-seller-logo-full.png`,
   description: SITE_DESCRIPTION,
   url: `${SITE_URL}/`,
   logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 },
@@ -368,7 +370,7 @@ function buildJsonLd(route, url) {
       '@id': WEBSITE_ID,
       url: `${SITE_URL}/`,
       name: SITE_NAME,
-      alternateName: SITE_ALT_NAME,
+      alternateName: [SITE_ALT_NAME, SITE_FULL_NAME],
       description: SITE_DESCRIPTION,
       publisher: ORG_REF,
       inLanguage: 'en',

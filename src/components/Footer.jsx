@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Mail, Phone, MessageCircle } from 'lucide-react'
-import logo from '../assets/AE-Seller-Logo-light.png'
+import logo from '../assets/AE-Seller-Logo-light.webp'
 import { CONTACT_EMAIL, INFO_EMAIL, PHONE_HREF, WHATSAPP_DISPLAY, WHATSAPP_HREF } from '../data/contact'
 
 const services = [
@@ -72,8 +72,8 @@ export default function Footer() {
 
         <div className="fbottom">
           <div className="fbottom-brand">
-            <img src={logo} alt="AE Seller" width="356" height="107" className="fbottom-logo" loading="lazy" />
-            <p>© AE Seller 2026. All rights reserved.</p>
+            <img src={logo} alt="AE Seller - Advanced Enterprise Seller" width="408" height="100" className="fbottom-logo" loading="lazy" />
+            <p>© 2026 AE Seller (Advanced Enterprise Seller). All rights reserved.</p>
           </div>
           <div className="links">
             <Link to="/privacy">Privacy Policy</Link>

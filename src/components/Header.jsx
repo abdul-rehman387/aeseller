@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import logo from '../assets/AE-Seller-Logo.png'
+import logo from '../assets/AE-Seller-Logo.webp'
 import QuoteModal from './QuoteModal'
 
 const megaLinks = [
@@ -123,7 +123,7 @@ export default function Header() {
       <div className="wrap">
         <nav className="nav">
           <Link to="/" className="logo">
-            <img src={logo} alt="AE Seller" width="356" height="107" />
+            <img src={logo} alt="AE Seller - Advanced Enterprise Seller" width="408" height="100" />
           </Link>
 
           <div className={`menu${menuOpen ? ' open' : ''}`}>
