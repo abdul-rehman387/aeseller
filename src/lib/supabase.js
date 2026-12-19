@@ -6,7 +6,7 @@ export const SUPABASE_PUBLISHABLE_KEY =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_N3vwiRdfW72A0ZsXqnMitg_Ia1NT5m_'
 
 const PROJECT_REF = new URL(SUPABASE_URL).hostname.split('.')[0]
-const AUTH_STORAGE_KEY = `sb-${PROJECT_REF}-auth-token`
+export const AUTH_STORAGE_KEY = `sb-${PROJECT_REF}-auth-token`
 
 let clientPromise = null
 

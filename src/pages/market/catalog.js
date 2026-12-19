@@ -1,6 +1,9 @@
 // Digital products store: categories, filters and helpers (no React, also used by the SEO module).
 // Category / subcategory slugs are stored in products.category / products.subcategory.
 
+/** Our own images load from the current site: going through the bare domain costs a redirect that some networks drop. */
+export const imgSrc = (url) => url?.replace(/^https:\/\/(www\.)?aeseller\.com(?=\/)/, '')
+
 export const STORE_PATH = '/marketplace'
 export const DEVELOPERS_PATH = '/marketplace/developers'
 

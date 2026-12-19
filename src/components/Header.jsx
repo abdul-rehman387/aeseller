@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import logo from '../assets/AE-Seller-Logo.webp'
 import QuoteModal from './QuoteModal'
+import UserMenu from './UserMenu'
+import useHeaderUser from '../lib/useHeaderUser'
 import { ArrowRight, Users } from 'lucide-react'
 import { CATALOG, categoryPath } from '../pages/market/catalog'
 import { CategoryIcon } from '../pages/market/ProductCard'
@@ -101,6 +103,7 @@ export default function Header() {
   const [quoteOpen, setQuoteOpen] = useState(false)
   const megaTimer = useRef(null)
   const { pathname } = useLocation()
+  const user = useHeaderUser()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -157,10 +160,12 @@ export default function Header() {
             <Link to="/technologies" className={isActive('/technologies')}>Technologies</Link>
             <Link to="/portfolio" className={isActive('/portfolio')}>Portfolio</Link>
             <Link to="/about" className={isActive('/about')}>About Us</Link>
-            <Link to="/login" rel="nofollow" className={`nav-login ${isActive('/login') || isActive('/account') || ''}`.trim()}>Login</Link>
+            {!user && <Link to="/login" rel="nofollow" className={`nav-login ${isActive('/login')}`.trim()}>Login</Link>}
             <button className="btn btn-sm hide-mobile" style={{marginLeft:8}} onClick={() => setQuoteOpen(true)}>Get a Quote</button>
             <button className="btn mobile-cta" onClick={() => setQuoteOpen(true)}>Get a Quote</button>
           </div>
+
+          {user && <UserMenu user={user} />}
 
           <button
             className={`burger${menuOpen ? ' open' : ''}`}

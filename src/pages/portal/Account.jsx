@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Heart, LayoutDashboard, MessageSquare, Package, Send, Settings, ShieldCheck, ShoppingCart, Store, UserRound } from 'lucide-react'
+import { CircleUserRound, Heart, LayoutDashboard, MessageSquare, Package, Send, Settings, ShieldCheck, ShoppingCart, Store, UserCog, UserRound } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import useLeadForm from '../../lib/useLeadForm'
 import { SERVICE_OPTIONS } from '../../data/contact'
 import { Loading, StatusBadge, Thread } from './ui'
 import { fmtDate } from './format'
-import { DeleteAccountCard, PasswordCard, ProfileCard } from './SettingsCards'
+import { AccountTypeCard, DeleteAccountCard, PasswordCard, ProfileCard, SessionsCard } from './SettingsCards'
 import DashShell from './dash/DashShell'
 import DashGate from './dash/DashGate'
 import ClientHome from './dash/ClientHome'
@@ -21,7 +21,9 @@ const PAGES = {
   purchases: ['My purchases', 'Orders, downloads and access details.'],
   seller: ['Seller profile', 'Your public profile, services and portfolio.'],
   requests: ['Marketplace requests', 'Requests you received and sent.'],
-  settings: ['Settings', 'Your profile, password and account.'],
+  profile: ['My profile', 'Your name and contact details. We use them to fill in forms for you.'],
+  security: ['Security', 'Your password and signed-in devices.'],
+  settings: ['Settings', 'Your account type and account removal.'],
 }
 const GROUPS = [
   { title: 'Main menu', items: [
@@ -38,9 +40,13 @@ const GROUPS = [
     { tab: 'seller', label: 'Seller profile', icon: UserRound },
     { tab: 'requests', label: 'Requests', icon: Send },
   ] },
-  { title: 'Account', items: [{ tab: 'settings', label: 'Settings', icon: Settings }] },
+  { title: 'Account', items: [
+    { tab: 'profile', label: 'My profile', icon: CircleUserRound },
+    { tab: 'security', label: 'Security', icon: ShieldCheck },
+    { tab: 'settings', label: 'Settings', icon: Settings },
+  ] },
 ]
-const ADMIN_GROUP = { title: 'Admin', items: [{ to: '/admin', label: 'Admin panel', icon: ShieldCheck }] }
+const ADMIN_GROUP = { title: 'Admin', items: [{ to: '/admin', label: 'Admin panel', icon: UserCog }] }
 
 /** /account: the client dashboard. */
 export default function Account() {
@@ -49,7 +55,9 @@ export default function Account() {
   const shop = useShop()
   const { loading, user, profile, supabase, isAdmin } = auth
   const [params, setParams] = useSearchParams()
-  const tab = PAGES[params.get('tab')] ? params.get('tab') : 'home'
+  // Password reset emails land here; open the page with the new-password form.
+  const [reset] = useState(() => typeof window !== 'undefined' && /type=recovery|#password/.test(window.location.hash))
+  const tab = PAGES[params.get('tab')] ? params.get('tab') : reset ? 'security' : 'home'
   const go = (next, extra = {}) => setParams({ tab: next, ...extra })
 
   if (loading || !user) return <DashGate loading={loading} title="My account" next={`/account${tab !== 'home' ? `?tab=${tab}` : ''}`} />
@@ -73,6 +81,8 @@ export default function Account() {
       }
       menu={
         <>
+          <button type="button" onClick={() => go('profile')}>My profile</button>
+          <button type="button" onClick={() => go('security')}>Security</button>
           <button type="button" onClick={() => go('settings')}>Settings</button>
           {isAdmin && <Link to="/admin">Admin panel</Link>}
           <Link to="/">Back to website</Link>
@@ -90,13 +100,19 @@ export default function Account() {
       {tab === 'purchases' && <Purchases supabase={supabase} userId={user.id} />}
       {tab === 'seller' && <SellerDashboard supabase={supabase} user={user} profile={profile} />}
       {tab === 'requests' && <Requests supabase={supabase} user={user} />}
+      {tab === 'profile' && <ProfileCard supabase={supabase} user={user} profile={profile} onSaved={auth.reload} />}
+      {tab === 'security' && (
+        <div className="pt-grid pt-grid-even">
+          <PasswordCard supabase={supabase} />
+          <SessionsCard supabase={supabase} user={user} />
+        </div>
+      )}
       {tab === 'settings' && (
         <div className="pt-grid pt-grid-even">
           <div>
-            <ProfileCard supabase={supabase} user={user} profile={profile} onSaved={auth.reload} />
+            <AccountTypeCard supabase={supabase} user={user} go={go} />
           </div>
           <div>
-            <PasswordCard supabase={supabase} />
             <DeleteAccountCard supabase={supabase} user={user} onDeleted={() => navigate('/', { replace: true })} />
           </div>
         </div>

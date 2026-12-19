@@ -5,7 +5,7 @@ import { getSupabase } from '../../lib/supabase'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import { WHATSAPP_HREF } from '../../data/contact'
 import { PortalShell } from '../portal/ui'
-import { PRODUCT_LIST_COLS, effectivePrice, getCategory, priceLabel, productPath } from './catalog'
+import { PRODUCT_LIST_COLS, effectivePrice, getCategory, imgSrc, priceLabel, productPath } from './catalog'
 import { CategoryIcon, Price } from './ProductCard'
 import { shop, useShop } from './shop'
 
@@ -41,7 +41,7 @@ function Thumb({ p }) {
   const cat = getCategory(p.category)
   return (
     <Link to={productPath(p.slug)} className="st-line-thumb">
-      {p.thumbnail_url ? <img src={p.thumbnail_url} alt="" loading="lazy" /> : cat && <CategoryIcon name={cat.icon} size={26} />}
+      {p.thumbnail_url ? <img src={imgSrc(p.thumbnail_url)} alt="" loading="lazy" /> : cat && <CategoryIcon name={cat.icon} size={26} />}
     </Link>
   )
 }
@@ -51,7 +51,8 @@ export function Cart() {
   const state = useShop()
   const auth = useAuth()
   const items = useProducts(state.cart, state.ready)
-  const [phone, setPhone] = useState('')
+  const [typedPhone, setPhone] = useState(null)
+  const phone = typedPhone ?? auth.profile?.phone ?? '' // filled in from the account until edited
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -111,7 +112,7 @@ export function Cart() {
               <h2>Order {done.order_no ? `#${done.order_no}` : ''} received</h2>
               <p className="pt-muted">
                 Total {priceLabel(done.total, done.currency)}. Our team will contact you shortly by email
-                {phone || auth.profile?.phone ? ' or WhatsApp' : ''} with payment options. As soon as payment is confirmed,
+                {phone ? ' or WhatsApp' : ''} with payment options. As soon as payment is confirmed,
                 your downloads appear under My purchases.
               </p>
               <div className="st-empty-ctas">
@@ -175,7 +176,7 @@ export function Cart() {
                   <>
                     <div className="fld">
                       <label htmlFor="st-phone">WhatsApp / phone (optional)</label>
-                      <input id="st-phone" type="tel" maxLength={40} value={phone} placeholder={auth.profile?.phone || '+1 555 000 0000'} onChange={(e) => setPhone(e.target.value)} />
+                      <input id="st-phone" type="tel" maxLength={40} value={phone} placeholder="+1 555 000 0000" onChange={(e) => setPhone(e.target.value)} />
                     </div>
                     <div className="fld">
                       <label htmlFor="st-note">Note (optional)</label>

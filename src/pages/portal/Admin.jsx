@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  BarChart3, CalendarDays, FileText, LayoutDashboard, Mail, MessageCircle, MessageSquare, Package, Plus, Send, Settings,
+  BarChart3, CalendarDays, ClipboardCheck, FileText, LayoutDashboard, Mail, MessageCircle, MessageSquare, Package, Plus, Send, Settings,
   ShieldCheck, ShieldOff, ShoppingBag, Star, Store, Users, UserRound,
 } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
@@ -17,6 +17,7 @@ import AdminCalendar from './dash/AdminCalendar'
 import AdminReviews from './dash/AdminReviews'
 import AdminRequests from './dash/AdminRequests'
 import AdminMarketplace from '../market/AdminMarketplace'
+import AdminPosts from '../market/AdminPosts'
 import AdminProducts from '../market/AdminProducts'
 import AdminOrders from '../market/AdminOrders'
 
@@ -30,7 +31,8 @@ const PAGES = {
   products: ['Products', 'Digital products in the marketplace.'],
   orders: ['Orders', 'Confirm payments, cancel or refund.'],
   reviews: ['Reviews', 'What buyers say about your products.'],
-  marketplace: ['Sellers', 'Approve and feature marketplace sellers.'],
+  posts: ['Posts to check', 'Services and projects from sellers. They go live when you approve them.'],
+  marketplace: ['Sellers', 'New sellers are approved automatically. Hide or feature them here.'],
   requests: ['Service requests', 'What buyers asked marketplace sellers.'],
   settings: ['Settings', 'Your profile and password.'],
 }
@@ -58,6 +60,7 @@ const GROUPS = [
     { tab: 'reviews', label: 'Reviews', icon: Star },
   ] },
   { title: 'Marketplace', items: [
+    { tab: 'posts', label: 'Posts to check', icon: ClipboardCheck },
     { tab: 'marketplace', label: 'Sellers', icon: UserRound },
     { tab: 'requests', label: 'Service requests', icon: Send },
   ] },
@@ -95,14 +98,15 @@ export default function Admin() {
     if (!isAdmin) return
     const count = (table, column, value) =>
       supabase.from(table).select('id', { count: 'exact', head: true }).eq(column, value).then((r) => r.count || 0)
-    const [messages, orders, marketplace, requests, failed] = await Promise.all([
+    const [messages, orders, services, projects, requests, failed] = await Promise.all([
       count('leads', 'status', 'new'),
       count('orders', 'status', 'pending'),
-      count('seller_profiles', 'status', 'pending'),
+      count('services', 'status', 'pending'),
+      count('portfolio_items', 'status', 'pending'),
       count('service_requests', 'status', 'new'),
       count('leads', 'email_status', 'failed'),
     ])
-    setWaiting({ messages, orders, marketplace, requests, failed })
+    setWaiting({ messages, orders, posts: services + projects, requests, failed })
   }, [supabase, isAdmin])
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh() only sets state after awaiting the network
@@ -131,7 +135,7 @@ export default function Admin() {
       alerts={[
         { text: 'new messages', count: waiting.messages, tab: 'messages', params: { status: 'new' } },
         { text: 'orders awaiting payment', count: waiting.orders, tab: 'orders' },
-        { text: 'sellers waiting for approval', count: waiting.marketplace, tab: 'marketplace' },
+        { text: 'seller posts to check', count: waiting.posts, tab: 'posts' },
         { text: 'new service requests', count: waiting.requests, tab: 'requests' },
         { text: 'messages could not be emailed (check SMTP)', count: waiting.failed, tab: 'messages' },
       ]}
@@ -145,6 +149,8 @@ export default function Admin() {
       menu={
         <>
           <button type="button" onClick={() => go('settings')}>Settings</button>
+          <Link to="/account?tab=profile">My profile</Link>
+          <Link to="/account?tab=security">Security</Link>
           <Link to="/account">My client account</Link>
           <Link to="/">Back to website</Link>
           <button type="button" onClick={logout}>Sign out</button>
@@ -166,6 +172,7 @@ export default function Admin() {
       {tab === 'products' && <AdminProducts key={view} supabase={supabase} user={user} params={params} go={go} />}
       {tab === 'orders' && <AdminOrders key={view} supabase={supabase} go={go} initialStatus={params.get('status')} initialQ={q} onChanged={refresh} />}
       {tab === 'reviews' && <AdminReviews supabase={supabase} />}
+      {tab === 'posts' && <AdminPosts supabase={supabase} onChanged={refresh} />}
       {tab === 'marketplace' && <AdminMarketplace supabase={supabase} />}
       {tab === 'requests' && <AdminRequests supabase={supabase} />}
       {tab === 'settings' && (

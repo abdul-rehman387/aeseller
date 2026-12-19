@@ -9,7 +9,7 @@ const SELLER_COLS =
 const SERVICE_COLS =
   'id, title, category, price_from, currency, delivery_days, seller:seller_profiles(slug, display_name, avatar_url)'
 
-/** /marketplace/developers: public directory of approved sellers and their services. */
+/** /marketplace/developers: public directory of sellers and their admin-checked services. */
 export default function Marketplace() {
   const [view, setView] = useState('sellers')
   const [sellers, setSellers] = useState(null)
@@ -30,7 +30,7 @@ export default function Marketplace() {
             .order('featured', { ascending: false })
             .order('updated_at', { ascending: false })
             .limit(300),
-          supabase.from('services').select(SERVICE_COLS).eq('active', true).order('created_at', { ascending: false }).limit(300),
+          supabase.from('services').select(SERVICE_COLS).eq('active', true).eq('status', 'approved').order('created_at', { ascending: false }).limit(300),
         ]),
       )
       .then(([s, v]) => {
@@ -84,8 +84,8 @@ export default function Marketplace() {
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>AE Seller Marketplace</p>
               <h1>Hire Developers &amp; IT Experts</h1>
               <p className="lead">
-                Browse approved developers and agencies, see their real portfolios and service prices, and contact them
-                directly. Every seller is reviewed by the AE Seller team before they appear here.
+                Browse developers and agencies, see their portfolios and service prices, and contact them
+                directly. The AE Seller team checks every service and project before it is shown.
               </p>
               <div className="mk-hero-ctas">
                 <Link className="btn" to="/account?tab=seller">Become a seller</Link>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import { Avatar } from './Marketplace'
-import { digits, money, safeUrl } from './data'
+import { POST_STATUS, digits, money, safeUrl } from './data'
 
 /** /marketplace/:slug - one seller's public page. */
 export default function SellerPage() {
@@ -83,7 +83,7 @@ export default function SellerPage() {
         </p>
 
         {isOwner && seller.status !== 'approved' && (
-          <p className="pt-warn">Only you can see this page: your profile is {seller.status === 'pending' ? 'waiting for approval' : seller.status}.</p>
+          <p className="pt-warn">Only you can see this page: your profile is {seller.status === 'pending' ? 'on hold' : seller.status === 'hidden' ? 'hidden by an admin' : 'not approved'}. Please contact AE Seller.</p>
         )}
 
         <div className="mk-profile-grid">
@@ -123,6 +123,7 @@ export default function SellerPage() {
                     <div key={s.id} id={`service-${s.id}`} className="mk-service">
                       <div>
                         {s.category && <span className="mk-cat">{s.category}</span>}
+                        {s.status !== 'approved' && <span className={`pt-badge mk-post-${s.status}`}>{POST_STATUS[s.status]}</span>}
                         <h3>{s.title}</h3>
                         {s.description && <p className="mk-bio">{s.description}</p>}
                       </div>
@@ -150,6 +151,7 @@ export default function SellerPage() {
                         {p.image_url && <img src={p.image_url} alt={p.title} loading="lazy" />}
                         <div className="mk-work-body">
                           <h3>{p.title}</h3>
+                          {p.status !== 'approved' && <span className={`pt-badge mk-post-${p.status}`}>{POST_STATUS[p.status]}</span>}
                           {p.description && <p>{p.description}</p>}
                           {p.tech?.length > 0 && <div className="mk-tags">{p.tech.map((t) => <span key={t}>{t}</span>)}</div>}
                           {link && <a href={link} target="_blank" rel="noopener noreferrer nofollow ugc">View project →</a>}

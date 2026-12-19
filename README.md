@@ -103,17 +103,20 @@ and SEO.
 
 ## Marketplace: hire developers
 
-`/marketplace/developers` lists approved sellers (developers/agencies) and their services; `/marketplace/<slug>` is a seller's
+`/marketplace/developers` lists sellers (developers/agencies) and their services; `/marketplace/<slug>` is a seller's
 page (`vercel.json` rewrites it to the prerendered `marketplace/profile.html` shell, which loads the data).
 
 - Anyone signed in can create a seller profile in **My Account > Seller profile**: photo, bio, skills, rates,
   portfolio (with screenshots, stored in the public `marketplace` storage bucket) and services with prices.
-- New sellers are **pending** until an admin approves them in **Admin > Sellers** (approve, reject, hide, feature).
+- Accounts are approved automatically. Choosing **Sell** at sign-up (or **Start selling** later) creates a live seller
+  profile from the account's name, email and phone. Admins can hide or feature sellers in **Admin > Sellers**.
+- Every service and portfolio project waits in **Admin > Posts to check** until an admin approves it. Changing its text,
+  category, image or link sends it back for a new check; changing only price, delivery time or visibility does not.
 - Contact sharing: a seller's email/phone/WhatsApp is shown to signed-in users only; a buyer's request sends their
   name/email/phone to the seller (**My Account > Marketplace requests**). No payments in the app.
 - **My Account > Settings > Delete my account** calls the `delete-account` Edge Function (required by Google Play).
 
-Database: `supabase/migrations/20261219000000_marketplace.sql`. Deploy functions with
+Database: `supabase/migrations/20261219000000_marketplace.sql`, `20261224000000_auto_approve_sellers.sql`. Deploy functions with
 `npx supabase functions deploy <name> --no-verify-jwt --use-api`.
 
 ## Deploying

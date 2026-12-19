@@ -17,10 +17,17 @@ export const CATEGORIES = [
 ]
 
 export const SELLER_STATUS = {
-  pending: 'Waiting for approval',
   approved: 'Live on the marketplace',
-  rejected: 'Not approved - edit and save to resubmit',
+  pending: 'On hold',
+  rejected: 'Not approved',
   hidden: 'Hidden by admin',
+}
+
+/** Services and portfolio projects: each one is checked by an admin. */
+export const POST_STATUS = {
+  pending: 'Waiting for admin check',
+  approved: 'Live',
+  rejected: 'Not approved',
 }
 
 export const money = (amount, currency = 'USD') => {

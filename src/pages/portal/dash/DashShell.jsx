@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Bell, ChevronDown, Maximize, Menu, Search, X } from 'lucide-react'
 import logo from '../../../assets/AE-Seller-Logo.webp'
 
-export function Avatar({ name, size = 42 }) {
+export function Avatar({ name, url, size = 42 }) {
+  if (url) return <img className="ds-avatar" src={url} alt="" width={size} height={size} style={{ width: size, height: size }} />
   const initials = String(name || '?').split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
   return <span className="ds-avatar" style={{ width: size, height: size, fontSize: size * 0.36 }} aria-hidden="true">{initials || '?'}</span>
 }
@@ -17,7 +18,7 @@ export function IconBtn({ icon: Icon, label, tone = '', href, ...rest }) {
 }
 
 /** Button + panel that closes on outside click, Escape, or choosing an item. */
-function Dropdown({ label, button, children, className = '' }) {
+export function Dropdown({ label, button, children, className = '' }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {

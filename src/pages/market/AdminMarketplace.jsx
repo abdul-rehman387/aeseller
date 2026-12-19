@@ -6,16 +6,15 @@ import { SELLER_STATUS } from './data'
 import { Avatar } from './Marketplace'
 
 const FILTERS = [
-  ['pending', 'Waiting for approval'],
+  ['', 'All'],
   ['approved', 'Live'],
   ['rejected', 'Rejected'],
   ['hidden', 'Hidden'],
-  ['', 'All'],
 ]
 
-/** Admin panel > Marketplace: approve, reject, hide and feature sellers. */
+/** Admin panel > Marketplace: hide, restore and feature sellers (new ones are approved automatically). */
 export default function AdminMarketplace({ supabase }) {
-  const [status, setStatus] = useState('pending')
+  const [status, setStatus] = useState('')
   const [rows, setRows] = useState(null)
   const [stats, setStats] = useState({})
   const [error, setError] = useState('')
@@ -80,8 +79,7 @@ export default function AdminMarketplace({ supabase }) {
                 </div>
               </div>
               <div className="mk-row-btns">
-                {r.status !== 'approved' && <button className="btn btn-sm" onClick={() => update(r, { status: 'approved' })}>Approve</button>}
-                {r.status === 'pending' && <button className="btn btn-sm btn-ghost" onClick={() => update(r, { status: 'rejected' })}>Reject</button>}
+                {r.status !== 'approved' && <button className="btn btn-sm" onClick={() => update(r, { status: 'approved' })}>{r.status === 'pending' ? 'Approve' : 'Make live'}</button>}
                 {r.status === 'approved' && <button className="btn btn-sm btn-ghost" onClick={() => update(r, { status: 'hidden' })}>Hide</button>}
                 {r.status === 'approved' && (
                   <button className="btn btn-sm btn-ghost" onClick={() => update(r, { featured: !r.featured })}>

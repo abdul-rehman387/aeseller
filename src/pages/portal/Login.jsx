@@ -4,7 +4,7 @@ import useAuth, { friendlyError } from '../../lib/useAuth'
 import { getSupabase } from '../../lib/supabase'
 import { Loading, PortalShell } from './ui'
 
-const EMPTY = { identifier: '', fullName: '', username: '', phone: '', email: '', password: '' }
+const EMPTY = { identifier: '', fullName: '', username: '', phone: '', email: '', password: '', type: '' }
 
 /** /login and /signup: sign in with email or username + password, or create an account. */
 export default function Login() {
@@ -24,10 +24,14 @@ export default function Login() {
   const next = params.get('next')
   const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null
 
+  // "Become a seller" links lead here: preselect Seller. The visitor can still change it.
+  const type = f.type || (params.get('type') === 'seller' || /tab=seller/.test(safeNext || '') ? 'seller' : 'buyer')
+  const home = isAdmin ? '/admin' : mode === 'signup' && type === 'seller' ? '/account?tab=seller' : '/account'
+
   // Already signed in: go straight to the right place.
   useEffect(() => {
-    if (!loading && user) navigate(safeNext || (isAdmin ? '/admin' : '/account'), { replace: true })
-  }, [loading, user, isAdmin, safeNext, navigate])
+    if (!loading && user) navigate(safeNext || home, { replace: true })
+  }, [loading, user, home, safeNext, navigate])
 
   const on = (e) => setF((s) => ({ ...s, [e.target.name]: e.target.value }))
   const switchTo = (m) => {
@@ -56,7 +60,7 @@ export default function Login() {
       email: f.email.trim(),
       password: f.password,
       options: {
-        data: { full_name: f.fullName.trim(), username, phone: f.phone.trim() },
+        data: { full_name: f.fullName.trim(), username, phone: f.phone.trim(), account_type: type },
         emailRedirectTo: `${window.location.origin}/account`,
       },
     })
@@ -122,6 +126,15 @@ export default function Login() {
             <form onSubmit={submit}>
               {mode === 'signup' ? (
                 <>
+                  <fieldset className="pt-type">
+                    <legend>I want to</legend>
+                    {[['buyer', 'Buy', 'Products and services'], ['seller', 'Sell', 'My services and projects']].map(([v, label, text]) => (
+                      <label key={v} className={type === v ? 'on' : ''}>
+                        <input type="radio" name="type" value={v} checked={type === v} onChange={on} />
+                        <span><strong>{label}</strong><small>{text}</small></span>
+                      </label>
+                    ))}
+                  </fieldset>
                   <div className="fld"><input name="fullName" value={f.fullName} onChange={on} placeholder="Full name*" required autoComplete="name" /></div>
                   <div className="fld"><input name="username" value={f.username} onChange={on} placeholder="Username (to sign in without email)" autoComplete="username" /></div>
                   <div className="fld"><input name="phone" value={f.phone} onChange={on} placeholder="Phone / WhatsApp number" autoComplete="tel" /></div>
@@ -144,6 +157,9 @@ export default function Login() {
             <p className="pt-small pt-muted pt-center-text">
               {mode === 'signin' && <button type="button" className="pt-link" onClick={() => switchTo('forgot')}>Forgot password?</button>}
               {mode === 'forgot' && <button type="button" className="pt-link" onClick={() => switchTo('signin')}>Back to sign in</button>}
+              {mode === 'signup' && type === 'seller' && (
+                <>Your seller page goes live right away with your name. Your email and phone are shown to signed-in users only, and you can edit or remove them any time. </>
+              )}
               {mode === 'signup' && <>By creating an account you agree to our <Link to="/privacy">Privacy Policy</Link>.</>}
             </p>
           </div>
@@ -153,6 +169,8 @@ export default function Login() {
               <li>See every message you've sent us and our replies</li>
               <li>Chat with our team about your project</li>
               <li>Send new requests any time</li>
+              <li>Buy products, or sell your own services</li>
+              <li>Accounts are approved instantly</li>
             </ul>
             <p className="pt-muted">Prefer not to sign up? <Link to="/contact">Contact us</Link> directly.</p>
           </div>

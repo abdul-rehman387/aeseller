@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Plus, Upload, X } from 'lucide-react'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
-import { CATALOG, INDUSTRIES, PRODUCT_TYPES, getCategory, getSub, priceLabel, productPath, effectivePrice } from './catalog'
+import { CATALOG, INDUSTRIES, PRODUCT_TYPES, getCategory, getSub, imgSrc, priceLabel, productPath, effectivePrice } from './catalog'
 import { CategoryIcon } from './ProductCard'
 import { removeImage, splitList, uploadImage } from './data'
 
@@ -185,7 +185,7 @@ export default function AdminProducts({ supabase, user, params, go }) {
               <li key={r.id} className="st-admin-row">
                 <input type="checkbox" className="ds-pick" checked={picked.includes(r.id)} onChange={() => setPicked((s) => (s.includes(r.id) ? s.filter((x) => x !== r.id) : [...s, r.id]))} aria-label={`Select ${r.title}`} />
                 <span className="st-line-thumb">
-                  {r.thumbnail_url ? <img src={r.thumbnail_url} alt="" loading="lazy" /> : cat && <CategoryIcon name={cat.icon} size={22} />}
+                  {r.thumbnail_url ? <img src={imgSrc(r.thumbnail_url)} alt="" loading="lazy" /> : cat && <CategoryIcon name={cat.icon} size={22} />}
                 </span>
                 <div className="st-admin-info">
                   <strong>
@@ -399,7 +399,7 @@ function ProductForm({ supabase, user, initial, onClose }) {
             <span className="pt-label">Thumbnail (JPG/PNG/WebP, 2 MB)</span>
             {f.thumbnail_url ? (
               <div className="st-img-prev">
-                <img src={f.thumbnail_url} alt="" />
+                <img src={imgSrc(f.thumbnail_url)} alt="" />
                 <button type="button" onClick={() => setF((s) => ({ ...s, thumbnail_url: '' }))} aria-label="Remove thumbnail"><X size={14} /></button>
               </div>
             ) : (

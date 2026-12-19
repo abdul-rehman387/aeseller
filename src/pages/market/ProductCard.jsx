@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Building2, Code2, Download, Heart, ImageIcon, ShoppingCart, Sparkles, Star, Workflow, Check } from 'lucide-react'
 import { friendlyError } from '../../lib/useAuth'
-import { discountPercent, effectivePrice, getCategory, getSub, isDiscounted, priceLabel, productPath } from './catalog'
+import { discountPercent, effectivePrice, getCategory, getSub, imgSrc, isDiscounted, priceLabel, productPath } from './catalog'
 import { shop } from './shop'
 
 const ICONS = { download: Download, workflow: Workflow, code: Code2, building: Building2, sparkles: Sparkles }
@@ -85,7 +85,7 @@ export default function ProductCard({ p, state, view = 'grid' }) {
     <article className={`st-card${view === 'list' ? ' st-card-list' : ''}`}>
       <Link to={href} className="st-thumb" tabIndex={-1} aria-hidden="true">
         {p.thumbnail_url ? (
-          <img src={p.thumbnail_url} alt="" loading="lazy" width="640" height="400" />
+          <img src={imgSrc(p.thumbnail_url)} alt="" loading="lazy" width="640" height="400" />
         ) : (
           <span className="st-thumb-empty">
             {cat ? <CategoryIcon name={cat.icon} size={34} /> : <ImageIcon size={34} />}

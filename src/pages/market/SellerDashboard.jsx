@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { friendlyError } from '../../lib/useAuth'
-import { CATEGORIES, SELLER_STATUS, money, removeImage, slugify, splitList, uploadImage } from './data'
+import { CATEGORIES, POST_STATUS, SELLER_STATUS, money, removeImage, slugify, splitList, uploadImage } from './data'
 
 /** "Seller profile" tab in /account: profile, contact details, portfolio and services. */
 export default function SellerDashboard({ supabase, user, profile }) {
@@ -29,17 +29,16 @@ export default function SellerDashboard({ supabase, user, profile }) {
           <div>
             <strong>Status: {SELLER_STATUS[seller.status]}</strong>
             <p className="pt-small pt-muted">
-              {seller.status === 'pending'
-                ? 'The AE Seller team reviews new sellers, usually within 1-2 business days. You can keep adding your portfolio and services meanwhile.'
-                : seller.status === 'approved'
-                  ? 'Buyers can find you on the marketplace.'
-                  : 'Contact AE Seller if you have questions.'}
+              {seller.status === 'approved'
+                ? 'Buyers can find you on the marketplace. Each service and project you add goes live after our team checks it.'
+                : 'Contact AE Seller if you have questions.'}
             </p>
           </div>
           <Link className="btn btn-sm btn-ghost" to={`/marketplace/${seller.slug}`}>View my public page</Link>
         </div>
       )}
-      <ProfileEditor supabase={supabase} user={user} profile={profile} seller={seller} onSaved={load} />
+      {!seller && <StartSelling supabase={supabase} profile={profile} onDone={load} />}
+      {seller && <ProfileEditor supabase={supabase} user={user} seller={seller} onSaved={load} />}
       {seller && (
         <>
           <ContactEditor supabase={supabase} user={user} profile={profile} />
@@ -47,6 +46,44 @@ export default function SellerDashboard({ supabase, user, profile }) {
           <PortfolioEditor supabase={supabase} user={user} />
         </>
       )}
+    </>
+  )
+}
+
+/** One click: the database creates a live profile from the account's own details. */
+function StartSelling({ supabase, profile, onDone }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const start = async () => {
+    setBusy(true)
+    setError('')
+    const { error: e } = await supabase.rpc('become_seller')
+    if (e) {
+      setBusy(false)
+      return setError(friendlyError(e))
+    }
+    onDone()
+  }
+  return (
+    <div className="pt-card">
+      <h2>Start selling</h2>
+      <p className="pt-muted">
+        We fill in your seller profile from your account{profile?.full_name ? ` (${profile.full_name})` : ''} and it goes live right away.
+        Your email and phone are shown to signed-in users only, and you can edit or remove them. Services and projects you
+        add go live after our team checks them.
+      </p>
+      <div className="ds-btns"><button type="button" className="btn" onClick={start} disabled={busy}>{busy ? 'Creating…' : 'Create my seller profile'}</button></div>
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+/** Review state of a service or project, with the admin's note when it was not approved. */
+function PostStatus({ post }) {
+  return (
+    <>
+      <span className={`pt-badge mk-post-${post.status}`}>{POST_STATUS[post.status]}</span>
+      {post.status === 'rejected' && <span className="pt-small mk-post-note">{post.review_note || 'Please improve it.'} Edit it to send it again.</span>}
     </>
   )
 }
@@ -86,23 +123,23 @@ function ImageInput({ supabase, user, value, onChange, label }) {
   )
 }
 
-function ProfileEditor({ supabase, user, profile, seller, onSaved }) {
+function ProfileEditor({ supabase, user, seller, onSaved }) {
   const [f, setF] = useState(() => ({
-    display_name: seller?.display_name || profile?.full_name || '',
-    slug: seller?.slug || slugify(profile?.username || profile?.full_name || ''),
-    headline: seller?.headline || '',
-    bio: seller?.bio || '',
-    skills: (seller?.skills || []).join(', '),
-    country: seller?.country || '',
-    city: seller?.city || '',
-    hourly_rate: seller?.hourly_rate ?? '',
-    currency: seller?.currency || 'USD',
-    years_experience: seller?.years_experience ?? '',
-    avatar_url: seller?.avatar_url || '',
-    website: seller?.website || '',
-    github: seller?.github || '',
-    linkedin: seller?.linkedin || '',
-    available: seller?.available ?? true,
+    display_name: seller.display_name,
+    slug: seller.slug,
+    headline: seller.headline || '',
+    bio: seller.bio || '',
+    skills: (seller.skills || []).join(', '),
+    country: seller.country || '',
+    city: seller.city || '',
+    hourly_rate: seller.hourly_rate ?? '',
+    currency: seller.currency || 'USD',
+    years_experience: seller.years_experience ?? '',
+    avatar_url: seller.avatar_url || '',
+    website: seller.website || '',
+    github: seller.github || '',
+    linkedin: seller.linkedin || '',
+    available: seller.available ?? true,
   }))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -137,29 +174,22 @@ function ProfileEditor({ supabase, user, profile, seller, onSaved }) {
       linkedin: f.linkedin.trim() || null,
       available: f.available,
     }
-    const { error: e2 } = seller
-      ? await supabase.from('seller_profiles').update(row).eq('id', user.id)
-      : await supabase.from('seller_profiles').insert(row)
+    const { error: e2 } = await supabase.from('seller_profiles').update(row).eq('id', user.id)
     setBusy(false)
     if (e2) {
       if (/duplicate|unique/i.test(e2.message)) return setError('That profile link is taken. Please choose another.')
+      if (/slug_(reserved|check)/i.test(e2.message)) return setError('That profile link is not available. Please choose another.')
       if (/check constraint/i.test(e2.message)) return setError('Please check the fields - one of them is too long or invalid.')
       return setError(friendlyError(e2))
     }
     setF((s) => ({ ...s, slug }))
-    setMsg(seller ? 'Saved.' : 'Seller profile created! It will appear on the marketplace after approval.')
+    setMsg('Saved.')
     onSaved()
   }
 
   return (
     <div className="pt-card form-card">
-      <h2>{seller ? 'Seller profile' : 'Become a seller'}</h2>
-      {!seller && (
-        <p className="pt-muted" style={{ marginBottom: 16 }}>
-          Offer your development or IT services on the AE Seller Marketplace. Fill in your profile; after approval,
-          buyers can find you and contact you directly.
-        </p>
-      )}
+      <h2>Seller profile</h2>
       <form onSubmit={save}>
         <ImageInput supabase={supabase} user={user} label="photo" value={f.avatar_url} onChange={(url) => setF((s) => ({ ...s, avatar_url: url }))} />
         <div className="pt-two">
@@ -188,7 +218,7 @@ function ProfileEditor({ supabase, user, profile, seller, onSaved }) {
           <label className="pt-label">LinkedIn<input name="linkedin" value={f.linkedin} onChange={on} maxLength={300} /></label>
         </div>
         <label className="pt-check"><input type="checkbox" name="available" checked={f.available} onChange={on} /> Available for new work</label>
-        <button className="btn btn-sm" disabled={busy}>{busy ? 'Saving…' : seller ? 'Save profile' : 'Create seller profile'}</button>
+        <button className="btn btn-sm" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
         {msg && <span className="pt-ok"> {msg}</span>}
         {error && <p className="form-error" role="alert">{error}</p>}
       </form>
@@ -309,6 +339,7 @@ function ServicesEditor({ supabase, user }) {
                     {' '}{s.category || 'Uncategorised'} · {s.price_from ? `from ${money(s.price_from, s.currency)}` : 'price on request'}
                     {s.delivery_days ? ` · ${s.delivery_days} days` : ''}{!s.active && ' · hidden'}
                   </span>
+                  <div className="mk-post-state"><PostStatus post={s} /></div>
                 </div>
                 <div className="mk-row-btns">
                   <button className="pt-link" onClick={() => setEditing(s.id)}>Edit</button>
@@ -429,7 +460,7 @@ function PortfolioEditor({ supabase, user }) {
               <li key={p.id} className="mk-item-row">
                 <div className="mk-item-main">
                   {p.image_url && <img src={p.image_url} alt="" className="mk-thumb" />}
-                  <strong>{p.title}</strong>
+                  <div><strong>{p.title}</strong><div className="mk-post-state"><PostStatus post={p} /></div></div>
                 </div>
                 <div className="mk-row-btns">
                   <button className="pt-link" onClick={() => setEditing(p.id)}>Edit</button>

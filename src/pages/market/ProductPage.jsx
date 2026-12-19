@@ -6,7 +6,7 @@ import useAuth, { friendlyError } from '../../lib/useAuth'
 import { applyHead } from '../../lib/head'
 import { getSeo, productSeo } from '../../seo/routes'
 import { fmtDate } from '../portal/format'
-import { INDUSTRIES, PRODUCT_LIST_COLS, PRODUCT_TYPES, categoryPath, effectivePrice, getCategory, getSub, sortProducts } from './catalog'
+import { INDUSTRIES, PRODUCT_LIST_COLS, PRODUCT_TYPES, categoryPath, effectivePrice, getCategory, getSub, imgSrc, sortProducts } from './catalog'
 import ProductCard, { BuyButtons, CategoryIcon, Price, Stars } from './ProductCard'
 import { shop, useShop } from './shop'
 import { safeUrl } from './data'
@@ -97,7 +97,7 @@ export default function ProductPage() {
 
   const cat = getCategory(p.category)
   const sub = getSub(cat, p.subcategory)
-  const images = [p.thumbnail_url, ...(p.gallery || [])].filter(Boolean)
+  const images = [p.thumbnail_url, ...(p.gallery || [])].filter(Boolean).map(imgSrc)
   const free = effectivePrice(p) === 0
   const demo = safeUrl(p.demo_url)
   const type = PRODUCT_TYPES.find((t) => t.id === p.product_type)

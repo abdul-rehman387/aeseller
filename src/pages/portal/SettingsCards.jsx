@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { friendlyError } from '../../lib/useAuth'
 import { SUPABASE_URL } from '../../lib/supabase'
+import { SELLER_STATUS } from '../market/data'
 
 export function ProfileCard({ supabase, user, profile, onSaved }) {
   const [f, setF] = useState({
@@ -85,6 +87,90 @@ export function PasswordCard({ supabase }) {
         {msg && <span className="pt-ok"> {msg}</span>}
         {error && <p className="form-error" role="alert">{error}</p>}
       </form>
+    </div>
+  )
+}
+
+/** Who is signed in on this account, and a way to end every other session. */
+export function SessionsCard({ supabase, user }) {
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const [error, setError] = useState('')
+  const when = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '-')
+
+  const signOutOthers = async () => {
+    setBusy(true)
+    setMsg('')
+    setError('')
+    const { error: e } = await supabase.auth.signOut({ scope: 'others' })
+    setBusy(false)
+    if (e) return setError(friendlyError(e))
+    setMsg('Done. Other devices will be signed out within the hour.')
+  }
+
+  return (
+    <div className="pt-card">
+      <h2>Sign-in details</h2>
+      <dl className="pt-facts">
+        <div><dt>Email</dt><dd>{user.email}</dd></div>
+        <div><dt>Last sign-in</dt><dd>{when(user.last_sign_in_at)}</dd></div>
+        <div><dt>Account created</dt><dd>{when(user.created_at)}</dd></div>
+      </dl>
+      <p className="pt-small pt-muted">Used a shared computer or lost a phone? Sign out everywhere except this device, then change your password.</p>
+      <div className="ds-btns">
+        <button type="button" className="btn btn-sm btn-ghost" onClick={signOutOthers} disabled={busy}>{busy ? 'Please wait…' : 'Sign out other devices'}</button>
+      </div>
+      {msg && <p className="pt-ok" role="status">{msg}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+/** Buyer / seller status. Both are approved automatically; only posts are checked. */
+export function AccountTypeCard({ supabase, user, go }) {
+  const [seller, setSeller] = useState()
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    supabase.from('seller_profiles').select('slug, status, available').eq('id', user.id).maybeSingle().then(({ data, error: e }) => {
+      if (e) setError(friendlyError(e))
+      setSeller(data ?? null)
+    })
+  }, [supabase, user.id])
+
+  const toggle = async (e) => {
+    const available = e.target.checked
+    setError('')
+    setSeller((s) => ({ ...s, available }))
+    const { error: e2 } = await supabase.from('seller_profiles').update({ available }).eq('id', user.id)
+    if (e2) {
+      setSeller((s) => ({ ...s, available: !available }))
+      setError(friendlyError(e2))
+    }
+  }
+
+  return (
+    <div className="pt-card">
+      <h2>Account type</h2>
+      <dl className="pt-facts">
+        <div><dt>Buyer</dt><dd><span className="pt-badge mk-post-approved">Approved</span></dd></div>
+        <div>
+          <dt>Seller</dt>
+          <dd>
+            {seller === undefined ? '…' : seller ? (
+              <span className={`pt-badge mk-post-${seller.status === 'approved' ? 'approved' : 'rejected'}`}>{SELLER_STATUS[seller.status]}</span>
+            ) : 'Not a seller yet'}
+          </dd>
+        </div>
+      </dl>
+      {seller && <label className="pt-check"><input type="checkbox" checked={seller.available} onChange={toggle} /> Available for new work</label>}
+      {seller !== undefined && (
+        <div className="ds-btns">
+          <button type="button" className="btn btn-sm" onClick={() => go('seller')}>{seller ? 'Edit seller profile' : 'Start selling'}</button>
+          {seller && <Link className="btn btn-sm btn-ghost" to={`/marketplace/${seller.slug}`}>View my public page</Link>}
+        </div>
+      )}
+      {error && <p className="form-error" role="alert">{error}</p>}
     </div>
   )
 }
