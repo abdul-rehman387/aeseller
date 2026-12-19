@@ -28,7 +28,7 @@ const PAGES = {
   calendar: ['Calendar', "Tasks and reminders next to each day's orders and messages."],
   messages: ['Messages', 'Enquiries from the website and client portal.'],
   clients: ['Contacts', 'Everyone with an account, and who is an admin.'],
-  products: ['Products', 'Digital products in the marketplace.'],
+  products: ['Products', 'Your digital products, and the ones sellers send you to check.'],
   orders: ['Orders', 'Confirm payments, cancel or refund.'],
   reviews: ['Reviews', 'What buyers say about your products.'],
   posts: ['Posts to check', 'Services and projects from sellers. They go live when you approve them.'],
@@ -49,6 +49,7 @@ const GROUPS = [
     { tab: 'products', label: 'Products', icon: Package, children: [
       { label: 'All products' },
       { label: 'Add product', params: { new: '1' } },
+      { label: 'Waiting for check', params: { status: 'pending' } },
       { label: 'Published', params: { status: 'published' } },
       { label: 'Drafts', params: { status: 'draft' } },
     ] },
@@ -98,15 +99,16 @@ export default function Admin() {
     if (!isAdmin) return
     const count = (table, column, value) =>
       supabase.from(table).select('id', { count: 'exact', head: true }).eq(column, value).then((r) => r.count || 0)
-    const [messages, orders, services, projects, requests, failed] = await Promise.all([
+    const [messages, orders, services, projects, requests, failed, products] = await Promise.all([
       count('leads', 'status', 'new'),
       count('orders', 'status', 'pending'),
       count('services', 'status', 'pending'),
       count('portfolio_items', 'status', 'pending'),
       count('service_requests', 'status', 'new'),
       count('leads', 'email_status', 'failed'),
+      count('products', 'status', 'pending'),
     ])
-    setWaiting({ messages, orders, posts: services + projects, requests, failed })
+    setWaiting({ messages, orders, posts: services + projects, requests, failed, products })
   }, [supabase, isAdmin])
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh() only sets state after awaiting the network
@@ -136,6 +138,7 @@ export default function Admin() {
         { text: 'new messages', count: waiting.messages, tab: 'messages', params: { status: 'new' } },
         { text: 'orders awaiting payment', count: waiting.orders, tab: 'orders' },
         { text: 'seller posts to check', count: waiting.posts, tab: 'posts' },
+        { text: 'digital products from sellers to check', count: waiting.products, tab: 'products', params: { status: 'pending' } },
         { text: 'new service requests', count: waiting.requests, tab: 'requests' },
         { text: 'messages could not be emailed (check SMTP)', count: waiting.failed, tab: 'messages' },
       ]}
@@ -169,7 +172,7 @@ export default function Admin() {
       {tab === 'calendar' && <AdminCalendar supabase={supabase} go={go} />}
       {tab === 'messages' && <Messages supabase={supabase} me={user} params={params} go={go} onChanged={refresh} />}
       {tab === 'clients' && <Clients key={q} supabase={supabase} me={user} go={go} initialQ={q} />}
-      {tab === 'products' && <AdminProducts key={view} supabase={supabase} user={user} params={params} go={go} />}
+      {tab === 'products' && <AdminProducts key={view} supabase={supabase} user={user} params={params} go={go} onChanged={refresh} />}
       {tab === 'orders' && <AdminOrders key={view} supabase={supabase} go={go} initialStatus={params.get('status')} initialQ={q} onChanged={refresh} />}
       {tab === 'reviews' && <AdminReviews supabase={supabase} />}
       {tab === 'posts' && <AdminPosts supabase={supabase} onChanged={refresh} />}

@@ -33,7 +33,7 @@ export default function ProductPage() {
     let on = true
     ;(async () => {
       const supabase = await getSupabase()
-      const { data: row, error: e } = await supabase.from('products').select('*').eq('slug', slug).eq('status', 'published').maybeSingle()
+      const { data: row, error: e } = await supabase.from('products').select('*, seller:seller_profiles(slug)').eq('slug', slug).eq('status', 'published').maybeSingle()
       if (!on) return
       if (e) setError(friendlyError(e))
       if (!row) {
@@ -159,7 +159,7 @@ export default function ProductPage() {
             {p.short_description && <p className="st-lead">{p.short_description}</p>}
             <div className="st-meta">
               <Stars value={p.rating_avg} count={p.rating_count} size={16} />
-              <span className="st-seller">by <strong>{p.seller_name || 'AE Seller'}</strong></span>
+              <span className="st-seller">by <strong>{p.seller ? <Link to={`/marketplace/${p.seller.slug}`}>{p.seller_name}</Link> : p.seller_name || 'AE Seller'}</strong></span>
               {p.sales_count > 0 && <span className="pt-muted">{p.sales_count} sold</span>}
             </div>
             <div className="st-buybox">

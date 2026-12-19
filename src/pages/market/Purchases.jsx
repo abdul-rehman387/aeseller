@@ -16,7 +16,7 @@ export default function Purchases({ supabase, userId }) {
   const load = useCallback(async () => {
     const { data, error: e } = await supabase
       .from('orders')
-      .select('id, order_no, status, total, currency, created_at, completed_at, items:order_items(id, product_id, title, price, currency, product:products(slug, file_name))')
+      .select('id, order_no, status, total, currency, created_at, completed_at, items:order_items(id, product_id, title, price, currency, product:products(slug, file_name, status, from_seller))')
       .eq('user_id', userId) // an admin can read every order
       .order('created_at', { ascending: false })
       .limit(200)
@@ -72,6 +72,8 @@ export default function Purchases({ supabase, userId }) {
                 {o.items.map((i) => {
                   const d = delivery[i.product_id]
                   const link = safeUrl(d?.link)
+                  // A seller's new version has to be checked before buyers can download it.
+                  const checking = i.product?.from_seller && !['published', 'archived'].includes(i.product.status)
                   return (
                     <li key={i.id}>
                       <div className="st-order-line">
@@ -80,7 +82,7 @@ export default function Purchases({ supabase, userId }) {
                       </div>
                       {o.status === 'completed' && (
                         <div className="st-deliver">
-                          {i.product?.file_name && (
+                          {i.product?.file_name && !checking && (
                             <button type="button" className="btn btn-sm" onClick={() => download(i)} disabled={busy === i.id}>
                               <Download size={15} /> {busy === i.id ? 'Preparing…' : `Download ${i.product.file_name}`}
                             </button>
@@ -96,7 +98,8 @@ export default function Purchases({ supabase, userId }) {
                             </Link>
                           )}
                           {d?.note && <p className="st-note">{d.note}</p>}
-                          {!i.product?.file_name && !link && !d?.note && (
+                          {checking && <p className="pt-small pt-muted">The seller is updating this product. Your download comes back as soon as we have checked the new version.</p>}
+                          {!checking && !i.product?.file_name && !link && !d?.note && (
                             <p className="pt-small pt-muted">Our team will send your access details by email.</p>
                           )}
                         </div>

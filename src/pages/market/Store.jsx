@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ChevronDown, Heart, LayoutGrid, List, Search, ShoppingCart, SlidersHorizontal, X, ArrowRight, Users } from 'lucide-react'
+import { ChevronDown, Heart, LayoutGrid, List, Plus, Search, ShoppingCart, SlidersHorizontal, X, ArrowRight, Users } from 'lucide-react'
 import { getSupabase } from '../../lib/supabase'
 import { friendlyError } from '../../lib/useAuth'
 import { industries as INDUSTRY_CARDS } from '../../data/industries'
@@ -10,6 +10,7 @@ import {
 } from './catalog'
 import ProductCard, { CategoryIcon } from './ProductCard'
 import { useShop } from './shop'
+import useStoreHome, { SIGNUP_TO_LIST } from './useStorePath'
 import NotFound from '../NotFound'
 
 const FLAGS = [
@@ -53,6 +54,7 @@ export default function Store() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const shopState = useShop()
+  const { user, home } = useStoreHome()
   const [products, setProducts] = useState(null)
   const [error, setError] = useState('')
   const [view, setView] = useState('grid')
@@ -170,7 +172,7 @@ export default function Store() {
         <p className="crumb">
           <Link to="/">Home</Link>
           <span className="sep">/</span>
-          {cat ? <Link to="/marketplace">Marketplace</Link> : <span className="cur">Marketplace</span>}
+          {cat ? <Link to={home}>Marketplace</Link> : <span className="cur">Marketplace</span>}
           {cat && (
             <>
               <span className="sep">/</span>
@@ -187,11 +189,14 @@ export default function Store() {
 
         <div className="st-top">
           <div className="st-title">
-            <p className="eyebrow orange">AE Seller Marketplace</p>
+            <p className="eyebrow orange">{user?.ready ? (user.seller ? 'Seller marketplace' : 'Buyer marketplace') : 'AE Seller Marketplace'}</p>
             <h1>{heading}</h1>
             <p className="st-lead">{description}</p>
           </div>
           <div className="st-quick">
+            <Link to={user ? '/account?tab=listings&new=1' : SIGNUP_TO_LIST} className="btn btn-sm st-add" rel="nofollow">
+              <Plus size={17} /> Add listing
+            </Link>
             <Link to="/wishlist" className="st-quick-btn" aria-label={`Wishlist, ${shopState.wish.length} items`}>
               <Heart size={18} /> Wishlist<span className="st-count">{shopState.wish.length}</span>
             </Link>
@@ -223,7 +228,7 @@ export default function Store() {
                 value={cat ? cat.slug : ''}
                 onChange={(e) => {
                   const qs = params.toString()
-                  navigate(categoryPath(e.target.value) + (qs ? `?${qs}` : ''))
+                  navigate((e.target.value ? categoryPath(e.target.value) : home) + (qs ? `?${qs}` : ''))
                 }}
               >
                 <option value="">All categories</option>
@@ -264,7 +269,7 @@ export default function Store() {
             <Group title="Categories" defaultOpen>
               <ul className="st-cats">
                 <li>
-                  <Link to={`/marketplace${params.toString() ? `?${params}` : ''}`} className={!cat ? 'on' : ''}>All Products</Link>
+                  <Link to={`${home}${params.toString() ? `?${params}` : ''}`} className={!cat ? 'on' : ''}>All Products</Link>
                 </li>
                 {CATALOG.map((c) => (
                   <CategoryItem key={c.slug} c={c} active={cat?.slug === c.slug} sub={sub} search={params.toString()} />

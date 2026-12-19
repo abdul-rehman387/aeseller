@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronDown, LayoutDashboard, LogOut, MessageSquare, Package, Settings, ShieldCheck, Store, UserRound } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, ListPlus, LogOut, MessageSquare, Package, Settings, ShieldCheck, Store, UserRound } from 'lucide-react'
 import { Avatar, Dropdown } from '../pages/portal/dash/DashShell'
 import { signOutHere } from '../lib/useHeaderUser'
 
@@ -17,6 +17,7 @@ export default function UserMenu({ user }) {
     ['/account?tab=settings', 'Settings', Settings],
     ['/account?tab=purchases', 'My purchases', Package],
     ['/account?tab=messages', 'Messages', MessageSquare],
+    ...(user.seller ? [['/account?tab=listings', 'My listings', ListPlus]] : []),
     ['/account?tab=seller', user.seller ? 'Seller profile' : 'Start selling', Store],
   ]
   return (

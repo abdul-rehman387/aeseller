@@ -25,7 +25,7 @@ export default function Login() {
   const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null
 
   // "Become a seller" links lead here: preselect Seller. The visitor can still change it.
-  const type = f.type || (params.get('type') === 'seller' || /tab=seller/.test(safeNext || '') ? 'seller' : 'buyer')
+  const type = f.type || (params.get('type') === 'seller' || /tab=(seller|listings)/.test(safeNext || '') ? 'seller' : 'buyer')
   const home = isAdmin ? '/admin' : mode === 'signup' && type === 'seller' ? '/account?tab=seller' : '/account'
 
   // Already signed in: go straight to the right place.

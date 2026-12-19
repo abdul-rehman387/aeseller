@@ -51,7 +51,7 @@ export default function SellerDashboard({ supabase, user, profile }) {
 }
 
 /** One click: the database creates a live profile from the account's own details. */
-function StartSelling({ supabase, profile, onDone }) {
+export function StartSelling({ supabase, profile, onDone }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const start = async () => {

@@ -7029,3 +7029,24 @@ img.ds-avatar {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.mk-post-off {
+  background: #eef1f5;
+  color: var(--slate);
+}
+.st-st-pending { color: #7a5200; font-weight: 700; }
+.st-st-rejected { color: #b3261e; font-weight: 700; }
+.st-add {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+.st-quick {
+  flex-wrap: wrap;
+}
+@media (width<=560px) {
+  .st-quick .st-add {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

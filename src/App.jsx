@@ -69,8 +69,9 @@ import ProductPage from './pages/market/ProductPage'
 import { Cart, Wishlist } from './pages/market/ShopPages'
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const { pathname, state } = useLocation()
+  const keep = state?.keepScroll
+  useEffect(() => { if (!keep) window.scrollTo(0, 0) }, [pathname, keep])
   return null
 }
 
@@ -138,6 +139,8 @@ export default function App() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/sitemap" element={<Sitemap />} />
         <Route path="/marketplace" element={<Store />} />
+        <Route path="/buyer" element={<Store />} />
+        <Route path="/seller" element={<Store />} />
         <Route path="/marketplace/category/:cat" element={<Store />} />
         <Route path="/marketplace/category/:cat/:sub" element={<Store />} />
         <Route path="/marketplace/product/:slug" element={<ProductPage />} />

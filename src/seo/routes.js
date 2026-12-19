@@ -291,6 +291,9 @@ export const PRIVATE_ROUTES = [
   { path: '/signup', title: 'Create Account | AE Seller Client Portal', description: 'Create an AE Seller client portal account to message our team and track replies.', name: 'Create Account', noindex: true },
   { path: '/account', title: 'My Account | AE Seller Client Portal', description: 'Your AE Seller client portal: messages, replies and profile.', name: 'My Account', noindex: true },
   { path: '/admin', title: 'Admin Panel | AE Seller', description: 'AE Seller admin panel.', name: 'Admin Panel', noindex: true },
+  // The marketplace home for signed-in visitors; search engines use /marketplace.
+  { path: '/buyer', title: 'Buyer Marketplace | AE Seller', description: 'Browse digital products on the AE Seller Marketplace.', name: 'Buyer Marketplace', noindex: true },
+  { path: '/seller', title: 'Seller Marketplace | AE Seller', description: 'Browse and list digital products on the AE Seller Marketplace.', name: 'Seller Marketplace', noindex: true },
   // Shell for /marketplace/<seller> (vercel.json rewrites every seller URL to it); the page sets its own title.
   { path: '/marketplace/profile', title: 'Seller Profile | AE Seller Marketplace', description: 'A seller on the AE Seller Marketplace: portfolio, services and contact details.', name: 'Seller Profile', noindex: true, crumbs: [{ name: 'Hire Developers', path: '/marketplace/developers' }] },
   { path: '/cart', title: 'Your Cart | AE Seller Marketplace', description: 'Products in your AE Seller Marketplace cart.', name: 'Cart', noindex: true },

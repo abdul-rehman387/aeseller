@@ -260,3 +260,6 @@
   .ds-side, .ds-top, .ds-form-row, .ds-foot { display: none !important; }
   .ds-clip td { white-space: normal; }
 }
+
+.ds-ps-pending { background: #fff4d6; color: #7a5200; }
+.ds-ps-rejected { background: #fdecea; color: #b3261e; }

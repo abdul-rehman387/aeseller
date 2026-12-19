@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { CircleUserRound, Heart, LayoutDashboard, MessageSquare, Package, Send, Settings, ShieldCheck, ShoppingCart, Store, UserCog, UserRound } from 'lucide-react'
+import { CircleUserRound, Heart, LayoutDashboard, ListPlus, MessageSquare, Package, Send, Settings, ShieldCheck, ShoppingCart, Store, UserCog, UserRound } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import useLeadForm from '../../lib/useLeadForm'
 import { SERVICE_OPTIONS } from '../../data/contact'
@@ -13,12 +13,14 @@ import ClientHome from './dash/ClientHome'
 import SellerDashboard from '../market/SellerDashboard'
 import Requests from '../market/Requests'
 import Purchases from '../market/Purchases'
+import MyListings from '../market/MyListings'
 import { useShop } from '../market/shop'
 
 const PAGES = {
   home: ['Dashboard', 'Your orders, messages and requests at a glance.'],
   messages: ['Messages', 'Write to the AE Seller team and read our replies.'],
   purchases: ['My purchases', 'Orders, downloads and access details.'],
+  listings: ['My listings', 'Digital products you sell in the marketplace.'],
   seller: ['Seller profile', 'Your public profile, services and portfolio.'],
   requests: ['Marketplace requests', 'Requests you received and sent.'],
   profile: ['My profile', 'Your name and contact details. We use them to fill in forms for you.'],
@@ -37,6 +39,7 @@ const GROUPS = [
     { to: '/cart', label: 'Cart', icon: ShoppingCart },
   ] },
   { title: 'Sell', items: [
+    { tab: 'listings', label: 'My listings', icon: ListPlus },
     { tab: 'seller', label: 'Seller profile', icon: UserRound },
     { tab: 'requests', label: 'Requests', icon: Send },
   ] },
@@ -60,7 +63,7 @@ export default function Account() {
   const tab = PAGES[params.get('tab')] ? params.get('tab') : reset ? 'security' : 'home'
   const go = (next, extra = {}) => setParams({ tab: next, ...extra })
 
-  if (loading || !user) return <DashGate loading={loading} title="My account" next={`/account${tab !== 'home' ? `?tab=${tab}` : ''}`} />
+  if (loading || !user) return <DashGate loading={loading} title="My account" next={`/account${tab !== 'home' ? `?tab=${tab}${params.get('new') ? '&new=1' : ''}` : ''}`} />
 
   const logout = async () => {
     await auth.signOut()
@@ -98,6 +101,7 @@ export default function Account() {
       {tab === 'home' && <ClientHome supabase={supabase} go={go} />}
       {tab === 'messages' && <MyMessages supabase={supabase} user={user} profile={profile} initialId={Number(params.get('id')) || null} />}
       {tab === 'purchases' && <Purchases supabase={supabase} userId={user.id} />}
+      {tab === 'listings' && <MyListings supabase={supabase} user={user} profile={profile} params={params} go={go} />}
       {tab === 'seller' && <SellerDashboard supabase={supabase} user={user} profile={profile} />}
       {tab === 'requests' && <Requests supabase={supabase} user={user} />}
       {tab === 'profile' && <ProfileCard supabase={supabase} user={user} profile={profile} onSaved={auth.reload} />}

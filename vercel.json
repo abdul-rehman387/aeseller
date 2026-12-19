@@ -76,7 +76,7 @@
       ]
     },
     {
-      "source": "/(login|signup|account|admin|cart|wishlist|marketplace/profile)",
+      "source": "/(login|signup|account|admin|buyer|seller|cart|wishlist|marketplace/profile)",
       "headers": [
         {
           "key": "X-Robots-Tag",

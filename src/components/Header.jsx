@@ -4,6 +4,7 @@ import logo from '../assets/AE-Seller-Logo.webp'
 import QuoteModal from './QuoteModal'
 import UserMenu from './UserMenu'
 import useHeaderUser from '../lib/useHeaderUser'
+import { storePathFor } from '../pages/market/useStorePath'
 import { ArrowRight, Users } from 'lucide-react'
 import { CATALOG, categoryPath } from '../pages/market/catalog'
 import { CategoryIcon } from '../pages/market/ProductCard'
@@ -104,6 +105,8 @@ export default function Header() {
   const megaTimer = useRef(null)
   const { pathname } = useLocation()
   const user = useHeaderUser()
+  const storePath = storePathFor(user)
+  const inStore = /^\/(marketplace|buyer|seller)(\/|$)/.test(pathname)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -152,7 +155,7 @@ export default function Header() {
               onMouseEnter={() => openMega('marketplace')}
               onMouseLeave={closeMega}
             >
-              <Link to="/marketplace" className={pathname.startsWith('/marketplace') ? 'active' : ''} aria-haspopup="true" aria-expanded={megaOpen === 'marketplace'} onFocus={() => openMega('marketplace')}>
+              <Link to={storePath} className={inStore ? 'active' : ''} aria-haspopup="true" aria-expanded={megaOpen === 'marketplace'} onFocus={() => openMega('marketplace')}>
                 Marketplace <span className="chevron">▾</span>
               </Link>
             </div>
@@ -247,7 +250,7 @@ export default function Header() {
               <Link to="/marketplace/developers" className="mm-dev" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>
                 <Users size={16} /> Hire Developers
               </Link>
-              <Link to="/marketplace" className="btn btn-sm" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>
+              <Link to={storePath} className="btn btn-sm" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>
                 View All Products <ArrowRight size={15} />
               </Link>
             </div>

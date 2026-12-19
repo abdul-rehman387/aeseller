@@ -92,13 +92,18 @@ and SEO.
 - **Admin > Products**: add/edit products (price, discount price, category, type, industries, images, demo link,
   Featured / Best Seller badges, draft/published). Attach the product file (private `product-files` bucket, max 50 MB)
   and/or an access link + instructions; only buyers can see these.
+- `/marketplace` is the public address (visitors, search engines). Signed-in people get the same page at `/buyer`, or at
+  `/seller` when they have a seller profile (both noindex).
+- Sellers add digital products in **My Account > My listings** (or **Add listing** in the marketplace). Each one waits in
+  **Admin > Products > Waiting for check**. Any change except the price needs a new check, and the file can only be
+  replaced while a listing is a draft. Buyers pay AE Seller; payouts to sellers are arranged by hand.
 - Cart and wishlist work for guests (browser storage) and move into the account on sign-in.
 - Checkout (`place_order` database function) takes prices from the database. Free orders complete immediately.
   Paid orders are **Awaiting payment** and also appear in Admin > Messages; after payment, click
   **Admin > Orders > Payment received - deliver** and the buyer gets downloads in **My Account > My purchases**.
   No card payments yet (a payment provider can be added later).
 - Ratings come from verified buyers only. "Trending" uses product page views, "Best selling" completed orders.
-- Database: `supabase/migrations/20261220000000_store.sql` (+ `..0100`, `..0200`).
+- Database: `supabase/migrations/20261220000000_store.sql` (+ `..0100`, `..0200`), `20261225000000_seller_products.sql`.
 - Redeploy (push to `main`) after publishing products so their pages are prerendered and added to the sitemap.
 
 ## Marketplace: hire developers
