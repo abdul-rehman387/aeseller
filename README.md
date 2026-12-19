@@ -60,15 +60,18 @@ Login uses Supabase Auth (email or username + password). Pages (noindex, not in 
 | URL | Who | What |
 |---|---|---|
 | `/login`, `/signup` | everyone | Sign in, create an account, reset password |
-| `/account` | signed-in clients | Send messages, see AE Seller's replies, edit profile, change password |
-| `/admin` | admins | Overview, all website messages (search, status, reply, notes, delete), clients and admin roles |
+| `/account` | signed-in clients | Dashboard, messages and replies, purchases and downloads, seller profile, requests, settings |
+| `/admin` | admins | Dashboard, analytics, reports (CSV/print), calendar and tasks, messages, contacts and admin roles, products, orders, reviews, sellers, service requests, settings |
 
 Database: `supabase/migrations/20261218000000_portal.sql` (profiles with `role`, `lead_messages` threads,
 Row Level Security so clients only see their own data and only admins see everything).
 
+Both use the layout in `src/pages/portal/dash/` (`DashShell.jsx` sidebar and top bar, `charts.jsx`, `data.js`, `dash.css`).
+Calendar tasks are in `admin_tasks` (`20261222000000_admin_tasks.sql`, admins only).
+
 **First admin:** in Supabase > Authentication > Users > *Add user*, create `contact@aeseller.com` (or `arofficial2u@gmail.com`) with a password and
 tick *Auto Confirm User*, then run `npx supabase db push` (the migration promotes those emails). Later admins:
-promote them in the admin panel (*Clients & admins*), or in the SQL editor:
+promote them in the admin panel (*Contacts*), or in the SQL editor:
 `update public.profiles set role = 'admin' where email = 'name@example.com';`
 
 **Easy sign-up (no confirmation email):** Supabase > Authentication > Sign In / Providers > Email > turn off

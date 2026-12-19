@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
+import './pages/portal/dash/dash.css'
 import App from './App.jsx'
 
 const root = document.getElementById('root')

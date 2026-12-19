@@ -8,20 +8,21 @@ import { digits } from './data'
 const FILTERS = [['pending', 'Awaiting payment'], ['completed', 'Completed'], ['cancelled', 'Cancelled'], ['refunded', 'Refunded'], ['', 'All']]
 
 /** Admin panel > Orders: confirm payment (unlocks downloads), cancel or refund. */
-export default function AdminOrders({ supabase, go }) {
-  const [status, setStatus] = useState('pending')
+export default function AdminOrders({ supabase, go, initialStatus, initialQ = '', onChanged }) {
+  const [status, setStatus] = useState(initialStatus === 'all' ? '' : initialStatus || 'pending')
+  const [q, setQ] = useState(initialQ)
   const [rows, setRows] = useState(null)
   const [notes, setNotes] = useState({})
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    let q = supabase
+    let query = supabase
       .from('orders')
       .select('*, items:order_items(id, title, price, currency, product:products(slug))')
       .order('created_at', { ascending: false })
       .limit(500)
-    if (status) q = q.eq('status', status)
-    const { data, error: e } = await q
+    if (status) query = query.eq('status', status)
+    const { data, error: e } = await query
     setError(e ? friendlyError(e) : '')
     setRows(data || [])
   }, [supabase, status])
@@ -36,13 +37,24 @@ export default function AdminOrders({ supabase, go }) {
     const { error: e } = await supabase.from('orders').update(patch).eq('id', o.id)
     if (e) return setError(friendlyError(e))
     load()
+    onChanged()
+  }
+  const remove = async (o) => {
+    if (!window.confirm(`Delete order #${o.order_no} permanently? This cannot be undone.`)) return
+    const { error: e } = await supabase.from('orders').delete().eq('id', o.id)
+    if (e) return setError(friendlyError(e))
+    load()
+    onChanged()
   }
 
-  const totalDone = (rows || []).filter((o) => o.status === 'completed').reduce((m, o) => ((m[o.currency] = (m[o.currency] || 0) + Number(o.total)), m), {})
+  const term = q.trim().toLowerCase().replace(/^#/, '')
+  const shown = (rows || []).filter((o) => !term || String(o.order_no) === term || [o.name, o.email, o.phone, ...o.items.map((i) => i.title)].some((v) => v?.toLowerCase().includes(term)))
+  const totalDone = shown.filter((o) => o.status === 'completed').reduce((m, o) => ((m[o.currency] = (m[o.currency] || 0) + Number(o.total)), m), {})
 
   return (
     <div className="pt-card">
       <div className="pt-toolbar">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Order number, buyer, product…" aria-label="Search orders" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter orders">
           {FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
@@ -54,11 +66,11 @@ export default function AdminOrders({ supabase, go }) {
       {error && <p className="form-error">{error}</p>}
       {rows === null ? (
         <p className="pt-muted">Loading…</p>
-      ) : rows.length === 0 ? (
+      ) : shown.length === 0 ? (
         <p className="pt-muted">No orders in this list.</p>
       ) : (
         <ul className="pt-list st-orders">
-          {rows.map((o) => {
+          {shown.map((o) => {
             const wa = digits(o.phone)
             return (
               <li key={o.id}>
@@ -106,6 +118,9 @@ export default function AdminOrders({ supabase, go }) {
                   )}
                   {(o.status === 'cancelled' || o.status === 'refunded') && (
                     <button className="btn btn-sm btn-ghost" onClick={() => update(o, { status: 'pending' })}>Reopen</button>
+                  )}
+                  {(o.status === 'cancelled' || o.status === 'refunded') && (
+                    <button className="btn btn-sm btn-ghost pt-danger" onClick={() => remove(o)}>Delete</button>
                   )}
                 </div>
               </li>

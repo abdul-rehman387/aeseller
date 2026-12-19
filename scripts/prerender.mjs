@@ -35,13 +35,14 @@ function headHtml(seo) {
     .join('\n    ')
 }
 
-function page(url, seo) {
-  const html = render(url)
+function page(url, seo, product = null) {
+  const html = render(url, product)
+  const data = product ? `<script type="application/json" id="ae-product">${escapeJson(JSON.stringify(product))}</script>` : ''
   // Replacer functions, so "$&"-style sequences in page content are never treated as patterns.
   return template
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeText(seo.title)}</title>`)
     .replace('<!--seo-->', () => headHtml(seo))
-    .replace('<div id="root"></div>', () => `<div id="root">${html}</div>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${html}</div>${data}`)
 }
 
 // "/" -> index.html, "/about" -> about.html, "/insights/x" -> insights/x.html
@@ -80,7 +81,7 @@ for (const p of products) {
   const seo = productSeo(p)
   const out = fileFor(seo.route.path)
   fs.mkdirSync(path.dirname(out), { recursive: true })
-  fs.writeFileSync(out, page(seo.route.path, seo))
+  fs.writeFileSync(out, page(seo.route.path, seo, p))
   count++
 }
 

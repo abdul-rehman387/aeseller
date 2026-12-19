@@ -10,6 +10,7 @@ import { INDUSTRIES, PRODUCT_LIST_COLS, PRODUCT_TYPES, categoryPath, effectivePr
 import ProductCard, { BuyButtons, CategoryIcon, Price, Stars } from './ProductCard'
 import { shop, useShop } from './shop'
 import { safeUrl } from './data'
+import { prerenderedProduct } from './prerendered'
 
 /** /marketplace/product/:slug */
 export default function ProductPage() {
@@ -17,7 +18,10 @@ export default function ProductPage() {
   const navigate = useNavigate()
   const auth = useAuth()
   const shopState = useShop()
-  const [data, setData] = useState({ slug: null, product: undefined, related: [], reviews: [] })
+  const [data, setData] = useState(() => {
+    const product = prerenderedProduct(slug)
+    return { slug: product ? slug : null, product: product || undefined, related: [], reviews: [] }
+  })
   const [image, setImage] = useState(0)
   const [error, setError] = useState('')
   const [owned, setOwned] = useState(false)
@@ -189,7 +193,7 @@ export default function ProductPage() {
               {type && (<><dt>Type</dt><dd>{type.name}</dd></>)}
               {cat && (<><dt>Category</dt><dd><Link to={categoryPath(cat.slug)}>{cat.name}</Link></dd></>)}
               {inds.length > 0 && (<><dt>Industries</dt><dd>{inds.map((i) => i.name).join(', ')}</dd></>)}
-              <dt>Updated</dt><dd>{fmtDate(p.updated_at)}</dd>
+              <dt>Updated</dt><dd>{new Date(p.updated_at).toLocaleDateString('en', { dateStyle: 'medium', timeZone: 'UTC' })}</dd>
             </dl>
           </div>
         </div>

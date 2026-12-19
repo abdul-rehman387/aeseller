@@ -7,7 +7,7 @@ import { ORDER_STATUS, priceLabel, productPath } from './catalog'
 import { safeUrl } from './data'
 
 /** Account > My purchases: orders, downloads and delivery details. */
-export default function Purchases({ supabase }) {
+export default function Purchases({ supabase, userId }) {
   const [orders, setOrders] = useState(null)
   const [delivery, setDelivery] = useState({})
   const [error, setError] = useState('')
@@ -17,6 +17,7 @@ export default function Purchases({ supabase }) {
     const { data, error: e } = await supabase
       .from('orders')
       .select('id, order_no, status, total, currency, created_at, completed_at, items:order_items(id, product_id, title, price, currency, product:products(slug, file_name))')
+      .eq('user_id', userId) // an admin can read every order
       .order('created_at', { ascending: false })
       .limit(200)
     if (e) setError(friendlyError(e))
@@ -27,7 +28,7 @@ export default function Purchases({ supabase }) {
       setDelivery(Object.fromEntries((d || []).map((r) => [r.product_id, r])))
     }
     setOrders(list)
-  }, [supabase])
+  }, [supabase, userId])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load() only sets state after awaiting the network

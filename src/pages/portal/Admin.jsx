@@ -1,19 +1,76 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  BarChart3, CalendarDays, FileText, LayoutDashboard, Mail, MessageCircle, MessageSquare, Package, Plus, Send, Settings,
+  ShieldCheck, ShieldOff, ShoppingBag, Star, Store, Users, UserRound,
+} from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
-import { Loading, NeedLogin, PortalShell, StatusBadge, Thread } from './ui'
+import { Loading, StatusBadge, Thread } from './ui'
 import { STATUS_LABELS, fmtDate } from './format'
+import { PasswordCard, ProfileCard } from './SettingsCards'
+import DashShell, { Avatar, IconBtn } from './dash/DashShell'
+import DashGate from './dash/DashGate'
+import AdminHome from './dash/AdminHome'
+import AdminAnalytics from './dash/AdminAnalytics'
+import AdminReports from './dash/AdminReports'
+import AdminCalendar from './dash/AdminCalendar'
+import AdminReviews from './dash/AdminReviews'
+import AdminRequests from './dash/AdminRequests'
 import AdminMarketplace from '../market/AdminMarketplace'
 import AdminProducts from '../market/AdminProducts'
 import AdminOrders from '../market/AdminOrders'
 
-const TABS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'messages', label: 'Messages' },
-  { id: 'products', label: 'Products' },
-  { id: 'orders', label: 'Orders' },
-  { id: 'marketplace', label: 'Sellers' },
-  { id: 'clients', label: 'Clients & admins' },
+const PAGES = {
+  overview: ['Dashboard', 'Sales, messages and products at a glance.'],
+  analytics: ['Analytics', 'How sales, messages and sign-ups are changing.'],
+  reports: ['Reports', 'Filter any list by date, then download or print it.'],
+  calendar: ['Calendar', "Tasks and reminders next to each day's orders and messages."],
+  messages: ['Messages', 'Enquiries from the website and client portal.'],
+  clients: ['Contacts', 'Everyone with an account, and who is an admin.'],
+  products: ['Products', 'Digital products in the marketplace.'],
+  orders: ['Orders', 'Confirm payments, cancel or refund.'],
+  reviews: ['Reviews', 'What buyers say about your products.'],
+  marketplace: ['Sellers', 'Approve and feature marketplace sellers.'],
+  requests: ['Service requests', 'What buyers asked marketplace sellers.'],
+  settings: ['Settings', 'Your profile and password.'],
+}
+const GROUPS = [
+  { title: 'Main menu', items: [
+    { tab: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+    { tab: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { tab: 'reports', label: 'Reports', icon: FileText },
+    { tab: 'calendar', label: 'Calendar', icon: CalendarDays },
+    { tab: 'messages', label: 'Messages', icon: MessageSquare },
+    { tab: 'clients', label: 'Contacts', icon: Users },
+  ] },
+  { title: 'Store', items: [
+    { tab: 'products', label: 'Products', icon: Package, children: [
+      { label: 'All products' },
+      { label: 'Add product', params: { new: '1' } },
+      { label: 'Published', params: { status: 'published' } },
+      { label: 'Drafts', params: { status: 'draft' } },
+    ] },
+    { tab: 'orders', label: 'Orders', icon: ShoppingBag, children: [
+      { label: 'Awaiting payment' },
+      { label: 'Completed', params: { status: 'completed' } },
+      { label: 'All orders', params: { status: 'all' } },
+    ] },
+    { tab: 'reviews', label: 'Reviews', icon: Star },
+  ] },
+  { title: 'Marketplace', items: [
+    { tab: 'marketplace', label: 'Sellers', icon: UserRound },
+    { tab: 'requests', label: 'Service requests', icon: Send },
+  ] },
+  { title: 'System', items: [
+    { tab: 'settings', label: 'Settings', icon: Settings },
+    { to: '/marketplace', label: 'View store', icon: Store },
+  ] },
+]
+const SEARCH_IN = [
+  { tab: 'messages', label: 'messages' },
+  { tab: 'orders', label: 'orders', params: { status: 'all' } },
+  { tab: 'products', label: 'products' },
+  { tab: 'clients', label: 'contacts' },
 ]
 const FORM_LABELS = {
   contact: 'Contact page',
@@ -30,138 +87,94 @@ export default function Admin() {
   const auth = useAuth()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const { loading, user, isAdmin, supabase } = auth
-  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'overview'
+  const { loading, user, profile, isAdmin, supabase } = auth
+  const tab = PAGES[params.get('tab')] ? params.get('tab') : 'overview'
+  const [waiting, setWaiting] = useState({})
+
+  const refresh = useCallback(async () => {
+    if (!isAdmin) return
+    const count = (table, column, value) =>
+      supabase.from(table).select('id', { count: 'exact', head: true }).eq(column, value).then((r) => r.count || 0)
+    const [messages, orders, marketplace, requests, failed] = await Promise.all([
+      count('leads', 'status', 'new'),
+      count('orders', 'status', 'pending'),
+      count('seller_profiles', 'status', 'pending'),
+      count('service_requests', 'status', 'new'),
+      count('leads', 'email_status', 'failed'),
+    ])
+    setWaiting({ messages, orders, marketplace, requests, failed })
+  }, [supabase, isAdmin])
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh() only sets state after awaiting the network
+    refresh()
+  }, [refresh, tab])
 
   const go = (next, extra = {}) => setParams({ tab: next, ...extra })
+
+  if (loading || !user || !isAdmin) return <DashGate loading={loading} title="Admin panel" next="/admin" denied={user?.email} />
 
   const logout = async () => {
     await auth.signOut()
     navigate('/login', { replace: true })
   }
+  const name = profile?.full_name || profile?.username || user.email
+  const [title, subtitle] = PAGES[tab]
+  const q = params.get('q') || ''
+  const view = params.toString()
 
   return (
-    <PortalShell
-      wide
-      eyebrow="AE Seller"
-      title="Admin Panel"
-      actions={
-        user && (
-          <>
-            <Link className="btn btn-sm btn-ghost" to="/account">My account</Link>
-            <button className="btn btn-sm btn-ghost" onClick={logout}>Sign out</button>
-          </>
-        )
-      }
-    >
-      {loading ? (
-        <Loading />
-      ) : !user ? (
-        <NeedLogin next="/admin" />
-      ) : !isAdmin ? (
-        <div className="pt-card pt-center">
-          <h2>No admin access</h2>
-          <p className="pt-muted">You're signed in as {user.email}, which is not an admin account.</p>
-          <Link className="btn" to="/account">Go to my account</Link>
-        </div>
-      ) : (
+    <DashShell
+      name={name}
+      role="Admin"
+      groups={GROUPS}
+      badges={waiting}
+      alerts={[
+        { text: 'new messages', count: waiting.messages, tab: 'messages', params: { status: 'new' } },
+        { text: 'orders awaiting payment', count: waiting.orders, tab: 'orders' },
+        { text: 'sellers waiting for approval', count: waiting.marketplace, tab: 'marketplace' },
+        { text: 'new service requests', count: waiting.requests, tab: 'requests' },
+        { text: 'messages could not be emailed (check SMTP)', count: waiting.failed, tab: 'messages' },
+      ]}
+      searchIn={SEARCH_IN}
+      tools={
         <>
-          <nav className="pt-tabs pt-tabs-bar" aria-label="Admin sections">
-            {TABS.map((t) => (
-              <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => go(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
-                {t.label}
-              </button>
-            ))}
-          </nav>
-          {tab === 'overview' && <Overview supabase={supabase} go={go} />}
-          {tab === 'messages' && <Messages supabase={supabase} me={user} params={params} go={go} />}
-          {tab === 'products' && <AdminProducts supabase={supabase} user={user} />}
-          {tab === 'orders' && <AdminOrders supabase={supabase} go={go} />}
-          {tab === 'marketplace' && <AdminMarketplace supabase={supabase} />}
-          {tab === 'clients' && <Clients supabase={supabase} me={user} go={go} />}
+          <button type="button" className="ds-tool ds-wide-only" onClick={() => go('messages')} aria-label="Messages" title="Messages"><MessageSquare size={19} /></button>
+          <button type="button" className="ds-tool ds-wide-only" onClick={() => go('calendar')} aria-label="Calendar" title="Calendar"><CalendarDays size={19} /></button>
         </>
+      }
+      menu={
+        <>
+          <button type="button" onClick={() => go('settings')}>Settings</button>
+          <Link to="/account">My client account</Link>
+          <Link to="/">Back to website</Link>
+          <button type="button" onClick={logout}>Sign out</button>
+        </>
+      }
+      tab={tab}
+      params={params}
+      go={go}
+      title={title}
+      subtitle={subtitle}
+      actions={tab === 'overview' && <button type="button" className="btn btn-sm" onClick={() => go('products', { new: '1' })}><Plus size={15} /> Add product</button>}
+    >
+      {tab === 'overview' && <AdminHome supabase={supabase} go={go} onChanged={refresh} />}
+      {tab === 'analytics' && <AdminAnalytics supabase={supabase} />}
+      {tab === 'reports' && <AdminReports supabase={supabase} />}
+      {tab === 'calendar' && <AdminCalendar supabase={supabase} go={go} />}
+      {tab === 'messages' && <Messages supabase={supabase} me={user} params={params} go={go} onChanged={refresh} />}
+      {tab === 'clients' && <Clients key={q} supabase={supabase} me={user} go={go} initialQ={q} />}
+      {tab === 'products' && <AdminProducts key={view} supabase={supabase} user={user} params={params} go={go} />}
+      {tab === 'orders' && <AdminOrders key={view} supabase={supabase} go={go} initialStatus={params.get('status')} initialQ={q} onChanged={refresh} />}
+      {tab === 'reviews' && <AdminReviews supabase={supabase} />}
+      {tab === 'marketplace' && <AdminMarketplace supabase={supabase} />}
+      {tab === 'requests' && <AdminRequests supabase={supabase} />}
+      {tab === 'settings' && (
+        <div className="pt-grid pt-grid-even">
+          <ProfileCard supabase={supabase} user={user} profile={profile} onSaved={auth.reload} />
+          <PasswordCard supabase={supabase} />
+        </div>
       )}
-    </PortalShell>
-  )
-}
-
-/* ---------------------------------------------------------------- Overview */
-
-function Overview({ supabase, go }) {
-  const [stats, setStats] = useState(null)
-  const [recent, setRecent] = useState([])
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    const count = (q) => q.then((r) => (r.error ? Promise.reject(r.error) : r.count))
-    const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString()
-    Promise.all([
-      count(supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new')),
-      count(supabase.from('leads').select('id', { count: 'exact', head: true }).gte('created_at', weekAgo)),
-      count(supabase.from('leads').select('id', { count: 'exact', head: true })),
-      count(supabase.from('profiles').select('id', { count: 'exact', head: true })),
-      count(supabase.from('leads').select('id', { count: 'exact', head: true }).eq('email_status', 'failed')),
-      count(supabase.from('seller_profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
-      count(supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
-      supabase.from('leads').select('id, created_at, name, service, status').order('created_at', { ascending: false }).limit(6),
-    ])
-      .then(([fresh, week, total, users, failed, pendingSellers, pendingOrders, r]) => {
-        setStats({ fresh, week, total, users, failed, pendingSellers, pendingOrders })
-        setRecent(r.data || [])
-      })
-      .catch((e) => setError(friendlyError(e)))
-  }, [supabase])
-
-  if (error) return <p className="form-error">{error}</p>
-  if (!stats) return <Loading />
-
-  return (
-    <>
-      <div className="pt-stats">
-        <button className="pt-stat pt-stat-hot" onClick={() => go('messages', { status: 'new' })}><b>{stats.fresh}</b><span>New messages</span></button>
-        <button className="pt-stat" onClick={() => go('messages')}><b>{stats.week}</b><span>Last 7 days</span></button>
-        <button className="pt-stat" onClick={() => go('messages')}><b>{stats.total}</b><span>All messages</span></button>
-        <button className="pt-stat" onClick={() => go('clients')}><b>{stats.users}</b><span>Accounts</span></button>
-      </div>
-      {stats.pendingOrders > 0 && (
-        <p className="pt-warn">
-          {stats.pendingOrders} marketplace order{stats.pendingOrders === 1 ? '' : 's'} awaiting payment confirmation.{' '}
-          <button className="pt-link" onClick={() => go('orders')}>View orders</button>
-        </p>
-      )}
-      {stats.pendingSellers > 0 && (
-        <p className="pt-warn">
-          {stats.pendingSellers} seller{stats.pendingSellers === 1 ? '' : 's'} waiting for approval.{' '}
-          <button className="pt-link" onClick={() => go('marketplace')}>Review now</button>
-        </p>
-      )}
-      {stats.failed > 0 && (
-        <p className="pt-warn">
-          {stats.failed} message{stats.failed === 1 ? '' : 's'} could not be emailed to contact@aeseller.com (check the SMTP
-          settings). They are all saved here.
-        </p>
-      )}
-      <div className="pt-card">
-        <h2>Latest messages</h2>
-        {recent.length === 0 ? (
-          <p className="pt-muted">No messages yet.</p>
-        ) : (
-          <ul className="pt-list">
-            {recent.map((l) => (
-              <li key={l.id}>
-                <button className="pt-row" onClick={() => go('messages', { id: String(l.id) })}>
-                  <span className="pt-row-main">
-                    <strong>{l.name}</strong>
-                    <span className="pt-muted pt-small">{l.service || 'General enquiry'} · {fmtDate(l.created_at)}</span>
-                  </span>
-                  <StatusBadge status={l.status} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </>
+    </DashShell>
   )
 }
 
@@ -169,17 +182,16 @@ function Overview({ supabase, go }) {
 
 const LIST_COLUMNS = 'id, created_at, name, email, service, status, form, user_id'
 
-function Messages({ supabase, me, params, go }) {
+function Messages({ supabase, me, params, go, onChanged }) {
   const status = params.get('status') || ''
   const userFilter = params.get('user') || ''
   const selectedId = Number(params.get('id')) || null
-  const [q, setQ] = useState('')
-  const [search, setSearch] = useState('')
+  const search = params.get('q') || ''
   const [leads, setLeads] = useState(null)
   const [error, setError] = useState('')
 
   const setFilter = (patch) => {
-    const next = { status, user: userFilter, ...patch }
+    const next = { status, user: userFilter, q: search, ...patch }
     go('messages', Object.fromEntries(Object.entries(next).filter(([, v]) => v)))
   }
 
@@ -201,7 +213,7 @@ function Messages({ supabase, me, params, go }) {
   }, [load])
 
   const open = (id) => {
-    const next = { status, user: userFilter, id: id ? String(id) : '' }
+    const next = { status, user: userFilter, q: search, id: id ? String(id) : '' }
     go('messages', Object.fromEntries(Object.entries(next).filter(([, v]) => v)))
   }
 
@@ -212,10 +224,10 @@ function Messages({ supabase, me, params, go }) {
           className="pt-toolbar"
           onSubmit={(e) => {
             e.preventDefault()
-            setSearch(q)
+            setFilter({ q: new FormData(e.currentTarget).get('q').trim() })
           }}
         >
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, text…" aria-label="Search messages" />
+          <input key={search} name="q" defaultValue={search} placeholder="Search name, email, text…" aria-label="Search messages" />
           <select value={status} onChange={(e) => setFilter({ status: e.target.value })} aria-label="Filter by status">
             <option value="">All statuses</option>
             {Object.entries(STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -250,7 +262,7 @@ function Messages({ supabase, me, params, go }) {
       </div>
       <div className="pt-inbox-detail">
         {selectedId ? (
-          <LeadDetail key={selectedId} supabase={supabase} me={me} id={selectedId} onChanged={load} onClose={() => open(null)} />
+          <LeadDetail key={selectedId} supabase={supabase} me={me} id={selectedId} onChanged={() => { load(); onChanged() }} onClose={() => open(null)} />
         ) : (
           <div className="pt-card pt-center pt-muted">Select a message to read it.</div>
         )}
@@ -375,10 +387,10 @@ function LeadDetail({ supabase, me, id, onChanged, onClose }) {
 
 /* ---------------------------------------------------------------- Clients */
 
-function Clients({ supabase, me, go }) {
+function Clients({ supabase, me, go, initialQ }) {
   const [rows, setRows] = useState(null)
   const [counts, setCounts] = useState({})
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(initialQ)
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
@@ -427,12 +439,12 @@ function Clients({ supabase, me, go }) {
         <div className="pt-table-wrap">
           <table className="pt-table">
             <thead>
-              <tr><th>Name</th><th>Email / username</th><th>Phone</th><th>Joined</th><th>Messages</th><th>Role</th></tr>
+              <tr><th>Name</th><th>Email / username</th><th>Phone</th><th>Joined</th><th>Messages</th><th>Role</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.full_name || '-'}{r.company && <div className="pt-small pt-muted">{r.company}</div>}</td>
+                  <td><span className="ds-person"><Avatar name={r.full_name || r.email} size={34} />{r.full_name || '-'}</span>{r.company && <div className="pt-small pt-muted">{r.company}</div>}</td>
                   <td>{r.email}{r.username && <div className="pt-small pt-muted">@{r.username}</div>}</td>
                   <td>{r.phone || '-'}</td>
                   <td>{fmtDate(r.created_at)}</td>
@@ -441,14 +453,18 @@ function Clients({ supabase, me, go }) {
                       <button className="pt-link" onClick={() => go('messages', { user: r.id })}>{counts[r.id]} →</button>
                     ) : '0'}
                   </td>
+                  <td><span className={`pt-badge pt-badge-${r.role === 'admin' ? 'replied' : 'read'}`}>{r.role === 'admin' ? 'Admin' : 'Client'}{r.id === me.id ? ' (you)' : ''}</span></td>
                   <td>
-                    {r.id === me.id ? (
-                      <span className="pt-badge pt-badge-replied">Admin (you)</span>
-                    ) : r.role === 'admin' ? (
-                      <button className="pt-link" onClick={() => setRole(r, 'user')}>Admin · remove</button>
-                    ) : (
-                      <button className="pt-link" onClick={() => setRole(r, 'admin')}>Client · make admin</button>
-                    )}
+                    <div className="ds-actions">
+                      <IconBtn icon={Mail} label={`Email ${r.email}`} href={`mailto:${r.email}`} />
+                      {(r.phone || '').replace(/\D/g, '').length >= 8 && <IconBtn icon={MessageCircle} label="WhatsApp" href={`https://wa.me/${r.phone.replace(/\D/g, '')}`} />}
+                      <IconBtn icon={ShoppingBag} label="See orders" onClick={() => go('orders', { status: 'all', q: r.email })} />
+                      {r.id !== me.id && (r.role === 'admin' ? (
+                        <IconBtn icon={ShieldOff} tone="bad" label="Remove admin rights" onClick={() => setRole(r, 'user')} />
+                      ) : (
+                        <IconBtn icon={ShieldCheck} label="Make admin" onClick={() => setRole(r, 'admin')} />
+                      ))}
+                    </div>
                   </td>
                 </tr>
               ))}

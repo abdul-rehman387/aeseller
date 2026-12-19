@@ -77,11 +77,13 @@ function ScrollToTop() {
 // The router is provided by the caller: BrowserRouter in main.jsx, StaticRouter when prerendering.
 export default function App() {
   useSiteEffects()
+  // The dashboards have their own sidebar and top bar.
+  const dash = /^\/(admin|account)\/?$/.test(useLocation().pathname)
   return (
     <>
       <ScrollToTop />
       <Seo />
-      <Header />
+      {!dash && <Header />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/services" element={<Services />} />
@@ -149,9 +151,13 @@ export default function App() {
         <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      <ServiceExtras />
-      <Footer />
-      <WhatsAppFloat />
+      {!dash && (
+        <>
+          <ServiceExtras />
+          <Footer />
+          <WhatsAppFloat />
+        </>
+      )}
     </>
   )
 }
