@@ -1,0 +1,116 @@
+/* Offcut - portfolio and resume template
+   Change the colours and font here. Both themes are listed below. */
+@font-face { font-family: 'Familjen Grotesk'; src: url('../fonts/familjen-grotesk.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #16181d;
+  --muted: #5b606b;
+  --line: #d6d9e0;
+  --accent: #1d3fbb;
+  --on-accent: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { color-scheme: dark; --bg: #14161c; --ink: #eef0f5; --muted: #a3a9b8; --line: #343947; --accent: #a9baff; --on-accent: #14161c; }
+}
+:root[data-theme='dark'] { color-scheme: dark; --bg: #14161c; --ink: #eef0f5; --muted: #a3a9b8; --line: #343947; --accent: #a9baff; --on-accent: #14161c; }
+
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { padding-inline: clamp(1.25rem, 4vw, 4rem); background: var(--bg); color: var(--ink); font: 400 1.125rem/1.55 'Familjen Grotesk', system-ui, sans-serif; }
+h1, h2, h3 { font-weight: 600; line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { font-size: clamp(3rem, 9.5vw, 8.6rem); line-height: 0.95; letter-spacing: -0.045em; }
+h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+h3 { font-size: 1.35rem; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
+a:hover { color: var(--accent); }
+svg { display: block; width: 100%; height: auto; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.skip { position: absolute; left: -999px; z-index: 10; padding: 0.7rem 1rem; background: var(--accent); color: var(--on-accent); }
+.skip:focus { left: 1rem; top: 1rem; }
+.btn { display: inline-block; padding: 0.85rem 1.5rem; border: 0; border-radius: 6px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.btn:hover { background: var(--ink); color: var(--bg); }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 2rem; padding-block: 1.6rem; }
+.name { font-weight: 700; text-decoration: none; }
+.top nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2rem); }
+.top nav a { text-decoration: none; }
+.top nav a[aria-current] { text-decoration: underline; }
+.theme { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.6rem; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.theme:hover { background: var(--line); }
+.theme svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.theme path { fill: currentColor; stroke: none; }
+
+.intro { padding-block: clamp(3rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem); }
+.intro h1 { max-width: 9.5em; }
+.intro p { max-width: 36rem; margin-top: 2rem; font-size: clamp(1.2rem, 1.8vw, 1.45rem); line-height: 1.4; }
+.intro .btn { margin-top: 1.8rem; }
+
+/* work: an uneven two-column wall */
+.work { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(2.5rem, 6vw, 5.5rem) clamp(1.25rem, 3vw, 3rem); align-items: end; }
+.piece { text-decoration: none; }
+.piece:nth-child(1) { grid-column: 1 / 9; }
+.piece:nth-child(2) { grid-column: 9 / 13; }
+.piece:nth-child(3) { grid-column: 1 / 6; }
+.piece:nth-child(4) { grid-column: 6 / 13; }
+.piece h2 { margin: 1.1rem 0 0.25rem; }
+.cover { overflow: hidden; border-radius: 4px; }
+.piece .cover svg { transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.piece:hover .cover svg { scale: 1.04; }
+.kind { color: var(--muted); }
+
+.cols { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem 3rem; padding-block: clamp(2.5rem, 5vw, 4.5rem); border-top: 1px solid var(--line); }
+.work + .cols { margin-top: clamp(4rem, 8vw, 7rem); }
+.cols dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
+dt { font-weight: 700; }
+dd { margin: 0.2rem 0 0; color: var(--muted); }
+.words { display: grid; gap: 2.5rem; }
+.words p { max-width: 24em; font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; }
+.words footer { margin-top: 0.7rem; color: var(--muted); }
+
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; padding-block: 2rem clamp(2.5rem, 5vw, 4.5rem); }
+.prose { max-width: 42rem; }
+.prose ul { margin-top: 1rem; padding-left: 1.2rem; }
+.prose li + li { margin-top: 0.4rem; }
+.pair { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(1rem, 3vw, 3rem); align-items: start; padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+.next { padding-block: 2rem; border-top: 1px solid var(--line); font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 600; }
+
+.entry { display: grid; grid-template-columns: 9rem 1fr; gap: 0.4rem 2rem; }
+.entry + .entry { margin-top: 2.2rem; }
+.when { color: var(--muted); }
+.entry .kind { margin-bottom: 0.4rem; }
+.print-only { display: none; }
+
+label { display: block; margin-bottom: 1.4rem; font-weight: 600; }
+input, textarea { display: block; width: 100%; margin-top: 0.4rem; padding: 0.8rem 1rem; border: 1px solid var(--muted); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-weight: 400; }
+.form-note { margin-top: 1rem; font-weight: 600; }
+.contact div p { margin-top: 0.8rem; }
+
+.foot { margin-top: clamp(3rem, 6vw, 5rem); padding-block: clamp(2.5rem, 5vw, 4rem) 1.6rem; border-top: 1px solid var(--line); }
+.foot-line { margin-bottom: clamp(2.5rem, 6vw, 5rem); font-size: clamp(2rem, 6vw, 5rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+.foot div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
+.foot div a { margin-right: 1rem; }
+
+@media (max-width: 720px) {
+  .work { display: block; }
+  .piece { display: block; margin-bottom: 3rem; }
+  .piece.tall { width: 72%; margin-left: auto; }
+  .cols, .entry { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 460px) { .cols dl { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .piece .cover svg { transition: none; } }
+
+/* Printing resume.html gives a clean one-page CV */
+@media print {
+  :root, :root[data-theme='dark'] { --bg: #fff; --ink: #000; --muted: #444; --line: #bbb; }
+  body { padding: 0; font-size: 10pt; }
+  .top nav, .foot, .btn, .skip { display: none; }
+  .name { font-size: 22pt; }
+  .print-only { display: grid; }
+  .resume h1 { display: none; }
+  .intro { padding: 0 0 14pt; }
+  .intro p { margin: 0; font-size: 11pt; }
+  .cols { grid-template-columns: 1fr 3.4fr; padding-block: 12pt; break-inside: avoid; }
+  .entry + .entry { margin-top: 10pt; }
+}

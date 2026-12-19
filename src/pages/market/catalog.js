@@ -43,12 +43,13 @@ export const CATALOG = [
     icon: 'code',
     short: 'Themes, templates, scripts and UI kits',
     description:
-      'WordPress, Elementor, WooCommerce and Shopify themes, React templates, PHP scripts and Figma UI kits for faster, better-looking websites and apps.',
+      'WordPress, Elementor, WooCommerce and Shopify themes, HTML/CSS and React templates, PHP scripts and Figma UI kits for faster, better-looking websites and apps.',
     subs: [
       { slug: 'wordpress-themes', name: 'WordPress Themes' },
       { slug: 'elementor-templates', name: 'Elementor Templates' },
       { slug: 'woocommerce-templates', name: 'WooCommerce Templates' },
       { slug: 'shopify-themes', name: 'Shopify Themes' },
+      { slug: 'html-css-templates', name: 'HTML & CSS Templates' },
       { slug: 'react-templates', name: 'React Templates' },
       { slug: 'php-scripts', name: 'PHP Scripts' },
       { slug: 'figma-ui-kits', name: 'Figma UI Kits' },

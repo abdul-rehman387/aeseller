@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a table | Mezzaluna</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Reserve a table at Mezzaluna.">
+  <link rel="icon" href="/demos/mezzaluna/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/demos/mezzaluna/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/demos/mezzaluna/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="/demos/mezzaluna"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 4a18 18 0 0 0 36 0z"/></svg>Mezzaluna</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" class="menu" aria-label="Main">
+        <a href="/demos/mezzaluna">Home</a>
+        <a href="/demos/mezzaluna/menu">Menu</a>
+        <a href="/demos/mezzaluna/about">Our kitchen</a>
+        <a href="/demos/mezzaluna/book" aria-current="page">Book a table</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap page-head">
+      <h1>Book a table</h1>
+      <p>For groups larger than eight, call us on <a href="tel:+15550142">(555) 0142</a>.</p>
+    </section>
+    <section class="wrap book">
+      <!-- Set "action" to your form service or script. See documentation.html. -->
+      <form action="#" method="post" data-form>
+        <div class="three">
+          <label>Date<input name="date" type="date" data-today required></label>
+          <label>Time<select name="time"><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option></select></label>
+          <label>Guests<select name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        </div>
+        <label>Name<input name="name" autocomplete="name" required></label>
+        <div class="two">
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>
+        </div>
+        <label>Allergies or requests<textarea name="notes" rows="4"></textarea></label>
+        <button class="btn" type="submit">Request this table</button>
+        <p class="form-note" role="status"></p>
+      </form>
+      <aside>
+        <h2>Good to know</h2>
+        <p>We hold tables for 15 minutes. If you are running late, call and we will wait.</p>
+        <p>Step-free entrance and an accessible toilet. High chairs on request.</p>
+        <p>Dogs are welcome at the bar.</p>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p class="sign">Mezzaluna</p>
+      <div>
+        <h2>Find us</h2>
+        <p>27 Example Street<br>Your City, 00000</p>
+      </div>
+      <div>
+        <h2>Open</h2>
+        <p>Tuesday to Saturday, 17:30 to 23:00<br>Sunday, 12:00 to 16:00</p>
+      </div>
+      <div>
+        <h2>Call</h2>
+        <p><a href="tel:+15550142">(555) 0142</a><br><a href="mailto:ciao@example.com">ciao@example.com</a></p>
+      </div>
+    </div>
+    <p class="wrap legal">© <span data-year>2027</span> Mezzaluna</p>
+  </footer>
+
+  <script src="/demos/mezzaluna/js/main.js" defer></script>
+  <a href="https://aeseller.com/marketplace/product/mezzaluna-restaurant-html-template" style="position:fixed;right:16px;bottom:16px;z-index:99;padding:12px 18px;border-radius:99px;background:#f85606;color:#111;font:700 15px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 24px #0005">Get this template</a>
+</body>
+</html>
