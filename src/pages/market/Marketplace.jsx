@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getSupabase } from '../../lib/supabase'
 import { friendlyError } from '../../lib/useAuth'
 import { BadgeCheck } from 'lucide-react'
+import { ViewToggle, useView } from '../../components/ViewTools'
 import { CATEGORIES, money, sellerPath } from './data'
 
 const SELLER_COLS =
@@ -15,6 +16,7 @@ export default function Marketplace() {
   const [view, setView] = useState('sellers')
   const [sellers, setSellers] = useState(null)
   const [services, setServices] = useState(null)
+  const [layout, setLayout] = useView('developers', 'grid')
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('')
   const [error, setError] = useState('')
@@ -114,6 +116,7 @@ export default function Marketplace() {
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             )}
+            <ViewToggle view={layout} onChange={setLayout} />
           </div>
 
           {error && <p className="form-error">{error}</p>}
@@ -124,14 +127,14 @@ export default function Marketplace() {
             shownSellers.length === 0 ? (
               <Empty />
             ) : (
-              <div className="mk-grid">
+              <div className={`mk-grid${layout === 'list' ? ' list' : ''}`}>
                 {shownSellers.map((s) => <SellerCard key={s.slug} s={s} />)}
               </div>
             )
           ) : shownServices.length === 0 ? (
             <Empty />
           ) : (
-            <div className="mk-grid">
+            <div className={`mk-grid${layout === 'list' ? ' list' : ''}`}>
               {shownServices.map((s) => <ServiceCard key={s.id} s={s} />)}
             </div>
           )}

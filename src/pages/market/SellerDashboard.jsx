@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { friendlyError } from '../../lib/useAuth'
-import { CATEGORIES, POST_STATUS, SELLER_STATUS, money, removeImage, sellerPath, slugify, splitList, uploadImage } from './data'
+import { ExternalLink, Eye, EyeOff, Pencil, Trash2 } from 'lucide-react'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
+import { CATEGORIES, POST_STATUS, SELLER_STATUS, money, removeImage, safeUrl, sellerPath, slugify, splitList, uploadImage } from './data'
 import SellerDetails from './SellerDetails'
 
 /** "Seller profile" tab in /account: profile, contact details, portfolio and services. */
@@ -301,6 +303,7 @@ function ContactEditor({ supabase, user, profile }) {
 const EMPTY_SERVICE = { title: '', description: '', category: '', price_from: '', currency: 'USD', delivery_days: '', image_url: '', active: true }
 
 function ServicesEditor({ supabase, user }) {
+  const [view, setView] = useView('my-services')
   const [items, setItems] = useState(null)
   const [editing, setEditing] = useState(null) // null | 'new' | id
   const [error, setError] = useState('')
@@ -323,11 +326,20 @@ function ServicesEditor({ supabase, user }) {
     load()
   }
 
+  const setActive = async (s) => {
+    const { error: e } = await supabase.from('services').update({ active: !s.active }).eq('id', s.id)
+    if (e) return setError(friendlyError(e))
+    load()
+  }
+
   return (
     <div className="pt-card" id="services">
       <div className="mk-section-head">
         <h2>My services</h2>
-        {editing === null && <button className="btn btn-sm" onClick={() => setEditing('new')}>+ Add service</button>}
+        <div className="mk-row-btns">
+          {items?.length > 0 && <ViewToggle view={view} onChange={setView} />}
+          {editing === null && <button className="btn btn-sm" onClick={() => setEditing('new')}>+ Add service</button>}
+        </div>
       </div>
       {error && <p className="form-error">{error}</p>}
       {editing === 'new' && (
@@ -338,23 +350,32 @@ function ServicesEditor({ supabase, user }) {
       ) : items.length === 0 && editing !== 'new' ? (
         <p className="pt-muted">No services yet. Add what you offer, with a starting price.</p>
       ) : (
-        <ul className="pt-list">
+        <ul className={`pt-list${view === 'grid' ? ' vt-grid' : ''}`}>
           {items.map((s) =>
             editing === s.id ? (
-              <li key={s.id}><ServiceForm supabase={supabase} user={user} initial={s} onDone={() => { setEditing(null); load() }} /></li>
+              <li key={s.id} className="vt-wide"><ServiceForm supabase={supabase} user={user} initial={s} onDone={() => { setEditing(null); load() }} /></li>
             ) : (
               <li key={s.id} className="mk-item-row">
-                <div>
+                <div className="mk-item-main">
+                  {s.image_url && <img src={s.image_url} alt="" className="mk-thumb" />}
+                  <div>
                   <strong>{s.title}</strong>
                   <span className="pt-small pt-muted">
                     {' '}{s.category || 'Uncategorised'} · {s.price_from ? `from ${money(s.price_from, s.currency)}` : 'price on request'}
                     {s.delivery_days ? ` · ${s.delivery_days} days` : ''}{!s.active && ' · hidden'}
                   </span>
                   <div className="mk-post-state"><PostStatus post={s} /></div>
+                  </div>
                 </div>
                 <div className="mk-row-btns">
-                  <button className="pt-link" onClick={() => setEditing(s.id)}>Edit</button>
-                  <button className="pt-link" onClick={() => remove(s)}>Delete</button>
+                  <Kebab
+                    label={`Actions for ${s.title}`}
+                    items={[
+                      { icon: Pencil, label: 'Edit', onClick: () => setEditing(s.id) },
+                      { icon: s.active ? EyeOff : Eye, label: s.active ? 'Hide from profile' : 'Show on profile', onClick: () => setActive(s) },
+                      { icon: Trash2, label: 'Delete', tone: 'bad', onClick: () => remove(s) },
+                    ]}
+                  />
                 </div>
               </li>
             ),
@@ -427,6 +448,7 @@ function ServiceForm({ supabase, user, initial, onDone }) {
 const EMPTY_WORK = { title: '', description: '', image_url: '', link: '', tech: '' }
 
 function PortfolioEditor({ supabase, user }) {
+  const [view, setView] = useView('my-portfolio')
   const [items, setItems] = useState(null)
   const [editing, setEditing] = useState(null)
   const [error, setError] = useState('')
@@ -454,7 +476,10 @@ function PortfolioEditor({ supabase, user }) {
     <div className="pt-card" id="portfolio">
       <div className="mk-section-head">
         <h2>My portfolio</h2>
-        {editing === null && <button className="btn btn-sm" onClick={() => setEditing('new')}>+ Add project</button>}
+        <div className="mk-row-btns">
+          {items?.length > 0 && <ViewToggle view={view} onChange={setView} />}
+          {editing === null && <button className="btn btn-sm" onClick={() => setEditing('new')}>+ Add project</button>}
+        </div>
       </div>
       {error && <p className="form-error">{error}</p>}
       {editing === 'new' && (
@@ -465,10 +490,10 @@ function PortfolioEditor({ supabase, user }) {
       ) : items.length === 0 && editing !== 'new' ? (
         <p className="pt-muted">No projects yet. Add screenshots and links to your best work.</p>
       ) : (
-        <ul className="pt-list">
+        <ul className={`pt-list${view === 'grid' ? ' vt-grid' : ''}`}>
           {items.map((p) =>
             editing === p.id ? (
-              <li key={p.id}><WorkForm supabase={supabase} user={user} initial={p} onDone={() => { setEditing(null); load() }} /></li>
+              <li key={p.id} className="vt-wide"><WorkForm supabase={supabase} user={user} initial={p} onDone={() => { setEditing(null); load() }} /></li>
             ) : (
               <li key={p.id} className="mk-item-row">
                 <div className="mk-item-main">
@@ -476,8 +501,14 @@ function PortfolioEditor({ supabase, user }) {
                   <div><strong>{p.title}</strong><div className="mk-post-state"><PostStatus post={p} /></div></div>
                 </div>
                 <div className="mk-row-btns">
-                  <button className="pt-link" onClick={() => setEditing(p.id)}>Edit</button>
-                  <button className="pt-link" onClick={() => remove(p)}>Delete</button>
+                  <Kebab
+                    label={`Actions for ${p.title}`}
+                    items={[
+                      { icon: Pencil, label: 'Edit', onClick: () => setEditing(p.id) },
+                      safeUrl(p.link) && { icon: ExternalLink, label: 'Open project link', href: safeUrl(p.link) },
+                      { icon: Trash2, label: 'Delete', tone: 'bad', onClick: () => remove(p) },
+                    ]}
+                  />
                 </div>
               </li>
             ),

@@ -161,7 +161,6 @@ export default function Header() {
             </div>
 
             <Link to="/technologies" className={isActive('/technologies')}>Technologies</Link>
-            <Link to="/portfolio" className={isActive('/portfolio')}>Portfolio</Link>
             <Link to="/about" className={isActive('/about')}>About Us</Link>
             {!user && <Link to="/login" rel="nofollow" className={`nav-login ${isActive('/login')}`.trim()}>Login</Link>}
             <button className="btn btn-sm hide-mobile" style={{marginLeft:8}} onClick={() => setQuoteOpen(true)}>Get a Quote</button>

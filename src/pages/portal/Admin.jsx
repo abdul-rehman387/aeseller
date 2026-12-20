@@ -8,7 +8,8 @@ import useAuth, { friendlyError } from '../../lib/useAuth'
 import { Loading, StatusBadge, Thread } from './ui'
 import { STATUS_LABELS, fmtDate } from './format'
 import { PasswordCard, ProfileCard } from './SettingsCards'
-import DashShell, { Avatar, IconBtn } from './dash/DashShell'
+import DashShell, { Avatar } from './dash/DashShell'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import DashGate from './dash/DashGate'
 import AdminHome from './dash/AdminHome'
 import AdminAnalytics from './dash/AdminAnalytics'
@@ -401,6 +402,7 @@ function Clients({ supabase, me, go, initialQ }) {
   const [rows, setRows] = useState(null)
   const [counts, setCounts] = useState({})
   const [q, setQ] = useState(initialQ)
+  const [view, setView] = useView('admin-clients')
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
@@ -428,6 +430,25 @@ function Clients({ supabase, me, go, initialQ }) {
     load()
   }
 
+  const menuFor = (r) => {
+    const wa = (r.phone || '').replace(/\D/g, '')
+    return (
+      <Kebab
+        label={`Actions for ${r.full_name || r.email}`}
+        items={[
+          { icon: Mail, label: 'Email', href: `mailto:${r.email}` },
+          wa.length >= 8 && { icon: MessageCircle, label: 'WhatsApp', href: `https://wa.me/${wa}` },
+          { icon: ShoppingBag, label: 'See orders', onClick: () => go('orders', { status: 'all', q: r.email }) },
+          counts[r.id] && { icon: MessageSquare, label: 'See messages', onClick: () => go('messages', { user: r.id }) },
+          r.id !== me.id && (r.role === 'admin'
+            ? { icon: ShieldOff, label: 'Remove admin rights', tone: 'bad', onClick: () => setRole(r, 'user') }
+            : { icon: ShieldCheck, label: 'Make admin', onClick: () => setRole(r, 'admin') }),
+        ]}
+      />
+    )
+  }
+  const roleBadge = (r) => <span className={`pt-badge pt-badge-${r.role === 'admin' ? 'replied' : 'read'}`}>{r.role === 'admin' ? 'Admin' : 'Client'}{r.id === me.id ? ' (you)' : ''}</span>
+
   const term = q.trim().toLowerCase()
   const shown = (rows || []).filter(
     (r) => !term || [r.full_name, r.email, r.username, r.phone, r.company].some((v) => v?.toLowerCase().includes(term)),
@@ -438,6 +459,7 @@ function Clients({ supabase, me, go, initialQ }) {
       <div className="pt-toolbar">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search accounts…" aria-label="Search accounts" />
         <button className="btn btn-sm btn-ghost" onClick={load} title="Refresh">↻</button>
+        <ViewToggle view={view} onChange={setView} />
       </div>
       <p className="pt-small pt-muted">
         Clients create their own accounts at /signup. To add a login yourself or delete one, use Supabase &gt; Authentication &gt; Users.
@@ -445,6 +467,19 @@ function Clients({ supabase, me, go, initialQ }) {
       {error && <p className="form-error">{error}</p>}
       {rows === null ? (
         <Loading />
+      ) : view === 'grid' ? (
+        <ul className="pt-list vt-grid">
+          {shown.map((r) => (
+            <li key={r.id} className="vt-person">
+              <div className="vt-person-top"><Avatar name={r.full_name || r.email} size={46} />{menuFor(r)}</div>
+              <strong>{r.full_name || '-'}</strong>
+              <span className="pt-small pt-muted">{r.email}</span>
+              <span className="pt-small pt-muted">{[r.company, r.phone].filter(Boolean).join(' · ') || 'No phone'}</span>
+              <span className="pt-small pt-muted">Joined {fmtDate(r.created_at)}</span>
+              <div>{roleBadge(r)}</div>
+            </li>
+          ))}
+        </ul>
       ) : (
         <div className="pt-table-wrap">
           <table className="pt-table">
@@ -463,18 +498,9 @@ function Clients({ supabase, me, go, initialQ }) {
                       <button className="pt-link" onClick={() => go('messages', { user: r.id })}>{counts[r.id]} →</button>
                     ) : '0'}
                   </td>
-                  <td><span className={`pt-badge pt-badge-${r.role === 'admin' ? 'replied' : 'read'}`}>{r.role === 'admin' ? 'Admin' : 'Client'}{r.id === me.id ? ' (you)' : ''}</span></td>
+                  <td>{roleBadge(r)}</td>
                   <td>
-                    <div className="ds-actions">
-                      <IconBtn icon={Mail} label={`Email ${r.email}`} href={`mailto:${r.email}`} />
-                      {(r.phone || '').replace(/\D/g, '').length >= 8 && <IconBtn icon={MessageCircle} label="WhatsApp" href={`https://wa.me/${r.phone.replace(/\D/g, '')}`} />}
-                      <IconBtn icon={ShoppingBag} label="See orders" onClick={() => go('orders', { status: 'all', q: r.email })} />
-                      {r.id !== me.id && (r.role === 'admin' ? (
-                        <IconBtn icon={ShieldOff} tone="bad" label="Remove admin rights" onClick={() => setRole(r, 'user')} />
-                      ) : (
-                        <IconBtn icon={ShieldCheck} label="Make admin" onClick={() => setRole(r, 'admin')} />
-                      ))}
-                    </div>
+                    {menuFor(r)}
                   </td>
                 </tr>
               ))}

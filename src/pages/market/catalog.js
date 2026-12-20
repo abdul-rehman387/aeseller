@@ -2,7 +2,7 @@
 // Category / subcategory slugs are stored in products.category / products.subcategory.
 
 /** Our own images load from the current site: going through the bare domain costs a redirect that some networks drop. */
-export const imgSrc = (url) => url?.replace(/^https:\/\/(www\.)?aeseller\.com(?=\/)/, '')
+export const imgSrc = (url) => url?.replace(/^https:\/\/(www\.)?aeseller\.com(?=\/)/, '').replace(/^\/store-covers\/[^?]+$/, '$&?v=2') // v=2: some browsers had stored a "not found" reply
 
 export const STORE_PATH = '/marketplace'
 export const DEVELOPERS_PATH = '/seller/developers'

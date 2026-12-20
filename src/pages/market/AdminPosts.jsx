@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Check, ExternalLink, Image, User, X } from 'lucide-react'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { Loading } from '../portal/ui'
 import { ago, fetchAll, useLoad } from '../portal/dash/data'
@@ -22,6 +24,7 @@ async function loadPosts(supabase) {
 export default function AdminPosts({ supabase, onChanged }) {
   const { data, error: loadError, reload } = useLoad(supabase, loadPosts)
   const [status, setStatus] = useState('pending')
+  const [view, setView] = useView('admin-posts')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -56,6 +59,7 @@ export default function AdminPosts({ supabase, onChanged }) {
           <option value="">All ({data.length})</option>
         </select>
         <button className="btn btn-sm btn-ghost" onClick={reload} title="Refresh" aria-label="Refresh">↻</button>
+        <ViewToggle view={view} onChange={setView} />
         {status === 'pending' && shown.length > 1 && (
           <button className="btn btn-sm" disabled={busy} onClick={() => window.confirm(`Approve all ${shown.length} posts?`) && save(shown, { status: 'approved', review_note: null })}>
             Approve all {shown.length}
@@ -66,7 +70,7 @@ export default function AdminPosts({ supabase, onChanged }) {
       {shown.length === 0 ? (
         <p className="pt-muted">{status === 'pending' ? 'Nothing to check. New services and projects from sellers appear here.' : 'No posts in this list.'}</p>
       ) : (
-        <ul className="pt-list">
+        <ul className={`pt-list${view === 'grid' ? ' vt-grid' : ''}`}>
           {shown.map((p) => {
             const link = safeUrl(p.link)
             return (
@@ -89,7 +93,16 @@ export default function AdminPosts({ supabase, onChanged }) {
                 </div>
                 <div className="mk-row-btns">
                   {p.status !== 'approved' && <button className="btn btn-sm" disabled={busy} onClick={() => save([p], { status: 'approved', review_note: null })}>Approve</button>}
-                  {p.status !== 'rejected' && <button className="btn btn-sm btn-ghost" disabled={busy} onClick={() => reject(p)}>{p.status === 'approved' ? 'Take down' : 'Reject'}</button>}
+                  <Kebab
+                    label={`Actions for ${p.title}`}
+                    items={[
+                      p.seller && { icon: User, label: 'Open seller profile', to: sellerPath(p.seller.slug) },
+                      link && { icon: ExternalLink, label: 'Open project link', href: link },
+                      p.image_url && { icon: Image, label: 'Open picture', href: p.image_url },
+                      !busy && p.status !== 'approved' && { icon: Check, label: 'Approve', onClick: () => save([p], { status: 'approved', review_note: null }) },
+                      !busy && p.status !== 'rejected' && { icon: X, label: p.status === 'approved' ? 'Take down' : 'Reject', tone: 'bad', onClick: () => reject(p) },
+                    ]}
+                  />
                 </div>
               </li>
             )

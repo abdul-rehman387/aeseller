@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Mail, MessageCircle, Phone } from 'lucide-react'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
 import { Stars } from './ProductCard'
@@ -9,6 +11,7 @@ const REQ_STATUS = { new: 'New', contacted: 'Contacted', closed: 'Closed' }
 
 /** "Requests" tab in /account: requests received (sellers) and sent (buyers). */
 export default function Requests({ supabase, user }) {
+  const [view, setView] = useView('my-requests')
   const [received, setReceived] = useState(null)
   const [sent, setSent] = useState(null)
   const [error, setError] = useState('')
@@ -42,6 +45,8 @@ export default function Requests({ supabase, user }) {
     load()
   }
 
+  const mailto = (r) => `mailto:${r.buyer_email}?subject=${encodeURIComponent(`Your request on AE Seller Marketplace${r.service?.title ? `: ${r.service.title}` : ''}`)}`
+
   if (received === null) return <p className="pt-muted pt-pad">Loading…</p>
 
   return (
@@ -49,8 +54,11 @@ export default function Requests({ supabase, user }) {
       {error && <p className="form-error">{error}</p>}
       {received.length > 0 && (
         <div className="pt-card">
-          <h2>Requests from buyers ({received.length})</h2>
-          <ul className="pt-list">
+          <div className="mk-section-head">
+            <h2>Requests from buyers ({received.length})</h2>
+            <ViewToggle view={view} onChange={setView} />
+          </div>
+          <ul className={`pt-list${view === 'grid' ? ' vt-grid' : ''}`}>
             {received.map((r) => {
               const wa = digits(r.buyer_phone)
               return (
@@ -60,14 +68,24 @@ export default function Requests({ supabase, user }) {
                       <strong>{r.buyer_name}</strong>
                       <span className="pt-small pt-muted"> · {r.service?.title || 'General request'} · {fmtDate(r.created_at)}</span>
                     </div>
+                    <div className="mk-row-btns">
                     <select value={r.status} onChange={(e) => setStatus(r.id, e.target.value)} aria-label="Request status">
                       {Object.entries(REQ_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </select>
+                    <Kebab
+                      label={`Actions for the request by ${r.buyer_name}`}
+                      items={[
+                        { icon: Mail, label: 'Email buyer', href: mailto(r) },
+                        wa.length >= 8 && { icon: MessageCircle, label: 'WhatsApp buyer', href: `https://wa.me/${wa}` },
+                        r.buyer_phone && { icon: Phone, label: 'Call buyer', href: `tel:${r.buyer_phone}` },
+                      ]}
+                    />
+                    </div>
                   </div>
                   <p className="mk-bio">{r.message}</p>
                   {r.budget && <p className="pt-small"><b>Budget:</b> {r.budget}</p>}
                   <p className="mk-req-contact">
-                    <a href={`mailto:${r.buyer_email}?subject=${encodeURIComponent(`Your request on AE Seller Marketplace${r.service?.title ? `: ${r.service.title}` : ''}`)}`}>{r.buyer_email}</a>
+                    <a href={mailto(r)}>{r.buyer_email}</a>
                     {r.buyer_phone && <> · <a href={`tel:${r.buyer_phone}`}>{r.buyer_phone}</a></>}
                     {wa.length >= 8 && <> · <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></>}
                   </p>

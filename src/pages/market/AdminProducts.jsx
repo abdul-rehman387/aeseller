@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { Archive, Copy, Download, ExternalLink, EyeOff, Pencil, Plus, Star, StarOff, Trash2, X } from 'lucide-react'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
 import { getCategory, getSub, imgSrc, priceLabel, productPath, effectivePrice } from './catalog'
@@ -16,6 +17,7 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
   const [q, setQ] = useState(params.get('q') || '')
   const [editing, setEditing] = useState(params.get('new') ? { ...blankProduct } : null)
   const editId = params.get('edit')
+  const [view, setView] = useView('admin-products')
   const [picked, setPicked] = useState([])
   const [error, setError] = useState('')
 
@@ -136,6 +138,7 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
           {Object.entries(PRODUCT_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <button className="btn btn-sm btn-ghost" onClick={load} title="Refresh">↻</button>
+        <ViewToggle view={view} onChange={setView} />
         <Link className="btn btn-sm btn-ghost" to="/marketplace" target="_blank">Open store</Link>
       </div>
       {error && <p className="form-error">{error}</p>}
@@ -161,7 +164,7 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
       ) : shown.length === 0 ? (
         <p className="pt-muted">{rows.length ? 'No products match.' : status ? 'No products in this list.' : 'No products yet. Click “Add product” to create the first one.'}</p>
       ) : (
-        <ul className="pt-list">
+        <ul className={`pt-list${view === 'grid' ? ' vt-grid' : ''}`}>
           {shown.map((r) => {
             const cat = getCategory(r.category)
             return (
@@ -184,16 +187,22 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
                   {r.status === 'rejected' && r.review_note && <span className="pt-small">Your note: {r.review_note}</span>}
                 </div>
                 <div className="mk-row-btns">
-                  {r.file_name && <button className="btn btn-sm btn-ghost" onClick={() => getFile(r)}>Get file</button>}
-                  <button className="btn btn-sm btn-ghost" onClick={() => edit(r)}>{r.status === 'pending' ? 'View' : 'Edit'}</button>
-                  {!r.from_seller && <button className="btn btn-sm btn-ghost" onClick={() => duplicate(r)}>Duplicate</button>}
-                  {r.status !== 'published' ? (
-                    <button className="btn btn-sm" onClick={() => publish(r)}>{r.status === 'pending' ? 'Approve' : 'Publish'}</button>
-                  ) : (
-                    <button className="btn btn-sm btn-ghost" onClick={() => update(r, { status: 'draft' })}>Unpublish</button>
-                  )}
-                  {r.status === 'pending' && <button className="btn btn-sm btn-ghost" onClick={() => reject(r)}>Reject</button>}
-                  <button className="btn btn-sm btn-ghost" onClick={() => remove(r)}>Delete</button>
+                  {r.status !== 'published' && <button className="btn btn-sm" onClick={() => publish(r)}>{r.status === 'pending' ? 'Approve' : 'Publish'}</button>}
+                  <button className={`btn btn-sm btn-ghost${r.status === 'published' ? '' : ' vt-hide-sm'}`} onClick={() => edit(r)}>{r.status === 'pending' ? 'View' : 'Edit'}</button>
+                  <Kebab
+                    label={`Actions for ${r.title}`}
+                    items={[
+                      { icon: Pencil, label: r.status === 'pending' ? 'View details' : 'Edit', onClick: () => edit(r) },
+                      r.status === 'published' && { icon: ExternalLink, label: 'View in store', to: productPath(r.slug) },
+                      r.file_name && { icon: Download, label: 'Get file', onClick: () => getFile(r) },
+                      !r.from_seller && { icon: Copy, label: 'Duplicate', onClick: () => duplicate(r) },
+                      { icon: r.featured ? StarOff : Star, label: r.featured ? 'Unfeature' : 'Feature', onClick: () => update(r, { featured: !r.featured }) },
+                      r.status === 'published' && { icon: EyeOff, label: 'Unpublish', onClick: () => update(r, { status: 'draft' }) },
+                      ['published', 'draft'].includes(r.status) && { icon: Archive, label: 'Archive', onClick: () => update(r, { status: 'archived' }) },
+                      r.status === 'pending' && { icon: X, label: 'Reject', tone: 'bad', onClick: () => reject(r) },
+                      { icon: Trash2, label: 'Delete', tone: 'bad', onClick: () => remove(r) },
+                    ]}
+                  />
                 </div>
               </li>
             )

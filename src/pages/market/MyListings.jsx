@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { ExternalLink, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
 import { Loading } from '../portal/ui'
-import { IconBtn } from '../portal/dash/DashShell'
 import { fetchAll, useLoad } from '../portal/dash/data'
 import { ORDER_STATUS, effectivePrice, getCategory, getSub, imgSrc, priceLabel, productPath } from './catalog'
 import { CategoryIcon } from './ProductCard'
@@ -38,6 +38,7 @@ async function loadMine(supabase) {
 export default function MyListings({ supabase, user, profile, params, go }) {
   const { data, error: loadError, reload } = useLoad(supabase, loadMine)
   const [editing, setEditing] = useState(null)
+  const [view, setView] = useView('my-listings')
   const [error, setError] = useState('')
   const adding = Boolean(params.get('new'))
 
@@ -104,7 +105,10 @@ export default function MyListings({ supabase, user, profile, params, go }) {
       <div className="pt-card">
         <div className="mk-section-head">
           <h2>My digital products</h2>
-          <button type="button" className="btn btn-sm" onClick={() => go('listings', { new: '1' })}><Plus size={15} /> Add listing</button>
+          <div className="mk-row-btns">
+            {products.length > 0 && <ViewToggle view={view} onChange={setView} />}
+            <button type="button" className="btn btn-sm" onClick={() => go('listings', { new: '1' })}><Plus size={15} /> Add listing</button>
+          </div>
         </div>
         <p className="pt-muted pt-small">{count('published')} live · {count('pending')} waiting for check · {count('draft')} drafts</p>
         {(error || loadError) && <p className="form-error" role="alert">{error || loadError}</p>}
@@ -113,7 +117,7 @@ export default function MyListings({ supabase, user, profile, params, go }) {
             No products yet. Add a template, guide, script or other digital file. It goes on sale after our team checks it.
           </p>
         ) : (
-          <ul className="pt-list">
+          <ul className={`pt-list${view === 'grid' ? ' vt-grid' : ''}`}>
             {products.map((p) => {
               const cat = getCategory(p.category)
               const [label, hint, tone] = STATUS[p.status]
@@ -137,10 +141,17 @@ export default function MyListings({ supabase, user, profile, params, go }) {
                     </div>
                   </div>
                   <div className="mk-row-btns">
-                    <IconBtn icon={Pencil} label={`Edit ${p.title}`} onClick={() => edit(p)} />
-                    {p.status === 'published' && <IconBtn icon={Pause} label={`Pause ${p.title}`} onClick={() => setStatus(p, 'archived')} />}
-                    {p.status === 'archived' && <IconBtn icon={Play} tone="good" label={`Put ${p.title} back on sale`} onClick={() => setStatus(p, 'published')} />}
-                    {!ordered(p.id) && <IconBtn icon={Trash2} tone="bad" label={`Delete ${p.title}`} onClick={() => remove(p)} />}
+                    <button type="button" className="btn btn-sm btn-ghost" onClick={() => edit(p)}>Edit</button>
+                    <Kebab
+                      label={`Actions for ${p.title}`}
+                      items={[
+                        { icon: Pencil, label: 'Edit', onClick: () => edit(p) },
+                        p.status === 'published' && { icon: ExternalLink, label: 'View in store', to: productPath(p.slug) },
+                        p.status === 'published' && { icon: Pause, label: 'Pause sales', onClick: () => setStatus(p, 'archived') },
+                        p.status === 'archived' && { icon: Play, label: 'Put back on sale', onClick: () => setStatus(p, 'published') },
+                        !ordered(p.id) && { icon: Trash2, label: 'Delete', tone: 'bad', onClick: () => remove(p) },
+                      ]}
+                    />
                   </div>
                 </li>
               )

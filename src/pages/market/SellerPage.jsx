@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  Award, BadgeCheck, Briefcase, Check, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Languages, Link2, MapPin,
-  Pencil, Play, Share2, ShieldCheck,
+  Award, BadgeCheck, Briefcase, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Languages, Link2, MapPin,
+  Link as LinkIcon, List, Pencil, Play, Plus, Send, Share2, ShieldCheck,
 } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
+import ShareDialog from '../../components/ShareDialog'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { Avatar } from './Marketplace'
 import ProductCard, { Stars } from './ProductCard'
 import { PRODUCT_LIST_COLS } from './catalog'
@@ -22,6 +24,8 @@ export default function SellerPage() {
   const [state, setState] = useState({ loading: true })
   const [requestFor, setRequestFor] = useState(undefined) // undefined = closed, null = general, id = service
   const [publicView, setPublicView] = useState(false)
+  const [workView, setWorkView] = useView('profile-portfolio', 'grid')
+  const [serviceView, setServiceView] = useView('profile-services')
 
   useEffect(() => {
     if (!supabase) return
@@ -135,6 +139,18 @@ export default function SellerPage() {
                 <Link className="btn btn-sm" to={signIn}>Sign in to contact</Link>
               )}
               <ShareButton seller={seller} />
+              {isOwner && (
+                <Kebab
+                  label="Profile actions"
+                  items={[
+                    { icon: Pencil, label: 'Edit contact details', to: `${EDIT}#contact-details` },
+                    { icon: Plus, label: 'Add a service', to: `${EDIT}#services` },
+                    { icon: Plus, label: 'Add a project', to: `${EDIT}#portfolio` },
+                    { icon: List, label: 'My listings', to: '/account?tab=listings' },
+                    { icon: Send, label: 'Requests from buyers', to: '/account?tab=requests' },
+                  ]}
+                />
+              )}
             </div>
           </div>
 
@@ -233,8 +249,8 @@ export default function SellerPage() {
               )}
 
               {(own || portfolio.length > 0) && (
-                <Section title="Portfolio" own={own} to="#portfolio">
-                  {portfolio.length === 0 ? <p className="pt-muted">Add screenshots of your best projects.</p> : <Portfolio items={portfolio} />}
+                <Section title="Portfolio" own={own} to="#portfolio" tools={portfolio.length > 0 && <ViewToggle view={workView} onChange={setWorkView} label="Portfolio layout" />}>
+                  {portfolio.length === 0 ? <p className="pt-muted">Add screenshots of your best projects.</p> : <Portfolio items={portfolio} view={workView} own={own} />}
                 </Section>
               )}
 
@@ -253,14 +269,25 @@ export default function SellerPage() {
               )}
 
               {(own || services.length > 0) && (
-                <Section title="Services" own={own} to="#services">
+                <Section title="Services" own={own} to="#services" tools={services.length > 0 && <ViewToggle view={serviceView} onChange={setServiceView} label="Services layout" />}>
                   {services.length === 0 && <p className="pt-muted">Offer a service with a starting price and delivery time.</p>}
+                  <div className={`sp-services${serviceView === 'grid' ? ' grid-view' : ''}`}>
                   {services.map((s) => (
                     <article key={s.id} id={`service-${s.id}`} className="sp-service">
                       {s.image_url ? <img src={s.image_url} alt="" loading="lazy" /> : <span className="sp-noimg" aria-hidden="true"><Briefcase size={28} /></span>}
                       <div>
                         {s.category && <span className="mk-cat">{s.category}</span>}
-                        <h3>{s.title}</h3>
+                        <div className="vt-head">
+                          <h3>{s.title}</h3>
+                          <Kebab
+                            label={`Actions for ${s.title}`}
+                            items={[
+                              own && { icon: Pencil, label: 'Edit', to: `${EDIT}#services` },
+                              !isOwner && { icon: Send, label: 'Request this', ...(user ? { onClick: () => ask(s.id) } : { to: signIn }) },
+                              { icon: LinkIcon, label: 'Copy link', onClick: () => navigator.clipboard?.writeText(`https://aeseller.com${sellerPath(seller.slug)}#service-${s.id}`).catch(() => {}) },
+                            ]}
+                          />
+                        </div>
                         {s.status !== 'approved' && <span className={`pt-badge mk-post-${s.status}`}>{POST_STATUS[s.status]}</span>}
                         {s.description && <More text={s.description} limit={180} />}
                         <p className="sp-price">
@@ -271,6 +298,7 @@ export default function SellerPage() {
                       </div>
                     </article>
                   ))}
+                  </div>
                 </Section>
               )}
 
@@ -324,10 +352,10 @@ function Side({ title, icon: Icon, own, to, children }) {
   )
 }
 
-function Section({ title, own, to, href, id, children }) {
+function Section({ title, own, to, href, id, tools, children }) {
   return (
     <section id={id}>
-      <div className="sp-sec-head"><h2>{title}</h2>{own && <EditLink to={to} href={href} label={`Edit ${title.toLowerCase()}`} />}</div>
+      <div className="sp-sec-head"><h2>{title}</h2>{tools}{own && <EditLink to={to} href={href} label={`Edit ${title.toLowerCase()}`} />}</div>
       {children}
     </section>
   )
@@ -370,19 +398,22 @@ function More({ text, limit }) {
 }
 
 function ShareButton({ seller }) {
-  const [copied, setCopied] = useState(false)
-  const share = async () => {
-    const url = `https://aeseller.com${sellerPath(seller.slug)}`
-    try {
-      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: seller.display_name, url })
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2500)
-    } catch {
-      /* closed the share sheet, or the browser blocks copying */
-    }
-  }
-  return <button type="button" className="sp-share" onClick={share}>{copied ? <><Check size={16} /> Link copied</> : <>Share <Share2 size={16} /></>}</button>
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" className="sp-share" onClick={() => setOpen(true)} aria-haspopup="dialog">Share <Share2 size={16} /></button>
+      {open && (
+        <ShareDialog
+          heading={`Share ${seller.display_name}’s profile`}
+          name={seller.display_name}
+          text={seller.headline}
+          url={`https://aeseller.com${sellerPath(seller.slug)}`}
+          avatar={<Avatar url={seller.avatar_url} name={seller.display_name} size={56} />}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
 }
 
 function Video({ url, name, own }) {
@@ -419,19 +450,22 @@ function Pager({ page, pages, onPage }) {
   )
 }
 
-function Portfolio({ items }) {
+function Portfolio({ items, view, own }) {
   const [page, setPage] = useState(0)
   const size = 6
   return (
     <>
-      <div className="mk-portfolio">
+      <div className={`mk-portfolio${view === 'list' ? ' list' : ''}`}>
         {items.slice(page * size, (page + 1) * size).map((p) => {
           const link = safeUrl(p.link)
           return (
             <article key={p.id} className="mk-work">
               {p.image_url && <img src={p.image_url} alt={p.title} loading="lazy" />}
               <div className="mk-work-body">
-                <h3>{p.title}</h3>
+                <div className="vt-head">
+                  <h3>{p.title}</h3>
+                  {own && <Kebab label={`Actions for ${p.title}`} items={[{ icon: Pencil, label: 'Edit', to: `${EDIT}#portfolio` }, link && { icon: ExternalLink, label: 'Open project link', href: link }]} />}
+                </div>
                 {p.status !== 'approved' && <span className={`pt-badge mk-post-${p.status}`}>{POST_STATUS[p.status]}</span>}
                 {p.description && <More text={p.description} limit={120} />}
                 {p.tech?.length > 0 && <div className="mk-tags">{p.tech.map((t) => <span key={t}>{t}</span>)}</div>}

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BadgeCheck, BadgeX, ExternalLink, EyeOff, Star, StarOff } from 'lucide-react'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
 import { SELLER_STATUS, sellerPath } from './data'
@@ -15,6 +17,7 @@ const FILTERS = [
 /** Admin panel > Marketplace: hide, restore and feature sellers (new ones are approved automatically). */
 export default function AdminMarketplace({ supabase }) {
   const [status, setStatus] = useState('')
+  const [view, setView] = useView('admin-sellers')
   const [rows, setRows] = useState(null)
   const [stats, setStats] = useState({})
   const [error, setError] = useState('')
@@ -53,6 +56,7 @@ export default function AdminMarketplace({ supabase }) {
           {FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <button className="btn btn-sm btn-ghost" onClick={load} title="Refresh">↻</button>
+        <ViewToggle view={view} onChange={setView} />
         <Link className="btn btn-sm btn-ghost" to="/seller/developers">Open developer directory</Link>
       </div>
       {error && <p className="form-error">{error}</p>}
@@ -61,7 +65,7 @@ export default function AdminMarketplace({ supabase }) {
       ) : rows.length === 0 ? (
         <p className="pt-muted">No sellers in this list.</p>
       ) : (
-        <ul className="pt-list">
+        <ul className={`pt-list${view === 'grid' ? ' vt-grid' : ''}`}>
           {rows.map((r) => (
             <li key={r.id} className="mk-admin-row">
               <div className="mk-card-head">
@@ -81,13 +85,16 @@ export default function AdminMarketplace({ supabase }) {
               </div>
               <div className="mk-row-btns">
                 {r.status !== 'approved' && <button className="btn btn-sm" onClick={() => update(r, { status: 'approved' })}>{r.status === 'pending' ? 'Approve' : 'Make live'}</button>}
-                {r.status === 'approved' && <button className="btn btn-sm btn-ghost" onClick={() => update(r, { status: 'hidden' })}>Hide</button>}
-                <button className="btn btn-sm btn-ghost" onClick={() => update(r, { verified: !r.verified })}>{r.verified ? 'Remove badge' : 'Verify'}</button>
-                {r.status === 'approved' && (
-                  <button className="btn btn-sm btn-ghost" onClick={() => update(r, { featured: !r.featured })}>
-                    {r.featured ? 'Unfeature' : 'Feature'}
-                  </button>
-                )}
+                <Link className="btn btn-sm btn-ghost" to={sellerPath(r.slug)} target="_blank">View profile</Link>
+                <Kebab
+                  label={`Actions for ${r.display_name}`}
+                  items={[
+                    { icon: ExternalLink, label: 'Open profile', to: sellerPath(r.slug) },
+                    { icon: r.verified ? BadgeX : BadgeCheck, label: r.verified ? 'Remove verified badge' : 'Verify', onClick: () => update(r, { verified: !r.verified }) },
+                    r.status === 'approved' && { icon: r.featured ? StarOff : Star, label: r.featured ? 'Unfeature' : 'Feature', onClick: () => update(r, { featured: !r.featured }) },
+                    r.status === 'approved' && { icon: EyeOff, label: 'Hide', tone: 'bad', onClick: () => update(r, { status: 'hidden' }) },
+                  ]}
+                />
               </div>
             </li>
           ))}

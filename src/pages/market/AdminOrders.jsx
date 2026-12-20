@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Mail, MessageCircle, MessageSquare, RotateCcw, Trash2, Undo2, X } from 'lucide-react'
+import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
 import { ORDER_STATUS, priceLabel, productPath } from './catalog'
@@ -14,6 +16,7 @@ export default function AdminOrders({ supabase, go, initialStatus, initialQ = ''
   const [rows, setRows] = useState(null)
   const [notes, setNotes] = useState({})
   const [error, setError] = useState('')
+  const [view, setView] = useView('admin-orders')
 
   const load = useCallback(async () => {
     let query = supabase
@@ -59,6 +62,7 @@ export default function AdminOrders({ supabase, go, initialStatus, initialQ = ''
           {FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <button className="btn btn-sm btn-ghost" onClick={load} title="Refresh">↻</button>
+        <ViewToggle view={view} onChange={setView} />
         {Object.entries(totalDone).map(([cur, v]) => (
           <span key={cur} className="pt-small pt-muted">Completed in this list: <strong>{priceLabel(v, cur)}</strong></span>
         ))}
@@ -69,9 +73,10 @@ export default function AdminOrders({ supabase, go, initialStatus, initialQ = ''
       ) : shown.length === 0 ? (
         <p className="pt-muted">No orders in this list.</p>
       ) : (
-        <ul className="pt-list st-orders">
+        <ul className={`pt-list st-orders${view === 'grid' ? ' vt-grid wide' : ''}`}>
           {shown.map((o) => {
             const wa = digits(o.phone)
+            const closed = ['cancelled', 'refunded'].includes(o.status)
             return (
               <li key={o.id}>
                 <div className="st-order-head">
@@ -106,22 +111,22 @@ export default function AdminOrders({ supabase, go, initialStatus, initialQ = ''
                 </div>
                 <div className="mk-row-btns">
                   {o.status === 'pending' && (
-                    <>
-                      <button className="btn btn-sm" onClick={() => update(o, { status: 'completed' }, `Confirm payment for order #${o.order_no}? The buyer gets access to the downloads.`)}>
-                        Payment received - deliver
-                      </button>
-                      <button className="btn btn-sm btn-ghost" onClick={() => update(o, { status: 'cancelled' }, `Cancel order #${o.order_no}?`)}>Cancel</button>
-                    </>
+                    <button className="btn btn-sm" onClick={() => update(o, { status: 'completed' }, `Confirm payment for order #${o.order_no}? The buyer gets access to the downloads.`)}>
+                      Payment received - deliver
+                    </button>
                   )}
-                  {o.status === 'completed' && (
-                    <button className="btn btn-sm btn-ghost" onClick={() => update(o, { status: 'refunded' }, `Mark order #${o.order_no} refunded? The buyer loses access to the downloads.`)}>Mark refunded</button>
-                  )}
-                  {(o.status === 'cancelled' || o.status === 'refunded') && (
-                    <button className="btn btn-sm btn-ghost" onClick={() => update(o, { status: 'pending' })}>Reopen</button>
-                  )}
-                  {(o.status === 'cancelled' || o.status === 'refunded') && (
-                    <button className="btn btn-sm btn-ghost pt-danger" onClick={() => remove(o)}>Delete</button>
-                  )}
+                  <Kebab
+                    label={`Actions for order #${o.order_no}`}
+                    items={[
+                      { icon: Mail, label: 'Email buyer', href: `mailto:${o.email}?subject=${encodeURIComponent(`Your AE Seller order #${o.order_no}`)}` },
+                      wa.length >= 8 && { icon: MessageCircle, label: 'WhatsApp buyer', href: `https://wa.me/${wa}` },
+                      o.lead_id && { icon: MessageSquare, label: 'Open messages', onClick: () => go('messages', { id: String(o.lead_id) }) },
+                      closed && { icon: RotateCcw, label: 'Reopen', onClick: () => update(o, { status: 'pending' }) },
+                      o.status === 'completed' && { icon: Undo2, label: 'Mark refunded', tone: 'bad', onClick: () => update(o, { status: 'refunded' }, `Mark order #${o.order_no} refunded? The buyer loses access to the downloads.`) },
+                      o.status === 'pending' && { icon: X, label: 'Cancel order', tone: 'bad', onClick: () => update(o, { status: 'cancelled' }, `Cancel order #${o.order_no}?`) },
+                      closed && { icon: Trash2, label: 'Delete', tone: 'bad', onClick: () => remove(o) },
+                    ]}
+                  />
                 </div>
               </li>
             )
