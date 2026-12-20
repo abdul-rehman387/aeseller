@@ -7806,3 +7806,16 @@ img.ds-avatar {
 .mk-card-title .mk-featured.alt {
   color: #fff;
 }
+
+/* Product form: what the buyer pays */
+.st-pays {
+  margin: -2px 0 18px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--gray-bg);
+  font-size: 0.92rem;
+}
+.st-pays.bad {
+  background: #fdecec;
+  color: #a32020;
+}

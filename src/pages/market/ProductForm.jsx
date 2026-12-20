@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Upload, X } from 'lucide-react'
 import { friendlyError } from '../../lib/useAuth'
-import { CATALOG, INDUSTRIES, PRODUCT_TYPES, getCategory, imgSrc } from './catalog'
+import { CATALOG, INDUSTRIES, PRODUCT_TYPES, getCategory, imgSrc, priceLabel } from './catalog'
 import { splitList, uploadImage } from './data'
-import { PRODUCT_STATUS, toSlug } from './productRow'
+import { PRODUCT_STATUS, formPrices, toSlug } from './productRow'
 
 const MAX_FILE = 50 * 1024 * 1024
 const safeFileName = (n) => n.replace(/[^\w.-]+/g, '-').replace(/^-+/, '').slice(0, 120) || 'file'
@@ -17,6 +17,8 @@ export default function ProductForm({ supabase, user, initial, onClose, seller =
   const [error, setError] = useState('')
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.id))
   const cat = getCategory(f.category)
+  const prices = formPrices(f, initial)
+  const pricesCurrency = (f.currency || 'USD').trim().toUpperCase()
   // A seller's checked listing: anything but a price change takes it off sale for a new check.
   const checked = seller && ['published', 'archived'].includes(f.status)
 
@@ -62,9 +64,8 @@ export default function ProductForm({ supabase, user, initial, onClose, seller =
   const save = async (e) => {
     e.preventDefault()
     setError('')
-    const price = Number(f.price || 0)
-    const sale = f.sale_price === '' || f.sale_price === null ? null : Number(f.sale_price)
-    if (sale !== null && sale >= price) return setError('The discount price must be lower than the regular price.')
+    const { price, sale } = prices
+    if (prices.error) return setError(prices.error)
     const slug = toSlug(f.slug || f.title)
     if (slug.length < 3) return setError('Please enter a longer product link (at least 3 letters).')
     const send = seller && e.nativeEvent.submitter?.value !== 'draft'
@@ -93,7 +94,7 @@ export default function ProductForm({ supabase, user, initial, onClose, seller =
         : { seller_name: f.seller_name.trim() || 'AE Seller', featured: f.featured, bestseller: f.bestseller, status: f.status }),
     }
     if (checked) {
-      const content = (v) => JSON.stringify({ ...v, price: 0, sale_price: 0, currency: '' })
+      const content = (v) => JSON.stringify({ ...v, price: 0, sale_price: 0, discount: 0, currency: '' })
       if (!file && content(f) === content(initial)) {
         const { error: e2 } = await supabase.from('products').update({ price: row.price, sale_price: row.sale_price, currency: row.currency }).eq('id', f.id)
         setBusy('')
@@ -205,9 +206,17 @@ export default function ProductForm({ supabase, user, initial, onClose, seller =
 
         <div className="pt-three">
           <label className="pt-label">Regular price (0 = free)<input name="price" type="number" min="0" step="0.01" value={f.price} onChange={on} /></label>
-          <label className="pt-label">Discount price<input name="sale_price" type="number" min="0" step="0.01" value={f.sale_price} onChange={on} placeholder="optional" /></label>
+          <label className="pt-label">Discount % (optional)<input name="discount" type="number" min="0" step="any" value={f.discount} onChange={on} placeholder="e.g. 20" /></label>
           <label className="pt-label">Currency<input name="currency" value={f.currency} onChange={on} maxLength={3} /></label>
         </div>
+        <p className={`st-pays${prices.error ? ' bad' : ''}`} role="status">
+          {prices.error || (f.price === '' ? 'Enter a price to see what buyers pay.' : (
+            <>
+              Buyers pay <strong>{priceLabel(prices.sale ?? prices.price, pricesCurrency)}</strong>
+              {prices.sale !== null && <> instead of {priceLabel(prices.price, pricesCurrency)} (they save {priceLabel(prices.price - prices.sale, pricesCurrency)})</>}
+            </>
+          ))}
+        </p>
 
         <div className="st-img-row">
           <div>

@@ -8,7 +8,7 @@ import { getCategory, getSub, imgSrc, priceLabel, productPath, effectivePrice } 
 import { CategoryIcon } from './ProductCard'
 import { removeImage } from './data'
 import ProductForm from './ProductForm'
-import { PRODUCT_STATUS, blankProduct, toForm, toSlug } from './productRow'
+import { PRODUCT_STATUS, blankProduct, discountOf, toForm, toSlug } from './productRow'
 
 /** Admin panel > Products: add, edit, publish and delete store products. */
 export default function AdminProducts({ supabase, user, params, go, onChanged }) {
@@ -93,6 +93,7 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
       tags: (r.tags || []).join(', '),
       price: r.price ?? '',
       sale_price: r.sale_price ?? '',
+      discount: discountOf(r.price, r.sale_price),
       currency: r.currency,
       seller_name: r.seller_name,
     })
