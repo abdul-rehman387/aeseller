@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Heart, ShoppingCart, X, CheckCircle2, MessageCircle } from 'lucide-react'
 import { getSupabase } from '../../lib/supabase'
 import useAuth, { friendlyError } from '../../lib/useAuth'
@@ -8,6 +8,7 @@ import { PortalShell } from '../portal/ui'
 import { PRODUCT_LIST_COLS, effectivePrice, getCategory, imgSrc, priceLabel, productPath } from './catalog'
 import { CategoryIcon, Price } from './ProductCard'
 import { shop, useShop } from './shop'
+import DemoCard from './DemoCard'
 
 /** Loads the published products for a list of ids (keeps the list's order). */
 function useProducts(ids, ready) {
@@ -55,6 +56,7 @@ function RemoveX({ title, from, onClick }) {
 export function Cart() {
   const state = useShop()
   const auth = useAuth()
+  const [params] = useSearchParams()
   const items = useProducts(state.cart, state.ready)
   const [typedPhone, setPhone] = useState(null)
   const phone = typedPhone ?? auth.profile?.phone ?? '' // filled in from the account until edited
@@ -69,6 +71,8 @@ export function Cart() {
     return Object.entries(m)
   }, [items])
   const free = totals.length > 0 && totals.every(([, v]) => v === 0)
+  // Practice card payment: admins, and anyone who opens /cart?demo=1. Real buyers do not see it.
+  const demo = !free && totals.length === 1 && (auth.isAdmin || params.get('demo') === '1')
 
   const remove = (id) => shop.toggleCart(id, false).catch((e) => setError(friendlyError(e)))
   const saveForLater = async (id) => {
@@ -161,42 +165,45 @@ export function Cart() {
             ))}
           </ul>
 
-          <form className="pt-card st-summary" onSubmit={checkout}>
-            <h2>Order summary</h2>
-            <div className="st-sum-row"><span>Items</span><span>{items.length}</span></div>
-            {totals.map(([cur, v]) => (
-              <div key={cur} className="st-sum-row st-sum-total"><span>Total</span><strong>{priceLabel(v, cur)}</strong></div>
-            ))}
-            {totals.length > 1 && <p className="form-error">Products in different currencies must be ordered separately.</p>}
+          <div className="st-cart-side">
+            <form className="pt-card st-summary" onSubmit={checkout}>
+              <h2>Order summary</h2>
+              <div className="st-sum-row"><span>Items</span><span>{items.length}</span></div>
+              {totals.map(([cur, v]) => (
+                <div key={cur} className="st-sum-row st-sum-total"><span>Total</span><strong>{priceLabel(v, cur)}</strong></div>
+              ))}
+              {totals.length > 1 && <p className="form-error">Products in different currencies must be ordered separately.</p>}
 
-            {auth.loading ? null : !auth.user ? (
-              <>
-                <p className="pt-muted pt-small">Sign in or create a free account to check out. Your cart is kept.</p>
-                <Link className="btn st-full" to={`/login?next=${encodeURIComponent('/cart')}`}>Sign in to check out</Link>
-                <Link className="btn btn-ghost st-full" to={`/signup?next=${encodeURIComponent('/cart')}`}>Create account</Link>
-              </>
-            ) : (
-              <>
-                {!free && (
-                  <>
-                    <div className="fld">
-                      <label htmlFor="st-phone">WhatsApp / phone (optional)</label>
-                      <input id="st-phone" type="tel" maxLength={40} value={phone} placeholder="+1 555 000 0000" onChange={(e) => setPhone(e.target.value)} />
-                    </div>
-                    <div className="fld">
-                      <label htmlFor="st-note">Note (optional)</label>
-                      <textarea id="st-note" rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Preferred payment method, licence details…" />
-                    </div>
-                  </>
-                )}
-                <button className="btn st-full" disabled={busy || totals.length > 1}>
-                  {busy ? 'Placing order…' : free ? 'Get free download' : 'Place order'}
-                </button>
-                {!free && <p className="pt-small pt-muted">No payment is taken now. We confirm your order and send payment options (bank transfer, PayPal and more) by email.</p>}
-              </>
-            )}
-            {error && <p className="form-error">{error}</p>}
-          </form>
+              {auth.loading ? null : !auth.user ? (
+                <>
+                  <p className="pt-muted pt-small">Sign in or create a free account to check out. Your cart is kept.</p>
+                  <Link className="btn st-full" to={`/login?next=${encodeURIComponent('/cart')}`}>Sign in to check out</Link>
+                  <Link className="btn btn-ghost st-full" to={`/signup?next=${encodeURIComponent('/cart')}`}>Create account</Link>
+                </>
+              ) : (
+                <>
+                  {!free && (
+                    <>
+                      <div className="fld">
+                        <label htmlFor="st-phone">WhatsApp / phone (optional)</label>
+                        <input id="st-phone" type="tel" maxLength={40} value={phone} placeholder="+1 555 000 0000" onChange={(e) => setPhone(e.target.value)} />
+                      </div>
+                      <div className="fld">
+                        <label htmlFor="st-note">Note (optional)</label>
+                        <textarea id="st-note" rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Preferred payment method, licence details…" />
+                      </div>
+                    </>
+                  )}
+                  <button className="btn st-full" disabled={busy || totals.length > 1}>
+                    {busy ? 'Placing order…' : free ? 'Get free download' : 'Place order'}
+                  </button>
+                  {!free && <p className="pt-small pt-muted">No payment is taken now. We confirm your order and send payment options (bank transfer, PayPal and more) by email.</p>}
+                </>
+              )}
+              {error && <p className="form-error">{error}</p>}
+            </form>
+            {demo && <DemoCard key={totals[0][1]} total={totals[0][1]} currency={totals[0][0]} />}
+          </div>
         </div>
       )}
     </PortalShell>
