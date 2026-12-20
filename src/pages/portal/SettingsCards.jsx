@@ -167,7 +167,7 @@ export function AccountTypeCard({ supabase, user, go }) {
       {seller !== undefined && (
         <div className="ds-btns">
           <button type="button" className="btn btn-sm" onClick={() => go('seller')}>{seller ? 'Edit seller profile' : 'Start selling'}</button>
-          {seller && <Link className="btn btn-sm btn-ghost" to={`/marketplace/${seller.slug}`}>View my public page</Link>}
+          {seller && <Link className="btn btn-sm btn-ghost" to={`/seller/${seller.slug}`}>View my public page</Link>}
         </div>
       )}
       {error && <p className="form-error" role="alert">{error}</p>}

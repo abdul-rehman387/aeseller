@@ -247,7 +247,7 @@ export default function Header() {
           <div className="mm-foot">
             <p>Templates, automations, software and AI tools from AE Seller - instant access after purchase.</p>
             <div>
-              <Link to="/marketplace/developers" className="mm-dev" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>
+              <Link to="/seller/developers" className="mm-dev" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>
                 <Users size={16} /> Hire Developers
               </Link>
               <Link to={storePath} className="btn btn-sm" tabIndex={megaOpen === 'marketplace' ? 0 : -1}>

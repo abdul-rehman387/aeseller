@@ -9,7 +9,7 @@ import { fmtDate } from '../portal/format'
 import { INDUSTRIES, PRODUCT_LIST_COLS, PRODUCT_TYPES, categoryPath, effectivePrice, getCategory, getSub, imgSrc, sortProducts } from './catalog'
 import ProductCard, { BuyButtons, CategoryIcon, Price, Stars } from './ProductCard'
 import { shop, useShop } from './shop'
-import { safeUrl } from './data'
+import { safeUrl, sellerPath } from './data'
 import { prerenderedProduct } from './prerendered'
 
 /** /marketplace/product/:slug */
@@ -159,7 +159,7 @@ export default function ProductPage() {
             {p.short_description && <p className="st-lead">{p.short_description}</p>}
             <div className="st-meta">
               <Stars value={p.rating_avg} count={p.rating_count} size={16} />
-              <span className="st-seller">by <strong>{p.seller ? <Link to={`/marketplace/${p.seller.slug}`}>{p.seller_name}</Link> : p.seller_name || 'AE Seller'}</strong></span>
+              <span className="st-seller">by <strong>{p.seller ? <Link to={sellerPath(p.seller.slug)}>{p.seller_name}</Link> : p.seller_name || 'AE Seller'}</strong></span>
               {p.sales_count > 0 && <span className="pt-muted">{p.sales_count} sold</span>}
             </div>
             <div className="st-buybox">

@@ -66,7 +66,7 @@ All changes are build-time. To revert prerendering only: set `"build": "vite bui
 
 ## Changelog - 2026-12-20 digital products marketplace
 
-- `/marketplace` is now the digital products store (`CollectionPage`); the developer directory moved to `/marketplace/developers`.
+- `/marketplace` is now the digital products store (`CollectionPage`); the developer directory moved to `/seller/developers` (old address redirects).
 - 43 new indexable category/subcategory pages (`STORE_ROUTES` in `src/seo/routes.js`), each with its own title, description and breadcrumbs.
 - Product pages: `productSeo()` builds title, description, canonical, Open Graph and `Product` + `Offer` (+ `AggregateRating` when reviewed) JSON-LD. Published products are fetched at build time, prerendered and added to the sitemap.
 - Header: Home | Services | Marketplace | Technologies | Portfolio | About Us | Login. Industries and Insights stay linked from the footer.

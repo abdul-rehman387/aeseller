@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSupabase } from '../../lib/supabase'
 import { friendlyError } from '../../lib/useAuth'
-import { CATEGORIES, money } from './data'
+import { BadgeCheck } from 'lucide-react'
+import { CATEGORIES, money, sellerPath } from './data'
 
 const SELLER_COLS =
-  'slug, display_name, headline, skills, country, city, hourly_rate, currency, avatar_url, featured, available, years_experience'
+  'slug, display_name, headline, skills, country, city, hourly_rate, currency, avatar_url, featured, available, years_experience, verified'
 const SERVICE_COLS =
   'id, title, category, price_from, currency, delivery_days, seller:seller_profiles(slug, display_name, avatar_url)'
 
-/** /marketplace/developers: public directory of sellers and their admin-checked services. */
+/** /seller/developers: public directory of sellers and their admin-checked services. */
 export default function Marketplace() {
   const [view, setView] = useState('sellers')
   const [sellers, setSellers] = useState(null)
@@ -173,11 +174,11 @@ export function Avatar({ url, name, size = 64 }) {
 
 function SellerCard({ s }) {
   return (
-    <Link className="mk-card" to={`/marketplace/${s.slug}`}>
+    <Link className="mk-card" to={sellerPath(s.slug)}>
       <div className="mk-card-head">
         <Avatar url={s.avatar_url} name={s.display_name} />
         <div className="mk-card-title">
-          <strong>{s.display_name}</strong>
+          <strong>{s.display_name}{s.verified && <BadgeCheck className="sp-verified" size={17} role="img" aria-label="Verified by AE Seller" />}</strong>
           {s.headline && <span>{s.headline}</span>}
         </div>
         {s.featured && <span className="mk-featured">Featured</span>}
@@ -200,7 +201,7 @@ function SellerCard({ s }) {
 
 function ServiceCard({ s }) {
   return (
-    <Link className="mk-card" to={`/marketplace/${s.seller.slug}#service-${s.id}`}>
+    <Link className="mk-card" to={`${sellerPath(s.seller.slug)}#service-${s.id}`}>
       {s.category && <span className="mk-cat">{s.category}</span>}
       <strong className="mk-service-title">{s.title}</strong>
       <div className="mk-card-head mk-card-head-sm">

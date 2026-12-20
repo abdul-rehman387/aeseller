@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { friendlyError } from '../../lib/useAuth'
 import { Loading } from '../portal/ui'
 import { ago, fetchAll, useLoad } from '../portal/dash/data'
-import { POST_STATUS, money, safeUrl } from './data'
+import { POST_STATUS, money, safeUrl, sellerPath } from './data'
 
 const KINDS = { services: 'Service', portfolio_items: 'Project' }
 
@@ -75,7 +75,7 @@ export default function AdminPosts({ supabase, onChanged }) {
                 <div className="mk-post-main">
                   <p className="pt-small pt-muted">
                     <span className={`pt-badge mk-post-${p.status}`}>{POST_STATUS[p.status]}</span> {KINDS[p.table]} by{' '}
-                    {p.seller ? <Link to={`/marketplace/${p.seller.slug}`} target="_blank">{p.seller.display_name}</Link> : 'unknown seller'} · {ago(p.created_at)}
+                    {p.seller ? <Link to={sellerPath(p.seller.slug)} target="_blank">{p.seller.display_name}</Link> : 'unknown seller'} · {ago(p.created_at)}
                   </p>
                   <strong>{p.title}</strong>
                   {p.description && <p className="mk-bio">{p.description}</p>}

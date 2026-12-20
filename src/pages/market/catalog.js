@@ -5,7 +5,7 @@
 export const imgSrc = (url) => url?.replace(/^https:\/\/(www\.)?aeseller\.com(?=\/)/, '')
 
 export const STORE_PATH = '/marketplace'
-export const DEVELOPERS_PATH = '/marketplace/developers'
+export const DEVELOPERS_PATH = '/seller/developers'
 
 export const CATALOG = [
   {

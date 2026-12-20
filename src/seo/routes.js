@@ -172,7 +172,7 @@ export const PAGE_ROUTES = [
   { path: '/technologies', title: 'Our Technology Stack | AE Seller', description: 'The languages, frameworks, and cloud platforms AE Seller uses to build software - React, Node.js, Python, .NET, Flutter, AWS, Azure, PostgreSQL and more.', name: 'Technologies' },
   { path: '/insights', title: 'Software Development Blog & Insights | AE Seller', description: 'Practical, engineering-led articles on software development, mobile apps, AI, cloud, and DevOps from the AE Seller team.', name: 'Insights' },
   { path: '/marketplace', title: 'Digital Products Marketplace: Templates, Software & AI Tools', description: 'Buy digital products from AE Seller: business templates, n8n and Zapier automations, WordPress and Shopify themes, POS, CRM and ERP software, and AI business tools.', name: 'Marketplace', type: 'CollectionPage' },
-  { path: '/marketplace/developers', title: 'Hire Developers & IT Services | AE Seller Marketplace', description: 'Find verified developers and agencies on the AE Seller Marketplace: browse portfolios, compare services and prices, and contact sellers directly.', name: 'Hire Developers', crumbs: [{ name: 'Marketplace', path: '/marketplace' }] },
+  { path: '/seller/developers', title: 'Hire Developers & IT Services | AE Seller Marketplace', description: 'Find verified developers and agencies on the AE Seller Marketplace: browse portfolios, compare services and prices, and contact sellers directly.', name: 'Hire Developers', crumbs: [{ name: 'Marketplace', path: '/marketplace' }] },
   { path: '/portfolio', title: 'Software Development Portfolio | AE Seller', description: 'Browse AE Seller projects: e-commerce stores, CRM and inventory dashboards, institute management systems, tracking apps, and mobile applications.', name: 'Portfolio' },
   { path: '/mobile-app-development', title: 'Mobile App Development Company | AE Seller', description: 'Native iOS, Android, and cross-platform mobile app development - from product strategy and UI/UX to App Store and Google Play launch and ongoing support.', name: 'Mobile App Development', service: 'Mobile App Development' },
   { path: '/ios-app-development', title: 'iOS App Development Services | AE Seller', description: 'Native iOS apps in Swift and SwiftUI - polished, secure, and App Store-ready - for startups launching a first product and businesses extending to Apple devices.', name: 'iOS App Development', crumbs: [MOBILE], service: 'iOS App Development' },
@@ -294,8 +294,8 @@ export const PRIVATE_ROUTES = [
   // The marketplace home for signed-in visitors; search engines use /marketplace.
   { path: '/buyer', title: 'Buyer Marketplace | AE Seller', description: 'Browse digital products on the AE Seller Marketplace.', name: 'Buyer Marketplace', noindex: true },
   { path: '/seller', title: 'Seller Marketplace | AE Seller', description: 'Browse and list digital products on the AE Seller Marketplace.', name: 'Seller Marketplace', noindex: true },
-  // Shell for /marketplace/<seller> (vercel.json rewrites every seller URL to it); the page sets its own title.
-  { path: '/marketplace/profile', title: 'Seller Profile | AE Seller Marketplace', description: 'A seller on the AE Seller Marketplace: portfolio, services and contact details.', name: 'Seller Profile', noindex: true, crumbs: [{ name: 'Hire Developers', path: '/marketplace/developers' }] },
+  // Shell for /seller/<seller> (vercel.json rewrites every seller URL to it); the page sets its own title.
+  { path: '/seller/profile', title: 'Seller Profile | AE Seller Marketplace', description: 'A seller on the AE Seller Marketplace: portfolio, services and contact details.', name: 'Seller Profile', noindex: true, crumbs: [{ name: 'Hire Developers', path: '/seller/developers' }] },
   { path: '/cart', title: 'Your Cart | AE Seller Marketplace', description: 'Products in your AE Seller Marketplace cart.', name: 'Cart', noindex: true },
   { path: '/wishlist', title: 'Your Wishlist | AE Seller Marketplace', description: 'Products you saved on the AE Seller Marketplace.', name: 'Wishlist', noindex: true },
   // Shell for /marketplace/product/<slug> when the product was added after the last build
@@ -315,7 +315,7 @@ export function getRoute(pathname) {
   const p = normalizePath(pathname)
   if (BY_PATH.has(p)) return BY_PATH.get(p)
   if (/^\/marketplace\/product\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/marketplace/product')
-  if (/^\/marketplace\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/marketplace/profile')
+  if (/^\/seller\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/seller/profile')
   return null
 }
 

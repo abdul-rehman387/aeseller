@@ -15,7 +15,7 @@ export function CategoryIcon({ name, size = 18 }) {
 export function Stars({ value = 0, count, size = 14 }) {
   const v = Number(value) || 0
   return (
-    <span className="st-stars" aria-label={count ? `Rated ${v.toFixed(1)} out of 5 from ${count} reviews` : 'No reviews yet'}>
+    <span className="st-stars" role="img" aria-label={v ? `Rated ${v.toFixed(1)} out of 5${count ? ` from ${count} review${count === 1 ? '' : 's'}` : ''}` : 'No reviews yet'}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star key={i} size={size} strokeWidth={1.8} className={v >= i - 0.25 ? 'on' : ''} aria-hidden="true" />
       ))}

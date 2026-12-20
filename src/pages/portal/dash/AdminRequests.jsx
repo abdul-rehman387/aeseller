@@ -41,7 +41,7 @@ export default function AdminRequests({ supabase }) {
             return (
               <li key={r.id} className="ds-line">
                 <div>
-                  <strong>{r.buyer_name} → {r.seller ? <Link to={`/marketplace/${r.seller.slug}`} target="_blank">{r.seller.display_name}</Link> : 'Removed seller'}</strong>
+                  <strong>{r.buyer_name} → {r.seller ? <Link to={`/seller/${r.seller.slug}`} target="_blank">{r.seller.display_name}</Link> : 'Removed seller'}</strong>
                   <span className="pt-small pt-muted">{r.service?.title || 'General request'} · {fmtDate(r.created_at)}{r.budget ? ` · budget ${r.budget}` : ''}</span>
                   <p>{r.message}</p>
                 </div>

@@ -1,16 +1,27 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import {
+  Award, BadgeCheck, Briefcase, Check, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Languages, Link2, MapPin,
+  Pencil, Play, Share2, ShieldCheck,
+} from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import { Avatar } from './Marketplace'
-import { POST_STATUS, digits, money, safeUrl } from './data'
+import ProductCard, { Stars } from './ProductCard'
+import { PRODUCT_LIST_COLS } from './catalog'
+import { useShop } from './shop'
+import { POST_STATUS, digits, localTime, money, safeUrl, sellerPath, youtubeId } from './data'
 
-/** /marketplace/:slug - one seller's public page. */
+const EDIT = '/account?tab=seller'
+
+/** /seller/:slug - one seller's public page. The seller also sees edit links, and can switch to the public view. */
 export default function SellerPage() {
   const { slug } = useParams()
   const auth = useAuth()
+  const shopState = useShop()
   const { loading: authLoading, user, profile, supabase } = auth
   const [state, setState] = useState({ loading: true })
   const [requestFor, setRequestFor] = useState(undefined) // undefined = closed, null = general, id = service
+  const [publicView, setPublicView] = useState(false)
 
   useEffect(() => {
     if (!supabase) return
@@ -19,13 +30,15 @@ export default function SellerPage() {
       const { data: seller, error } = await supabase.from('seller_profiles').select('*').eq('slug', slug).maybeSingle()
       if (!active) return
       if (error || !seller) return setState({ loading: false, error: error ? friendlyError(error) : 'not-found' })
-      const [p, s, c] = await Promise.all([
+      const [p, s, c, d, r] = await Promise.all([
         supabase.from('portfolio_items').select('*').eq('seller_id', seller.id).order('sort').order('created_at'),
         supabase.from('services').select('*').eq('seller_id', seller.id).eq('active', true).order('created_at'),
         user ? supabase.from('seller_contacts').select('*').eq('id', seller.id).maybeSingle() : Promise.resolve({ data: null }),
+        supabase.from('products').select(PRODUCT_LIST_COLS).eq('seller_id', seller.id).eq('status', 'published').order('created_at', { ascending: false }).limit(24),
+        supabase.rpc('seller_record', { p_seller: seller.id }),
       ])
       if (!active) return
-      setState({ loading: false, seller, portfolio: p.data || [], services: s.data || [], contact: c.data })
+      setState({ loading: false, seller, portfolio: p.data || [], services: s.data || [], contact: c.data, products: d.data || [], record: r.data })
       document.title = `${seller.display_name}${seller.headline ? ` - ${seller.headline}` : ''} | AE Seller Marketplace`
     })()
     return () => {
@@ -33,7 +46,7 @@ export default function SellerPage() {
     }
   }, [supabase, slug, user])
 
-  // Jump to a service when linked as /marketplace/x#service-12
+  // Jump to a service when linked as /seller/x#service-12
   useEffect(() => {
     if (state.loading || !window.location.hash) return
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -54,20 +67,35 @@ export default function SellerPage() {
           <div className="pt-card pt-center">
             <h1 className="mk-h1-sm">{state.error === 'not-found' ? 'Seller not found' : 'Something went wrong'}</h1>
             <p className="pt-muted">{state.error === 'not-found' ? 'This profile does not exist or is not public yet.' : state.error}</p>
-            <Link className="btn" to="/marketplace/developers">Back to developers</Link>
+            <Link className="btn" to="/seller/developers">Back to developers</Link>
           </div>
         </div>
       </section>
     )
   }
 
-  const { seller, portfolio, services, contact } = state
+  const { seller, contact, products, record } = state
   const isOwner = user?.id === seller.id
+  const own = isOwner && !publicView // shows edit links and empty sections
+  const visible = (list) => (own ? list : list.filter((x) => x.status === 'approved'))
+  const services = visible(state.services)
+  const portfolio = visible(state.portfolio)
+  const list = (k) => (Array.isArray(seller[k]) ? seller[k] : [])
   const links = [
     ['Website', safeUrl(seller.website)],
     ['GitHub', safeUrl(seller.github)],
     ['LinkedIn', safeUrl(seller.linkedin)],
   ].filter(([, u]) => u)
+  const time = localTime(seller.timezone)
+  const signIn = `/login?next=${encodeURIComponent(sellerPath(seller.slug))}`
+  const contactMe = () => {
+    setRequestFor(null)
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+  const ask = (id) => {
+    setRequestFor(id)
+    setTimeout(() => document.getElementById('request')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
+  }
 
   return (
     <section className="portal mk-profile">
@@ -75,9 +103,7 @@ export default function SellerPage() {
         <p className="crumb">
           <Link to="/">Home</Link>
           <span className="sep">/</span>
-          <Link to="/marketplace">Marketplace</Link>
-          <span className="sep">/</span>
-          <Link to="/marketplace/developers">Developers</Link>
+          <Link to="/seller/developers">Developers</Link>
           <span className="sep">/</span>
           <span className="cur">{seller.display_name}</span>
         </p>
@@ -86,137 +112,365 @@ export default function SellerPage() {
           <p className="pt-warn">Only you can see this page: your profile is {seller.status === 'pending' ? 'on hold' : seller.status === 'hidden' ? 'hidden by an admin' : 'not approved'}. Please contact AE Seller.</p>
         )}
 
-        <div className="mk-profile-grid">
-          <div>
-            <div className="pt-card mk-profile-head">
+        <div className="sp">
+          <div className="sp-head">
+            <div className="sp-who">
               <Avatar url={seller.avatar_url} name={seller.display_name} size={96} />
               <div>
-                <h1>{seller.display_name}</h1>
-                {seller.headline && <p className="mk-headline">{seller.headline}</p>}
-                <p className="pt-muted pt-small">
-                  {[seller.city, seller.country].filter(Boolean).join(', ') || 'Remote'}
-                  {seller.years_experience ? ` · ${seller.years_experience}+ years experience` : ''}
-                  {seller.hourly_rate ? ` · ${money(seller.hourly_rate, seller.currency)}/hr` : ''}
-                  {' · '}
-                  <span className={seller.available ? 'mk-ok' : 'mk-busy'}>{seller.available ? 'Available for work' : 'Currently busy'}</span>
+                <h1>
+                  {seller.display_name}
+                  {seller.verified && <BadgeCheck className="sp-verified" size={24} role="img" aria-label="Verified by AE Seller" />}
+                </h1>
+                <p className="sp-place">
+                  <MapPin size={16} aria-hidden="true" /> {[seller.city, seller.country].filter(Boolean).join(', ') || 'Remote'}
+                  {time && <span> – {time} local time</span>}
                 </p>
-                {seller.skills?.length > 0 && (
-                  <div className="mk-tags">{seller.skills.map((k) => <span key={k}>{k}</span>)}</div>
-                )}
+                <p className="sp-pills">
+                  <span className={seller.available ? 'on' : ''}>{seller.available ? 'Available now' : 'Currently busy'}</span>
+                  {record?.reviews > 0 && <span className="star"><Stars value={record.rating} count={record.reviews} size={15} /></span>}
+                </p>
               </div>
             </div>
-
-            {seller.bio && (
-              <div className="pt-card">
-                <h2>About</h2>
-                <p className="mk-bio">{seller.bio}</p>
-              </div>
-            )}
-
-            <div className="pt-card">
-              <h2>Services</h2>
-              {services.length === 0 ? (
-                <p className="pt-muted">No services listed yet - send a general request instead.</p>
+            <div className="sp-actions">
+              {isOwner ? (
+                <>
+                  <button type="button" className="btn btn-sm btn-ghost" onClick={() => setPublicView((v) => !v)}>{publicView ? 'Back to editing' : 'See public view'}</button>
+                  <Link className="btn btn-sm" to={EDIT}>Profile settings</Link>
+                </>
+              ) : user ? (
+                <button type="button" className="btn btn-sm" onClick={contactMe}>Contact me</button>
               ) : (
-                <div className="mk-services">
-                  {services.map((s) => (
-                    <div key={s.id} id={`service-${s.id}`} className="mk-service">
-                      <div>
-                        {s.category && <span className="mk-cat">{s.category}</span>}
-                        {s.status !== 'approved' && <span className={`pt-badge mk-post-${s.status}`}>{POST_STATUS[s.status]}</span>}
-                        <h3>{s.title}</h3>
-                        {s.description && <p className="mk-bio">{s.description}</p>}
-                      </div>
-                      <div className="mk-service-side">
-                        <b>{s.price_from ? `From ${money(s.price_from, s.currency)}` : 'Price on request'}</b>
-                        {s.delivery_days && <span className="pt-muted pt-small">{s.delivery_days} day delivery</span>}
-                        {!isOwner && <button className="btn btn-sm" onClick={() => setRequestFor(s.id)}>Request</button>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <Link className="btn btn-sm" to={signIn}>Sign in to contact</Link>
               )}
-            </div>
-
-            <div className="pt-card">
-              <h2>Portfolio</h2>
-              {portfolio.length === 0 ? (
-                <p className="pt-muted">No portfolio items yet.</p>
-              ) : (
-                <div className="mk-portfolio">
-                  {portfolio.map((p) => {
-                    const link = safeUrl(p.link)
-                    return (
-                      <article key={p.id} className="mk-work">
-                        {p.image_url && <img src={p.image_url} alt={p.title} loading="lazy" />}
-                        <div className="mk-work-body">
-                          <h3>{p.title}</h3>
-                          {p.status !== 'approved' && <span className={`pt-badge mk-post-${p.status}`}>{POST_STATUS[p.status]}</span>}
-                          {p.description && <p>{p.description}</p>}
-                          {p.tech?.length > 0 && <div className="mk-tags">{p.tech.map((t) => <span key={t}>{t}</span>)}</div>}
-                          {link && <a href={link} target="_blank" rel="noopener noreferrer nofollow ugc">View project →</a>}
-                        </div>
-                      </article>
-                    )
-                  })}
-                </div>
-              )}
+              <ShareButton seller={seller} />
             </div>
           </div>
 
-          <aside>
-            <div className="pt-card mk-contact">
-              <h2>Contact {seller.display_name.split(' ')[0]}</h2>
-              {!user ? (
-                <>
-                  <p className="pt-muted">Sign in to see contact details and send a request. It's free.</p>
-                  <Link className="btn" to={`/login?next=${encodeURIComponent(`/marketplace/${seller.slug}`)}`}>Sign in</Link>
-                  <p className="pt-small pt-muted" style={{ marginTop: 10 }}>No account? <Link to="/signup">Create one</Link></p>
-                </>
-              ) : (
-                <>
-                  {contact && (contact.email || contact.phone || contact.whatsapp) ? (
-                    <ul className="mk-contact-list">
-                      {contact.email && <li>Email: <a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
-                      {contact.phone && <li>Phone: <a href={`tel:${contact.phone}`}>{contact.phone}</a></li>}
-                      {contact.whatsapp && digits(contact.whatsapp).length >= 8 && (
-                        <li><a href={`https://wa.me/${digits(contact.whatsapp)}`} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></li>
-                      )}
-                    </ul>
-                  ) : (
-                    <p className="pt-muted">This seller hasn't added contact details - send a request below.</p>
-                  )}
-                  {!isOwner && <button className="btn" onClick={() => setRequestFor(null)}>Send a request</button>}
-                  {isOwner && <Link className="btn btn-ghost" to="/account?tab=seller">Edit my profile</Link>}
-                </>
+          <div className="sp-body">
+            <aside className="sp-side">
+              <dl className="sp-stats">
+                <div><dt>{record?.reviews ? Number(record.rating).toFixed(1) : '–'}</dt><dd>Rating</dd></div>
+                <div><dt>{record?.reviews ?? 0}</dt><dd>Reviews</dd></div>
+                <div><dt>{record?.sold ?? 0}</dt><dd>Products sold</dd></div>
+              </dl>
+
+              <div id="contact" className="sp-contact">
+                <h2>Contact {seller.display_name.split(' ')[0]}</h2>
+                {!user ? (
+                  <>
+                    <p className="pt-muted pt-small">Sign in to see contact details and send a request. It's free.</p>
+                    <Link className="btn btn-sm" to={signIn}>Sign in</Link>
+                    <p className="pt-small pt-muted">No account? <Link to={`/signup?next=${encodeURIComponent(sellerPath(seller.slug))}`}>Create one</Link></p>
+                  </>
+                ) : (
+                  <>
+                    {contact && (contact.email || contact.phone || contact.whatsapp) ? (
+                      <ul className="mk-contact-list">
+                        {contact.email && <li>Email: <a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
+                        {contact.phone && <li>Phone: <a href={`tel:${contact.phone}`}>{contact.phone}</a></li>}
+                        {contact.whatsapp && digits(contact.whatsapp).length >= 8 && (
+                          <li><a href={`https://wa.me/${digits(contact.whatsapp)}`} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></li>
+                        )}
+                      </ul>
+                    ) : (
+                      <p className="pt-muted pt-small">{isOwner ? 'No contact details yet.' : "This seller hasn't added contact details - send a request."}</p>
+                    )}
+                    {isOwner ? <Link className="btn btn-sm btn-ghost" to={`${EDIT}#contact-details`}>Edit contact details</Link> : <button type="button" className="btn btn-sm" onClick={() => ask(null)}>Send a request</button>}
+                  </>
+                )}
+              </div>
+
+              <Video url={seller.video_url} name={seller.display_name} own={own} />
+
+              {(own || seller.hours_per_week) && (
+                <Side title="Hours per week" own={own} to="#about-work"><p>{seller.hours_per_week || 'Not set'}</p></Side>
               )}
-              {links.length > 0 && (
-                <div className="mk-links">
-                  {links.map(([label, url]) => (
-                    <a key={label} href={url} target="_blank" rel="noopener noreferrer nofollow ugc">{label}</a>
+              {(own || seller.response_time) && (
+                <Side title="Usually replies" own={own} to="#about-work"><p>{seller.response_time || 'Not set'}</p></Side>
+              )}
+              {(own || list('languages').length > 0) && (
+                <Side title="Languages" icon={Languages} own={own} to="#languages">
+                  {list('languages').length === 0 && <p className="pt-muted">None added</p>}
+                  {list('languages').map((l, i) => <p key={i}><b>{l.name}</b>{l.level && `: ${l.level}`}</p>)}
+                </Side>
+              )}
+              <Side title="Verification" icon={ShieldCheck}>
+                <p>{seller.verified ? <><BadgeCheck className="sp-verified" size={16} aria-hidden="true" /> Verified by AE Seller</> : 'Not verified yet'}</p>
+                {own && !seller.verified && <p className="pt-small pt-muted">Want the badge? <Link to="/account?tab=messages">Message us</Link>.</p>}
+                <p className="pt-small pt-muted">Member since {new Date(seller.created_at).toLocaleDateString('en', { month: 'long', year: 'numeric' })}</p>
+              </Side>
+              {(own || list('education').length > 0) && (
+                <Side title="Education" icon={GraduationCap} own={own} to="#education">
+                  {list('education').length === 0 && <p className="pt-muted">None added</p>}
+                  {list('education').map((e, i) => (
+                    <div key={i} className="sp-edu"><b>{e.school}</b>{e.degree && <span>{e.degree}</span>}{e.years && <span>{e.years}</span>}</div>
                   ))}
+                </Side>
+              )}
+              {(own || links.length > 0) && (
+                <Side title="Linked accounts" icon={Link2} own={own} to="#links">
+                  {links.length === 0 && <p className="pt-muted">None added</p>}
+                  {links.map(([label, url]) => <p key={label}><a href={url} target="_blank" rel="noopener noreferrer nofollow ugc">{label} <ExternalLink size={13} aria-hidden="true" /></a></p>)}
+                </Side>
+              )}
+            </aside>
+
+            <div className="sp-main">
+              <section>
+                <div className="sp-title">
+                  <h2 className="sp-headline">{seller.headline || (own ? 'Add a headline, e.g. “Shopify and WooCommerce developer”' : 'Seller on AE Seller')}</h2>
+                  {seller.hourly_rate > 0 && <strong className="sp-rate">{money(seller.hourly_rate, seller.currency)}/hr</strong>}
+                  {own && <EditLink label="Edit headline, rate and description" />}
                 </div>
+                {seller.years_experience > 0 && <p className="pt-small pt-muted">{seller.years_experience}+ years of experience</p>}
+                {seller.bio ? <More text={seller.bio} limit={420} /> : own && <p className="pt-muted">Tell buyers what you do and what you have built.</p>}
+              </section>
+
+              {requestFor !== undefined && user && !isOwner && (
+                <section id="request">
+                  <RequestForm
+                    key={String(requestFor)}
+                    supabase={supabase}
+                    user={user}
+                    profile={profile}
+                    seller={seller}
+                    service={services.find((s) => s.id === requestFor) || null}
+                    onClose={() => setRequestFor(undefined)}
+                  />
+                </section>
+              )}
+
+              {(own || portfolio.length > 0) && (
+                <Section title="Portfolio" own={own} to="#portfolio">
+                  {portfolio.length === 0 ? <p className="pt-muted">Add screenshots of your best projects.</p> : <Portfolio items={portfolio} />}
+                </Section>
+              )}
+
+              <Section title="Work history" id="work-history">
+                {!record?.history?.length ? (
+                  <p className="pt-muted">{own ? 'Reviews from your buyers appear here. Ask a buyer to open My Account > Requests and press “Leave a review”.' : 'No reviews yet.'}</p>
+                ) : (
+                  <History items={record.history} />
+                )}
+              </Section>
+
+              {(own || seller.skills?.length > 0) && (
+                <Section title="Skills" own={own}>
+                  {seller.skills?.length ? <div className="mk-tags">{seller.skills.map((k) => <span key={k}>{k}</span>)}</div> : <p className="pt-muted">Add the skills buyers search for.</p>}
+                </Section>
+              )}
+
+              {(own || services.length > 0) && (
+                <Section title="Services" own={own} to="#services">
+                  {services.length === 0 && <p className="pt-muted">Offer a service with a starting price and delivery time.</p>}
+                  {services.map((s) => (
+                    <article key={s.id} id={`service-${s.id}`} className="sp-service">
+                      {s.image_url ? <img src={s.image_url} alt="" loading="lazy" /> : <span className="sp-noimg" aria-hidden="true"><Briefcase size={28} /></span>}
+                      <div>
+                        {s.category && <span className="mk-cat">{s.category}</span>}
+                        <h3>{s.title}</h3>
+                        {s.status !== 'approved' && <span className={`pt-badge mk-post-${s.status}`}>{POST_STATUS[s.status]}</span>}
+                        {s.description && <More text={s.description} limit={180} />}
+                        <p className="sp-price">
+                          <b>{s.price_from ? `From ${money(s.price_from, s.currency)}` : 'Price on request'}</b>
+                          {s.delivery_days && <span>{s.delivery_days} day{s.delivery_days === 1 ? '' : 's'} delivery</span>}
+                        </p>
+                        {!isOwner && (user ? <button type="button" className="btn btn-sm btn-ghost" onClick={() => ask(s.id)}>Request this</button> : <Link className="btn btn-sm btn-ghost" to={signIn}>Sign in to request</Link>)}
+                      </div>
+                    </article>
+                  ))}
+                </Section>
+              )}
+
+              {(own || products.length > 0) && (
+                <Section title="Digital products" own={own} href="/account?tab=listings">
+                  {products.length === 0 ? <p className="pt-muted">Sell templates, guides or other files.</p> : (
+                    <div className="st-grid grid sp-products">{products.map((p) => <ProductCard key={p.id} p={p} state={shopState} />)}</div>
+                  )}
+                </Section>
               )}
             </div>
-            {requestFor !== undefined && user && !isOwner && (
-              <RequestForm
-                supabase={supabase}
-                user={user}
-                profile={profile}
-                seller={seller}
-                service={services.find((s) => s.id === requestFor) || null}
-                onClose={() => setRequestFor(undefined)}
-              />
-            )}
-            {requestFor !== undefined && !user && (
-              <div className="pt-card">
-                <p className="pt-muted">Please <Link to={`/login?next=${encodeURIComponent(`/marketplace/${seller.slug}`)}`}>sign in</Link> to send a request.</p>
-              </div>
-            )}
-          </aside>
+          </div>
         </div>
+
+        {(own || list('certifications').length > 0) && (
+          <Card title="Certifications" own={own} to="#certifications">
+            {list('certifications').length === 0 && <p className="pt-muted">None added yet.</p>}
+            {list('certifications').map((c, i) => {
+              const link = safeUrl(c.link)
+              return (
+                <div key={i} className="sp-entry sp-cert">
+                  <Award size={34} aria-hidden="true" />
+                  <div>
+                    <h3>{c.name}</h3>
+                    {c.provider && <p>Provider: {c.provider}</p>}
+                    {c.date && <p>Issued: {c.date}</p>}
+                    {link && <p><a href={link} target="_blank" rel="noopener noreferrer nofollow ugc">View certificate</a></p>}
+                  </div>
+                </div>
+              )
+            })}
+          </Card>
+        )}
+        <Entries title="Employment history" items={list('employment')} own={own} to="#employment" head={(e) => [e.title, e.company].filter(Boolean).join(' | ')} />
+        <Entries title="Other experience" items={list('experience')} own={own} to="#experience" head={(e) => e.title} />
       </div>
     </section>
+  )
+}
+
+function EditLink({ to = '', href, label }) {
+  return <Link className="sp-edit" to={href || EDIT + to} aria-label={label} title={label}><Pencil size={15} /></Link>
+}
+
+function Side({ title, icon: Icon, own, to, children }) {
+  return (
+    <div className="sp-block">
+      <h2>{Icon && <Icon size={17} aria-hidden="true" />}{title}{own && to && <EditLink to={to} label={`Edit ${title.toLowerCase()}`} />}</h2>
+      {children}
+    </div>
+  )
+}
+
+function Section({ title, own, to, href, id, children }) {
+  return (
+    <section id={id}>
+      <div className="sp-sec-head"><h2>{title}</h2>{own && <EditLink to={to} href={href} label={`Edit ${title.toLowerCase()}`} />}</div>
+      {children}
+    </section>
+  )
+}
+
+function Card({ title, own, to, children }) {
+  return (
+    <div className="sp sp-card">
+      <div className="sp-sec-head"><h2>{title}</h2>{own && <EditLink to={to} label={`Edit ${title.toLowerCase()}`} />}</div>
+      {children}
+    </div>
+  )
+}
+
+function Entries({ title, items, own, to, head }) {
+  if (!own && items.length === 0) return null
+  return (
+    <Card title={title} own={own} to={to}>
+      {items.length === 0 && <p className="pt-muted">None added yet.</p>}
+      {items.map((e, i) => (
+        <div key={i} className="sp-entry">
+          <h3>{head(e)}</h3>
+          {e.dates && <p>{e.dates}</p>}
+          {e.text && <More text={e.text} limit={320} />}
+        </div>
+      ))}
+    </Card>
+  )
+}
+
+function More({ text, limit }) {
+  const [open, setOpen] = useState(false)
+  const long = text.length > limit + 60
+  return (
+    <div className="sp-more">
+      <p className="mk-bio">{long && !open ? `${text.slice(0, limit).replace(/\s+\S*$/, '')}…` : text}</p>
+      {long && <button type="button" className="pt-link" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{open ? 'less' : 'more'}</button>}
+    </div>
+  )
+}
+
+function ShareButton({ seller }) {
+  const [copied, setCopied] = useState(false)
+  const share = async () => {
+    const url = `https://aeseller.com${sellerPath(seller.slug)}`
+    try {
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: seller.display_name, url })
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      /* closed the share sheet, or the browser blocks copying */
+    }
+  }
+  return <button type="button" className="sp-share" onClick={share}>{copied ? <><Check size={16} /> Link copied</> : <>Share <Share2 size={16} /></>}</button>
+}
+
+function Video({ url, name, own }) {
+  const [playing, setPlaying] = useState(false)
+  const id = youtubeId(url)
+  const link = safeUrl(url)
+  if (!link && !own) return null
+  return (
+    <Side title={`Meet ${name.split(' ')[0]}`} own={own} to="#about-work">
+      {!link ? (
+        <p className="pt-muted">Add a short intro video.</p>
+      ) : !id ? (
+        <p><a href={link} target="_blank" rel="noopener noreferrer nofollow ugc">Watch the video <ExternalLink size={13} aria-hidden="true" /></a></p>
+      ) : playing ? (
+        <iframe className="sp-video" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`} title={`Video by ${name}`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+      ) : (
+        <button type="button" className="sp-video" onClick={() => setPlaying(true)} aria-label={`Play the video by ${name}`}>
+          <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" />
+          <span><Play size={22} /></span>
+        </button>
+      )}
+    </Side>
+  )
+}
+
+function Pager({ page, pages, onPage }) {
+  if (pages < 2) return null
+  return (
+    <div className="sp-pager">
+      <button type="button" onClick={() => onPage(page - 1)} disabled={page === 0} aria-label="Previous page"><ChevronLeft size={17} /></button>
+      <span>{page + 1} of {pages}</span>
+      <button type="button" onClick={() => onPage(page + 1)} disabled={page === pages - 1} aria-label="Next page"><ChevronRight size={17} /></button>
+    </div>
+  )
+}
+
+function Portfolio({ items }) {
+  const [page, setPage] = useState(0)
+  const size = 6
+  return (
+    <>
+      <div className="mk-portfolio">
+        {items.slice(page * size, (page + 1) * size).map((p) => {
+          const link = safeUrl(p.link)
+          return (
+            <article key={p.id} className="mk-work">
+              {p.image_url && <img src={p.image_url} alt={p.title} loading="lazy" />}
+              <div className="mk-work-body">
+                <h3>{p.title}</h3>
+                {p.status !== 'approved' && <span className={`pt-badge mk-post-${p.status}`}>{POST_STATUS[p.status]}</span>}
+                {p.description && <More text={p.description} limit={120} />}
+                {p.tech?.length > 0 && <div className="mk-tags">{p.tech.map((t) => <span key={t}>{t}</span>)}</div>}
+                {link && <a href={link} target="_blank" rel="noopener noreferrer nofollow ugc">View project →</a>}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+      <Pager page={page} pages={Math.ceil(items.length / size)} onPage={setPage} />
+    </>
+  )
+}
+
+function History({ items }) {
+  const [page, setPage] = useState(0)
+  const size = 5
+  return (
+    <>
+      <ul className="sp-history">
+        {items.slice(page * size, (page + 1) * size).map((h) => (
+          <li key={h.id}>
+            <h3>{h.title}</h3>
+            <p className="sp-hmeta"><Stars value={h.rating} size={15} /> <b>{Number(h.rating).toFixed(1)}</b> · {new Date(h.started).toLocaleDateString('en', { month: 'short', year: 'numeric' })} · {h.author}</p>
+            {h.comment && <p className="sp-quote">“{h.comment}”</p>}
+            {h.category && <div className="mk-tags"><span>{h.category}</span></div>}
+          </li>
+        ))}
+      </ul>
+      <Pager page={page} pages={Math.ceil(items.length / size)} onPage={setPage} />
+    </>
   )
 }
 
@@ -255,7 +509,7 @@ function RequestForm({ supabase, user, profile, seller, service, onClose }) {
   }
 
   return (
-    <div className="pt-card form-card mk-request">
+    <div className="form-card mk-request">
       <h2>{service ? `Request: ${service.title}` : 'Send a request'}</h2>
       {sent ? (
         <>

@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom'
 import { useEffect } from 'react'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -75,6 +75,13 @@ function ScrollToTop() {
   return null
 }
 
+// Profiles and the directory moved from /marketplace/<x> to /seller/<x> (vercel.json redirects full page loads).
+function OldSellerLink() {
+  const { slug } = useParams()
+  const { hash } = useLocation()
+  return <Navigate to={`/seller/${slug}${hash}`} replace />
+}
+
 // The router is provided by the caller: BrowserRouter in main.jsx, StaticRouter when prerendering.
 export default function App() {
   useSiteEffects()
@@ -144,8 +151,9 @@ export default function App() {
         <Route path="/marketplace/category/:cat" element={<Store />} />
         <Route path="/marketplace/category/:cat/:sub" element={<Store />} />
         <Route path="/marketplace/product/:slug" element={<ProductPage />} />
-        <Route path="/marketplace/developers" element={<Marketplace />} />
-        <Route path="/marketplace/:slug" element={<SellerPage />} />
+        <Route path="/seller/developers" element={<Marketplace />} />
+        <Route path="/seller/:slug" element={<SellerPage />} />
+        <Route path="/marketplace/:slug" element={<OldSellerLink />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/login" element={<Login />} />

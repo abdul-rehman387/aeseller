@@ -108,8 +108,8 @@ and SEO.
 
 ## Marketplace: hire developers
 
-`/marketplace/developers` lists sellers (developers/agencies) and their services; `/marketplace/<slug>` is a seller's
-page (`vercel.json` rewrites it to the prerendered `marketplace/profile.html` shell, which loads the data).
+`/seller/developers` lists sellers (developers/agencies) and their services; `/seller/<slug>` is a seller's
+page (`vercel.json` rewrites it to the prerendered `seller/profile.html` shell, which loads the data).
 
 - Anyone signed in can create a seller profile in **My Account > Seller profile**: photo, bio, skills, rates,
   portfolio (with screenshots, stored in the public `marketplace` storage bucket) and services with prices.
@@ -117,11 +117,15 @@ page (`vercel.json` rewrites it to the prerendered `marketplace/profile.html` sh
   profile from the account's name, email and phone. Admins can hide or feature sellers in **Admin > Sellers**.
 - Every service and portfolio project waits in **Admin > Posts to check** until an admin approves it. Changing its text,
   category, image or link sends it back for a new check; changing only price, delivery time or visibility does not.
+- Old `/marketplace/developers` and `/marketplace/<seller>` links redirect permanently to `/seller/...`.
+- The profile also shows working hours, local time, languages, education, certifications, employment and an intro video
+  (`SellerDetails.jsx`), and a work history made only of reviews by buyers whose request the seller answered
+  (`seller_reviews`, read through `seller_record()`). The verified badge is set in **Admin > Sellers**.
 - Contact sharing: a seller's email/phone/WhatsApp is shown to signed-in users only; a buyer's request sends their
   name/email/phone to the seller (**My Account > Marketplace requests**). No payments in the app.
 - **My Account > Settings > Delete my account** calls the `delete-account` Edge Function (required by Google Play).
 
-Database: `supabase/migrations/20261219000000_marketplace.sql`, `20261224000000_auto_approve_sellers.sql`. Deploy functions with
+Database: `supabase/migrations/20261219000000_marketplace.sql`, `20261224000000_auto_approve_sellers.sql`, `20261226000000_seller_profile_details.sql`. Deploy functions with
 `npx supabase functions deploy <name> --no-verify-jwt --use-api`.
 
 ## Deploying

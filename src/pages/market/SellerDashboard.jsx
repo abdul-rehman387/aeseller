@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { friendlyError } from '../../lib/useAuth'
-import { CATEGORIES, POST_STATUS, SELLER_STATUS, money, removeImage, slugify, splitList, uploadImage } from './data'
+import { CATEGORIES, POST_STATUS, SELLER_STATUS, money, removeImage, sellerPath, slugify, splitList, uploadImage } from './data'
+import SellerDetails from './SellerDetails'
 
 /** "Seller profile" tab in /account: profile, contact details, portfolio and services. */
 export default function SellerDashboard({ supabase, user, profile }) {
@@ -19,6 +20,15 @@ export default function SellerDashboard({ supabase, user, profile }) {
     load()
   }, [load])
 
+  // Edit links on the public profile point at one section, e.g. /account?tab=seller#education
+  const ready = Boolean(seller)
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (!ready || !id) return
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 150)
+    return () => clearTimeout(t)
+  }, [ready])
+
   if (seller === undefined) return <p className="pt-muted pt-pad">Loading…</p>
 
   return (
@@ -34,7 +44,7 @@ export default function SellerDashboard({ supabase, user, profile }) {
                 : 'Contact AE Seller if you have questions.'}
             </p>
           </div>
-          <Link className="btn btn-sm btn-ghost" to={`/marketplace/${seller.slug}`}>View my public page</Link>
+          <Link className="btn btn-sm btn-ghost" to={sellerPath(seller.slug)}>View my public page</Link>
         </div>
       )}
       {!seller && <StartSelling supabase={supabase} profile={profile} onDone={load} />}
@@ -44,6 +54,7 @@ export default function SellerDashboard({ supabase, user, profile }) {
           <ContactEditor supabase={supabase} user={user} profile={profile} />
           <ServicesEditor supabase={supabase} user={user} />
           <PortfolioEditor supabase={supabase} user={user} />
+          <SellerDetails supabase={supabase} seller={seller} onSaved={load} />
         </>
       )}
     </>
@@ -197,7 +208,7 @@ function ProfileEditor({ supabase, user, seller, onSaved }) {
           <label className="pt-label">
             Profile link*
             <input name="slug" value={f.slug} onChange={on} required maxLength={40} placeholder="your-name" />
-            <span className="pt-small pt-muted">aeseller.com/marketplace/{slugify(f.slug) || 'your-name'}</span>
+            <span className="pt-small pt-muted">aeseller.com/seller/{slugify(f.slug) || 'your-name'}</span>
           </label>
         </div>
         <label className="pt-label">Headline<input name="headline" value={f.headline} onChange={on} maxLength={120} placeholder="e.g. Full-stack React & Node.js developer" /></label>
@@ -212,7 +223,7 @@ function ProfileEditor({ supabase, user, seller, onSaved }) {
           <label className="pt-label">Currency<input name="currency" value={f.currency} onChange={on} maxLength={3} placeholder="USD" /></label>
           <label className="pt-label">Years of experience<input name="years_experience" type="number" min="0" max="60" value={f.years_experience} onChange={on} /></label>
         </div>
-        <div className="pt-three">
+        <div className="pt-three" id="links">
           <label className="pt-label">Website<input name="website" value={f.website} onChange={on} maxLength={300} /></label>
           <label className="pt-label">GitHub<input name="github" value={f.github} onChange={on} maxLength={300} /></label>
           <label className="pt-label">LinkedIn<input name="linkedin" value={f.linkedin} onChange={on} maxLength={300} /></label>
@@ -267,7 +278,7 @@ function ContactEditor({ supabase, user, profile }) {
   }
 
   return (
-    <div className="pt-card form-card">
+    <div className="pt-card form-card" id="contact-details">
       <h2>Contact details for buyers</h2>
       <p className="pt-small pt-muted" style={{ marginBottom: 14 }}>
         Shown on your public page to signed-in users only (hidden from search engines and anonymous visitors).
@@ -287,7 +298,7 @@ function ContactEditor({ supabase, user, profile }) {
   )
 }
 
-const EMPTY_SERVICE = { title: '', description: '', category: '', price_from: '', currency: 'USD', delivery_days: '', active: true }
+const EMPTY_SERVICE = { title: '', description: '', category: '', price_from: '', currency: 'USD', delivery_days: '', image_url: '', active: true }
 
 function ServicesEditor({ supabase, user }) {
   const [items, setItems] = useState(null)
@@ -313,7 +324,7 @@ function ServicesEditor({ supabase, user }) {
   }
 
   return (
-    <div className="pt-card">
+    <div className="pt-card" id="services">
       <div className="mk-section-head">
         <h2>My services</h2>
         {editing === null && <button className="btn btn-sm" onClick={() => setEditing('new')}>+ Add service</button>}
@@ -355,7 +366,7 @@ function ServicesEditor({ supabase, user }) {
 }
 
 function ServiceForm({ supabase, user, initial, onDone }) {
-  const [f, setF] = useState({ ...EMPTY_SERVICE, ...initial, price_from: initial.price_from ?? '', delivery_days: initial.delivery_days ?? '' })
+  const [f, setF] = useState({ ...EMPTY_SERVICE, ...initial, price_from: initial.price_from ?? '', delivery_days: initial.delivery_days ?? '', image_url: initial.image_url || '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const on = (e) => setF((s) => ({ ...s, [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
@@ -372,6 +383,7 @@ function ServiceForm({ supabase, user, initial, onDone }) {
       price_from: f.price_from === '' ? null : Number(f.price_from),
       currency: (f.currency || 'USD').toUpperCase(),
       delivery_days: f.delivery_days === '' ? null : Number(f.delivery_days),
+      image_url: f.image_url || null,
       active: f.active,
       updated_at: new Date().toISOString(),
     }
@@ -385,6 +397,7 @@ function ServiceForm({ supabase, user, initial, onDone }) {
 
   return (
     <form className="mk-subform" onSubmit={save}>
+      <ImageInput supabase={supabase} user={user} label="picture" value={f.image_url} onChange={(url) => setF((s) => ({ ...s, image_url: url }))} />
       <label className="pt-label">Service title*<input name="title" value={f.title} onChange={on} required minLength={3} maxLength={120} placeholder="e.g. Business website in React" /></label>
       <label className="pt-label">Description<textarea name="description" value={f.description || ''} onChange={on} rows={3} maxLength={3000} placeholder="What's included, what you need from the client…" /></label>
       <div className="pt-three">
@@ -438,7 +451,7 @@ function PortfolioEditor({ supabase, user }) {
   }
 
   return (
-    <div className="pt-card">
+    <div className="pt-card" id="portfolio">
       <div className="mk-section-head">
         <h2>My portfolio</h2>
         {editing === null && <button className="btn btn-sm" onClick={() => setEditing('new')}>+ Add project</button>}

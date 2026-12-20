@@ -7,6 +7,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/marketplace/:slug((?!product$|category$)[a-z0-9-]+)",
+      "destination": "/seller/:slug",
+      "permanent": true
+    },
+    {
       "source": "/about-us",
       "destination": "/about",
       "permanent": true
@@ -76,7 +81,7 @@
       ]
     },
     {
-      "source": "/(login|signup|account|admin|buyer|seller|cart|wishlist|marketplace/profile)",
+      "source": "/(login|signup|account|admin|buyer|seller|cart|wishlist|seller/profile)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -91,8 +96,8 @@
       "destination": "/marketplace/product"
     },
     {
-      "source": "/marketplace/:slug",
-      "destination": "/marketplace/profile"
+      "source": "/seller/:slug",
+      "destination": "/seller/profile"
     }
   ]
 }

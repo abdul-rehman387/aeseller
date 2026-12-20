@@ -39,6 +39,21 @@ export const money = (amount, currency = 'USD') => {
   }
 }
 
+export const sellerPath = (slug) => `/seller/${slug}`
+
+/** "8:54 am" in the seller's time zone, or '' when it is unknown. */
+export const localTime = (timeZone) => {
+  if (!timeZone) return ''
+  try {
+    return new Date().toLocaleTimeString('en', { timeZone, hour: 'numeric', minute: '2-digit' }).toLowerCase()
+  } catch {
+    return ''
+  }
+}
+
+export const youtubeId = (url) =>
+  String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/)?.[1] || null
+
 export const slugify = (s) =>
   String(s || '')
     .toLowerCase()

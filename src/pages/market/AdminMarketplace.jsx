@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
-import { SELLER_STATUS } from './data'
+import { SELLER_STATUS, sellerPath } from './data'
 import { Avatar } from './Marketplace'
 
 const FILTERS = [
@@ -53,7 +53,7 @@ export default function AdminMarketplace({ supabase }) {
           {FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <button className="btn btn-sm btn-ghost" onClick={load} title="Refresh">↻</button>
-        <Link className="btn btn-sm btn-ghost" to="/marketplace/developers">Open developer directory</Link>
+        <Link className="btn btn-sm btn-ghost" to="/seller/developers">Open developer directory</Link>
       </div>
       {error && <p className="form-error">{error}</p>}
       {rows === null ? (
@@ -68,8 +68,9 @@ export default function AdminMarketplace({ supabase }) {
                 <Avatar url={r.avatar_url} name={r.display_name} size={48} />
                 <div className="mk-card-title">
                   <strong>
-                    <Link to={`/marketplace/${r.slug}`} target="_blank">{r.display_name}</Link>
+                    <Link to={sellerPath(r.slug)} target="_blank">{r.display_name}</Link>
                     {r.featured && <span className="mk-featured">Featured</span>}
+                    {r.verified && <span className="mk-featured alt">Verified</span>}
                   </strong>
                   <span>{r.headline || '-'}</span>
                   <span className="pt-small pt-muted">
@@ -81,6 +82,7 @@ export default function AdminMarketplace({ supabase }) {
               <div className="mk-row-btns">
                 {r.status !== 'approved' && <button className="btn btn-sm" onClick={() => update(r, { status: 'approved' })}>{r.status === 'pending' ? 'Approve' : 'Make live'}</button>}
                 {r.status === 'approved' && <button className="btn btn-sm btn-ghost" onClick={() => update(r, { status: 'hidden' })}>Hide</button>}
+                <button className="btn btn-sm btn-ghost" onClick={() => update(r, { verified: !r.verified })}>{r.verified ? 'Remove badge' : 'Verify'}</button>
                 {r.status === 'approved' && (
                   <button className="btn btn-sm btn-ghost" onClick={() => update(r, { featured: !r.featured })}>
                     {r.featured ? 'Unfeature' : 'Feature'}
