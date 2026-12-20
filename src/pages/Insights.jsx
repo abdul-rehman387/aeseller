@@ -23,11 +23,6 @@ export default function Insights() {
           <span className="ghost">INSIGHTS</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <span className="cur">Insights</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Blog & Insights</p>
               <h1>Software Development Blog &amp; Insights</h1>
               <p className="lead">

@@ -32,13 +32,6 @@ export default function BrandStrategy() {
           <span className="ghost">BRAND</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Brand Strategy</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>A Brand People Actually Remember</p>
               <h1>Brand Strategy Services</h1>
               <p className="lead">

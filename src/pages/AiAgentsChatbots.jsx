@@ -32,13 +32,6 @@ export default function AiAgentsChatbots() {
           <span className="ghost">AI AGENTS</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">AI Agents & Chatbots</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>AI That Actually Does the Work</p>
               <h1>Custom AI Agents & Chatbots</h1>
               <p className="lead">

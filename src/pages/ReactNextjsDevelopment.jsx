@@ -32,13 +32,6 @@ export default function ReactNextjsDevelopment() {
           <span className="ghost">REACT</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">React / Next.js</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Modern Frontend Engineering</p>
               <h1>React & Next.js Development Services</h1>
               <p className="lead">

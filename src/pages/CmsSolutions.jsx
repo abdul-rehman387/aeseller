@@ -32,13 +32,6 @@ export default function CmsSolutions() {
           <span className="ghost">CMS</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">CMS Solutions</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Content Without the Bottleneck</p>
               <h1>CMS Solutions & Development Services</h1>
               <p className="lead">

@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { INFO_EMAIL } from '../data/contact'
 
 const sections = [
@@ -65,11 +64,6 @@ export default function Terms() {
     <>
       <section className="intro">
         <div className="wrap">
-          <p className="crumb">
-            <Link to="/">Home</Link>
-            <span className="sep">/</span>
-            <span className="cur">Terms of Service</span>
-          </p>
           <p className="eyebrow orange" style={{ marginBottom: 14 }}>Legal</p>
           <h1>Terms of Service</h1>
           <p className="lead">Last updated: January 2026. Please read these terms carefully before using our website or engaging our services.</p>

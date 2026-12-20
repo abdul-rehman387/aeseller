@@ -32,13 +32,6 @@ export default function NlpSolutions() {
           <span className="ghost">NLP</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">NLP Solutions</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Understand Language at Scale</p>
               <h1>NLP Solutions & Development Services</h1>
               <p className="lead">

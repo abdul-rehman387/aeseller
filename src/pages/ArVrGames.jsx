@@ -32,13 +32,6 @@ export default function ArVrGames() {
           <span className="ghost">AR/VR</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">AR/VR Games</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Games Built for Immersion</p>
               <h1>AR/VR Game Development Services</h1>
               <p className="lead">

@@ -32,13 +32,6 @@ export default function WorkflowAutomation() {
           <span className="ghost">AUTOMATION</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Workflow Automation</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Stop Doing It By Hand</p>
               <h1>AI Workflow Automation</h1>
               <p className="lead">

@@ -32,13 +32,6 @@ export default function SocialMediaMarketing() {
           <span className="ghost">SOCIAL</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Social Media</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Organic Growth, Not Vanity Metrics</p>
               <h1>Social Media Marketing Services</h1>
               <p className="lead">

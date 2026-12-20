@@ -32,13 +32,6 @@ export default function EnterpriseSoftware() {
           <span className="ghost">ENTERPRISE</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Enterprise Software</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Built for Scale & Complexity</p>
               <h1>Enterprise Software Development Services</h1>
               <p className="lead">

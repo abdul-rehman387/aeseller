@@ -9,7 +9,6 @@ export default function ErpSoftware() {
   return (
     <BusinessSystemPage
       ghost="ERP"
-      crumb="ERP Software"
       eyebrow="ERP & Business Management Software"
       h1="Custom ERP & Management Software Development"
       lead="Replace spreadsheets and disconnected apps with one ERP built around how your business works - inventory, accounting, HR, payroll, CRM, and reporting, with role-based access for every team."

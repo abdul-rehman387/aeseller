@@ -32,13 +32,6 @@ export default function CryptoTradingBots() {
           <span className="ghost">TRADING</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Crypto Trading Bots</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Your Strategy, Executed 24/7</p>
               <h1>Crypto Trading Bot Development</h1>
               <p className="lead">

@@ -32,13 +32,6 @@ export default function AiConsulting() {
           <span className="ghost">STRATEGY</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">AI Consulting</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>An AI Roadmap Grounded in ROI</p>
               <h1>AI Consulting Services</h1>
               <p className="lead">

@@ -75,13 +75,6 @@ export default function Marketplace() {
           <span className="ghost">DEVELOPERS</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/marketplace">Marketplace</Link>
-                <span className="sep">/</span>
-                <span className="cur">Hire Developers</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>AE Seller Marketplace</p>
               <h1>Hire Developers &amp; IT Experts</h1>
               <p className="lead">

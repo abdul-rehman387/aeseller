@@ -32,13 +32,6 @@ export default function LegacyModernization() {
           <span className="ghost">LEGACY</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Legacy Modernization</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Modernize Without the Risk</p>
               <h1>Legacy System Modernization Services</h1>
               <p className="lead">

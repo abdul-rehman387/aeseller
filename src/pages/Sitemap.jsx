@@ -65,11 +65,6 @@ export default function Sitemap() {
     <>
       <section className="intro">
         <div className="wrap">
-          <p className="crumb">
-            <Link to="/">Home</Link>
-            <span className="sep">/</span>
-            <span className="cur">Sitemap</span>
-          </p>
           <p className="eyebrow orange" style={{ marginBottom: 14 }}>Directory</p>
           <h1>Sitemap</h1>
           <p className="lead">Every page on the AE Seller site, organized in one place.</p>

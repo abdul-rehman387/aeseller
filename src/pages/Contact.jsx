@@ -28,11 +28,6 @@ export default function Contact() {
           <span className="ghost">CONTACT</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <span className="cur">Contact</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Get In Touch</p>
               <h1>Contact AE Seller</h1>
               <p className="lead">

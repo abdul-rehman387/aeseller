@@ -115,24 +115,6 @@ export default function ProductPage() {
   return (
     <section className="st-page st-product">
       <div className="wrap">
-        <p className="crumb">
-          <Link to="/">Home</Link>
-          <span className="sep">/</span>
-          <Link to="/marketplace">Marketplace</Link>
-          {cat && (
-            <>
-              <span className="sep">/</span>
-              <Link to={categoryPath(cat.slug)}>{cat.name}</Link>
-            </>
-          )}
-          {sub && (
-            <>
-              <span className="sep">/</span>
-              <Link to={categoryPath(cat.slug, sub.slug)}>{sub.name}</Link>
-            </>
-          )}
-        </p>
-
         <div className="st-pgrid">
           <div className="st-gallery">
             <div className="st-gallery-main">

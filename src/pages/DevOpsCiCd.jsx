@@ -32,13 +32,6 @@ export default function DevOpsCiCd() {
           <span className="ghost">CI/CD</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">DevOps CI/CD</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Deploy With Confidence</p>
               <h1>DevOps & CI/CD Pipeline Services</h1>
               <p className="lead">

@@ -72,11 +72,6 @@ export default function MobileApp() {
         <div className="mobile-hero-bg" />
         <div className="mobile-hero-ov" />
         <div className="wrap">
-          <p className="crumb" style={{ color: '#b9c4d2', marginBottom: 18 }}>
-            <Link to="/" style={{ color: '#b9c4d2' }}>Home</Link>
-            <span className="sep">/</span>
-            <span style={{ color: 'var(--orange)' }}>Mobile App Development</span>
-          </p>
           <p className="eyebrow" style={{ color: 'var(--orange)', marginBottom: 14 }}>USA's Top Mobile App Company</p>
           <h1>Mobile App Development Company USA</h1>
           <p className="hero-p">We build iOS, Android, and cross-platform apps that users love and businesses depend on. 800+ apps shipped, 98% client retention.</p>

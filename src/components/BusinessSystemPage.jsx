@@ -7,7 +7,6 @@ import TiltCard from './TiltCard'
 /** Shared layout for the POS and ERP service pages. */
 export default function BusinessSystemPage({
   ghost,
-  crumb,
   eyebrow,
   h1,
   lead,
@@ -31,13 +30,6 @@ export default function BusinessSystemPage({
           <span className="ghost">{ghost}</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">{crumb}</span>
-              </p>
               <p
                 className="eyebrow orange"
                 style={{

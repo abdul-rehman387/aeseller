@@ -15,13 +15,6 @@ export default function BlogArticle() {
     <>
       <section className="intro" style={{ paddingBottom: 0 }}>
         <div className="wrap">
-          <p className="crumb">
-            <Link to="/">Home</Link>
-            <span className="sep">/</span>
-            <Link to="/insights">Insights</Link>
-            <span className="sep">/</span>
-            <span className="cur">{post.h}</span>
-          </p>
           <div className="article-head">
             <span className="blog-meta">{post.topic} · {post.readTime}</span>
             <h1>{post.h}</h1>

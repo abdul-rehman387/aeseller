@@ -32,13 +32,6 @@ export default function SeoContent() {
           <span className="ghost">SEO</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">SEO / Content</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Rank Where It Matters</p>
               <h1>SEO & Content Marketing Services</h1>
               <p className="lead">

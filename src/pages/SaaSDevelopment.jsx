@@ -32,13 +32,6 @@ export default function SaaSDevelopment() {
           <span className="ghost">SAAS</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">SaaS Development</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Multi-Tenant, Subscription-Ready</p>
               <h1>SaaS Product Development Services</h1>
               <p className="lead">

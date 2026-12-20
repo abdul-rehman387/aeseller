@@ -26,11 +26,6 @@ export default function Industries() {
           <span className="ghost">INDUSTRIES</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <span className="cur">Industries</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Domain Expertise</p>
               <h1>AI & Automation Solutions for the IT Industry</h1>
               <p className="lead">

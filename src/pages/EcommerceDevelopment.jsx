@@ -32,13 +32,6 @@ export default function EcommerceDevelopment() {
           <span className="ghost">SHOP</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">E-Commerce</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Built to Convert</p>
               <h1>E-Commerce Development Services</h1>
               <p className="lead">

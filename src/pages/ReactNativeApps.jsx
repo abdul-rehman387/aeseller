@@ -32,13 +32,6 @@ export default function ReactNativeApps() {
           <span className="ghost">REACT NATIVE</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">React Native Apps</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>JavaScript-Powered Native Apps</p>
               <h1>React Native App Development Services</h1>
               <p className="lead">

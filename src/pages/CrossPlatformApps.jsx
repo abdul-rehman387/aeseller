@@ -30,13 +30,6 @@ export default function CrossPlatformApps() {
           <span className="ghost">CROSS-PLATFORM</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Cross-Platform Apps</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>One Codebase, Every Platform</p>
               <h1>Cross-Platform App Development That Feels Native</h1>
               <p className="lead">

@@ -46,13 +46,6 @@ export default function AndroidAppDevelopment() {
           <span className="ghost">ANDROID</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/mobile-app-development">Mobile App Development</Link>
-                <span className="sep">/</span>
-                <span className="cur">Android App Development</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Native Apps for Every Android Device</p>
               <h1>Android App Development Services</h1>
               <p className="lead">

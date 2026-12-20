@@ -32,13 +32,6 @@ export default function CasualMobileGames() {
           <span className="ghost">CASUAL</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Casual Mobile Games</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Simple to Play, Hard to Put Down</p>
               <h1>Casual Mobile Game Development Services</h1>
               <p className="lead">

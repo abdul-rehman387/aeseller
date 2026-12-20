@@ -22,11 +22,6 @@ export default function About() {
           <span className="ghost">ABOUT US</span>
           <div className="intro-grid">
             <div className="about-body">
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <span className="cur">About Us</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>About AE Seller</p>
               <h1>About AE Seller: Custom Software &amp; Automation</h1>
               <p>

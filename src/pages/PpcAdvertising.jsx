@@ -32,13 +32,6 @@ export default function PpcAdvertising() {
           <span className="ghost">PPC</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">PPC Advertising</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Every Dollar, Accounted For</p>
               <h1>PPC Advertising Services</h1>
               <p className="lead">

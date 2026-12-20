@@ -169,24 +169,6 @@ export default function Store() {
   return (
     <section className="st-page">
       <div className="wrap">
-        <p className="crumb">
-          <Link to="/">Home</Link>
-          <span className="sep">/</span>
-          {cat ? <Link to={home}>Marketplace</Link> : <span className="cur">Marketplace</span>}
-          {cat && (
-            <>
-              <span className="sep">/</span>
-              {sub ? <Link to={categoryPath(cat.slug)}>{cat.name}</Link> : <span className="cur">{cat.name}</span>}
-            </>
-          )}
-          {sub && (
-            <>
-              <span className="sep">/</span>
-              <span className="cur">{sub.name}</span>
-            </>
-          )}
-        </p>
-
         <div className="st-top">
           <div className="st-title">
             <p className="eyebrow orange">{user?.ready ? (user.seller ? 'Seller marketplace' : 'Buyer marketplace') : 'AE Seller Marketplace'}</p>

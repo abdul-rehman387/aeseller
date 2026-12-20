@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { INFO_EMAIL } from '../data/contact'
 
 const sections = [
@@ -55,11 +54,6 @@ export default function Privacy() {
     <>
       <section className="intro">
         <div className="wrap">
-          <p className="crumb">
-            <Link to="/">Home</Link>
-            <span className="sep">/</span>
-            <span className="cur">Privacy Policy</span>
-          </p>
           <p className="eyebrow orange" style={{ marginBottom: 14 }}>Legal</p>
           <h1>Privacy Policy</h1>
           <p className="lead">Last updated: January 2026. This policy explains what information AE Seller collects, how we use it, and the choices you have.</p>

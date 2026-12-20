@@ -100,14 +100,6 @@ export default function SellerPage() {
   return (
     <section className="portal mk-profile">
       <div className="wrap">
-        <p className="crumb">
-          <Link to="/">Home</Link>
-          <span className="sep">/</span>
-          <Link to="/seller/developers">Developers</Link>
-          <span className="sep">/</span>
-          <span className="cur">{seller.display_name}</span>
-        </p>
-
         {isOwner && seller.status !== 'approved' && (
           <p className="pt-warn">Only you can see this page: your profile is {seller.status === 'pending' ? 'on hold' : seller.status === 'hidden' ? 'hidden by an admin' : 'not approved'}. Please contact AE Seller.</p>
         )}

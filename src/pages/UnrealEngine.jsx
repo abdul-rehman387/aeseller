@@ -32,13 +32,6 @@ export default function UnrealEngine() {
           <span className="ghost">UNREAL</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Unreal Engine</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>AAA-Grade Visuals</p>
               <h1>Unreal Engine Development Services</h1>
               <p className="lead">

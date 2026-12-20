@@ -32,13 +32,6 @@ export default function CloudMigration() {
           <span className="ghost">MIGRATE</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Cloud Migration</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Move Without the Downtime</p>
               <h1>Cloud Migration Services</h1>
               <p className="lead">

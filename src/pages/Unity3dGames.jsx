@@ -32,13 +32,6 @@ export default function Unity3dGames() {
           <span className="ghost">UNITY</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Unity 3D Games</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Cross-Platform Games, One Engine</p>
               <h1>Unity 3D Game Development Services</h1>
               <p className="lead">

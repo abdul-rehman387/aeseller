@@ -32,13 +32,6 @@ export default function AzureDevOps() {
           <span className="ghost">AZURE</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Azure DevOps</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Ship Faster, Break Less</p>
               <h1>Azure DevOps Services</h1>
               <p className="lead">

@@ -1757,18 +1757,6 @@ footer {
   display: grid;
   position: relative;
 }
-.crumb {
-  margin-bottom: 26px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.crumb .sep {
-  color: #c2cad6;
-  margin: 0 10px;
-}
-.crumb .cur {
-  color: var(--orange);
-}
 .intro h1 {
   color: var(--ink);
   margin-bottom: 22px;
@@ -5069,9 +5057,6 @@ a.pic {
 }
 
 /* seller page */
-.mk-profile .crumb {
-  margin-bottom: 18px;
-}
 .mk-profile-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -5503,15 +5488,6 @@ header.scrolled .logo img {
   background: #fff;
   min-height: 70vh;
   padding: 130px 0 80px;
-}
-.st-page .crumb {
-  margin-bottom: 18px;
-}
-.st-page .crumb a {
-  color: var(--slate);
-}
-.st-page .crumb a:hover {
-  color: var(--orange);
 }
 .st-top {
   display: flex;

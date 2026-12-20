@@ -157,11 +157,6 @@ export default function Services() {
           <span className="ghost">SERVICES</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <span className="cur">Services</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>What We Do</p>
               <h1>AI, Automation & Software Development Services</h1>
               <p className="lead">

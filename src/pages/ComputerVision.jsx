@@ -32,13 +32,6 @@ export default function ComputerVision() {
           <span className="ghost">VISION</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Computer Vision</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Sight for Your Software</p>
               <h1>Computer Vision Development Services</h1>
               <p className="lead">

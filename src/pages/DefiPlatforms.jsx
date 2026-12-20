@@ -32,13 +32,6 @@ export default function DefiPlatforms() {
           <span className="ghost">DEFI</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">DeFi Platforms</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Finance, Rebuilt On-Chain</p>
               <h1>DeFi Platform Development Services</h1>
               <p className="lead">

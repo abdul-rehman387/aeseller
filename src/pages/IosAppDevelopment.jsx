@@ -46,13 +46,6 @@ export default function IosAppDevelopment() {
           <span className="ghost">iOS APPS</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/mobile-app-development">Mobile App Development</Link>
-                <span className="sep">/</span>
-                <span className="cur">iOS App Development</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Native Apps for iPhone & iPad</p>
               <h1>iOS App Development Services</h1>
               <p className="lead">

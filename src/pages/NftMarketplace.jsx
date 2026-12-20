@@ -32,13 +32,6 @@ export default function NftMarketplace() {
           <span className="ghost">NFT</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">NFT Marketplace</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Built for Creators and Collectors</p>
               <h1>NFT Marketplace Development Services</h1>
               <p className="lead">

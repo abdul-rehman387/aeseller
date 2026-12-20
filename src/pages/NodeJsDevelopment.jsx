@@ -32,13 +32,6 @@ export default function NodeJsDevelopment() {
           <span className="ghost">NODE</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Node.js Back-End</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Backend Engineering That Scales</p>
               <h1>Node.js Back-End Development Services</h1>
               <p className="lead">

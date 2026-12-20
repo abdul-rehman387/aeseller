@@ -32,13 +32,6 @@ export default function ApiIntegration() {
           <span className="ghost">API</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">API Integration</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Connect Everything</p>
               <h1>API Integration & Development Services</h1>
               <p className="lead">

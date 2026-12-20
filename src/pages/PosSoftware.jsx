@@ -9,7 +9,6 @@ export default function PosSoftware() {
   return (
     <BusinessSystemPage
       ghost="POS"
-      crumb="POS Software"
       eyebrow="Point of Sale Systems"
       h1="Custom POS Software Development"
       lead="Fast, reliable point-of-sale software for retail stores, restaurants, pharmacies, and multi-branch businesses - with billing, inventory, offline mode, and real-time reports in one system you own."

@@ -32,13 +32,6 @@ export default function TelegramDiscordBots() {
           <span className="ghost">BOTS</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <Link to="/services">Services</Link>
-                <span className="sep">/</span>
-                <span className="cur">Telegram / Discord Bots</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Automate Your Community</p>
               <h1>Telegram & Discord Bot Development</h1>
               <p className="lead">

@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
 import { ArrowRight } from 'lucide-react'
 import HeroCtas from '../components/HeroCtas'
@@ -67,11 +66,6 @@ export default function Technologies() {
           <span className="ghost">TECH</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <span className="cur">Technologies</span>
-              </p>
               <p className="eyebrow orange" style={{ marginBottom: 14 }}>Our Stack</p>
               <h1>Our Software Development Technology Stack</h1>
               <p className="lead">

@@ -153,11 +153,6 @@ export default function Portfolio() {
           <span className="ghost">PORTFOLIO</span>
           <div className="intro-grid">
             <div>
-              <p className="crumb">
-                <Link to="/">Home</Link>
-                <span className="sep">/</span>
-                <span className="cur">Portfolio</span>
-              </p>
               <p
                 className="eyebrow orange"
                 style={{
