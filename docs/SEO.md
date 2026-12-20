@@ -60,6 +60,31 @@ After a deploy, run `node scripts/seo-live-check.mjs` and submit `https://aesell
 3. Search Console > Settings > Users and permissions: add the service-account email with **Restricted** (read) permission.
 4. Run the report command above. Do not use the Google Indexing API for these pages - it only supports JobPosting/BroadcastEvent content.
 
+## SEO plan (from the audit of 2026-12-20)
+
+**Done:** empty categories hidden from search, products in the store HTML, share image, smaller photos, new titles,
+article <-> service links.
+
+**To do, in order**
+1. Vercel > Domains: `aeseller.com` = Production, `www.aeseller.com` = 308 redirect to `aeseller.com`. Then Supabase >
+   Authentication > URL Configuration: Site URL `https://aeseller.com`, Redirect URLs include `https://aeseller.com/**`.
+2. Search Console: domain property, submit the sitemap, create the API key (see "Search Console API setup").
+3. POS, ERP and AI agent pages: add cost and timeline, custom vs ready-made, a real case study, security and technology.
+4. Articles: real author and `published` date in `src/data/blogPosts.js`; expand the short ones.
+5. Real social profile links in `SAME_AS` (`src/seo/routes.js`).
+6. Upload the large product pictures again so they are saved as small WebP files.
+7. Real profiles and reviews on directories such as Clutch and G2.
+
+**Page ideas** (from competitor gaps; re-rank with Search Console data): POS software cost; custom POS vs Square, Shopify POS
+and Lightspeed; ERP cost and timeline; custom ERP vs Odoo; AI agent vs chatbot; n8n vs Make vs Zapier; restaurant POS;
+pharmacy POS with batch and expiry; connecting a POS to Shopify or WooCommerce; software company in Coquitlam / Vancouver.
+
+**Every week**
+1. `node scripts/seo-live-check.mjs` - the live site.
+2. `GSC_CREDENTIALS=key.json node scripts/gsc-report.mjs` - Search Console (after step 2 above).
+3. `lighthouse https://aeseller.com/ --view` - speed.
+4. Improve one page that ranks on positions 5-20, or has many impressions and few clicks.
+
 ## Rollback
 
 All changes are build-time. To revert prerendering only: set `"build": "vite build"` in `package.json` and add an SPA rewrite in `vercel.json` (this also restores the soft-404 problem).
