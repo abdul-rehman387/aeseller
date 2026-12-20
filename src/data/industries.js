@@ -1,9 +1,9 @@
 import corporateImg from '../assets/Corporate.jpg'
-import ecommerceImg from '../assets/eCommerce.jpg'
-import educationImg from '../assets/Education.jpg'
-import logisticsImg from '../assets/Logistics.jpg'
-import saasImg from '../assets/Saas.jpg'
-import cloudImg from '../assets/Cloud.jpg'
+import ecommerceImg from '../assets/eCommerce.webp'
+import educationImg from '../assets/Education.webp'
+import logisticsImg from '../assets/Logistics.webp'
+import saasImg from '../assets/Saas.webp'
+import cloudImg from '../assets/Cloud.webp'
 
 export const industries = [
   { h: 'Corporate', p: 'Business websites, internal tools, and workflow platforms built for scale and reliability.', img: corporateImg },

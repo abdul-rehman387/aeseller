@@ -67,12 +67,12 @@ if (isProd) {
 // legacy store/blog URLs
 for (const [path, expected] of [
   ['/shop/', [301, 308, 404]], ['/shop', 404], ['/product/anything', 404], ['/product-category/electronics', 404],
-  ['/product-tag/iphone', 404], ['/brand/starlet', 404], ['/cart', 404], ['/my-account', 404],
+  ['/product-tag/iphone', 404], ['/brand/starlet', 404], ['/my-account', 404],
   ['/best-gadgets-in-uae-2025-top-tech-you-must-have-this-year', 404],
 ]) await expectStatus(path, expected, 'legacy URL gone')
-await expectStatus('/brand/ae-seller', 301, 'brand page redirects')
-await expectStatus('/about-us', 301, 'legacy about redirects')
-await expectStatus('/blog', 301, 'legacy blog redirects')
+await expectStatus('/brand/ae-seller', [301, 308], 'brand page redirects')
+await expectStatus('/about-us', [301, 308], 'legacy about redirects')
+await expectStatus('/blog', [301, 308], 'legacy blog redirects')
 
 const failed = results.filter(r => !r.ok)
 for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.check}${r.detail ? `  (${r.detail})` : ''}`)

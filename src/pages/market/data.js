@@ -83,11 +83,35 @@ export const safeUrl = (u) => {
 export const digits = (s) => String(s || '').replace(/[^\d]/g, '')
 
 const MAX_BYTES = 2 * 1024 * 1024
+const MAX_SOURCE_BYTES = 12 * 1024 * 1024
+const MAX_SIDE = 1600
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
-/** Upload an image to the public `marketplace` bucket under the user's folder; returns its URL. */
-export async function uploadImage(supabase, userId, file) {
-  if (!TYPES.includes(file.type)) throw new Error('Please choose a JPG, PNG or WebP image.')
+/** Smaller WebP copy of a picture. Returns the original if that is already smaller or the browser cannot convert it. */
+async function shrinkImage(file) {
+  try {
+    const bmp = await createImageBitmap(file)
+    const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bmp.width * k)
+    canvas.height = Math.round(bmp.height * k)
+    const ctx = canvas.getContext('2d')
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    bmp.close()
+    const out = await new Promise((done) => canvas.toBlob(done, 'image/webp', 0.82))
+    // Browsers that cannot write WebP return a PNG instead.
+    return out?.type === 'image/webp' && out.size < file.size ? out : file
+  } catch {
+    return file
+  }
+}
+
+/** Shrink an image and upload it to the public `marketplace` bucket under the user's folder; returns its URL. */
+export async function uploadImage(supabase, userId, original) {
+  if (!TYPES.includes(original.type)) throw new Error('Please choose a JPG, PNG or WebP image.')
+  if (original.size > MAX_SOURCE_BYTES) throw new Error('Image must be 12 MB or smaller.')
+  const file = await shrinkImage(original)
   if (file.size > MAX_BYTES) throw new Error('Image must be 2 MB or smaller.')
   const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`

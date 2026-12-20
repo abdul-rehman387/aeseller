@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ChevronDown, Heart, LayoutGrid, List, Plus, Search, ShoppingCart, SlidersHorizontal, X, ArrowRight, Users } from 'lucide-react'
 import { getSupabase } from '../../lib/supabase'
 import { friendlyError } from '../../lib/useAuth'
 import { industries as INDUSTRY_CARDS } from '../../data/industries'
 import {
-  CATALOG, DEVELOPERS_PATH, INDUSTRIES, PRODUCT_LIST_COLS, PRODUCT_TYPES, SHOWCASE, SORTS,
+  CATALOG, DEVELOPERS_PATH, INDUSTRIES, PRODUCT_LIST_COLS, PRODUCT_TYPES, SHOWCASE, SORTS, STORE_PATH,
   categoryPath, effectivePrice, getCategory, getSub, isDiscounted, sortProducts,
 } from './catalog'
 import ProductCard, { CategoryIcon } from './ProductCard'
+import { prerenderedList } from './prerendered'
 import { useShop } from './shop'
 import useStoreHome, { SIGNUP_TO_LIST } from './useStorePath'
 import NotFound from '../NotFound'
@@ -44,6 +45,9 @@ function loadProducts() {
   return cache
 }
 
+const noSubscribe = () => () => {}
+const NO_PARAMS = new URLSearchParams()
+
 const listOf = (v) => (v ? v.split(',').filter(Boolean) : [])
 
 /** /marketplace, /marketplace/category/:cat and /marketplace/category/:cat/:sub */
@@ -51,21 +55,29 @@ export default function Store() {
   const { cat: catSlug, sub: subSlug } = useParams()
   const cat = catSlug ? getCategory(catSlug) : null
   const sub = subSlug ? getSub(cat, subSlug) : null
-  const [params, setParams] = useSearchParams()
+  const { pathname } = useLocation()
+  const [urlParams, setParams] = useSearchParams()
+  // The built HTML has no filters, so the first render ignores ?q=, ?sort= and so on to match it.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false)
+  const params = hydrated ? urlParams : NO_PARAMS
   const navigate = useNavigate()
   const shopState = useShop()
   const { user, home } = useStoreHome()
-  const [products, setProducts] = useState(null)
+  const [loaded, setLoaded] = useState(null)
   const [error, setError] = useState('')
   const [view, setView] = useState('grid')
   const [drawer, setDrawer] = useState(false)
   const [qInput, setQInput] = useState(params.get('q') || '')
 
+  // Products written into the page at build time, shown until the live list arrives.
+  const builtIn = useMemo(() => prerenderedList(pathname === '/buyer' || pathname === '/seller' ? STORE_PATH : pathname), [pathname])
+  const products = loaded ?? builtIn
+
   useEffect(() => {
     let on = true
     loadProducts()
-      .then((list) => on && setProducts(list))
-      .catch((e) => on && (setError(friendlyError(e)), setProducts([])))
+      .then((list) => on && setLoaded(list))
+      .catch((e) => on && (setError(friendlyError(e)), setLoaded(builtIn || [])))
     try {
       const v = window.localStorage.getItem('aes-view')
       // eslint-disable-next-line react-hooks/set-state-in-effect -- read a browser-only preference after hydration
@@ -76,6 +88,7 @@ export default function Store() {
     return () => {
       on = false
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once; builtIn is only a fallback
   }, [])
 
   // Keep the search box in step with the URL (back/forward, category links).
@@ -374,7 +387,7 @@ export default function Store() {
                     {shown.map((p) => <ProductCard key={p.id} p={p} state={shopState} view={view} />)}
                   </div>
                 ) : (
-                  <Empty any={products.length > 0} filtersOn={filtersOn} clear={() => setParams(new URLSearchParams(), { replace: true })} />
+                  <Empty any={filtersOn && products.length > 0} filtersOn={filtersOn} clear={() => setParams(new URLSearchParams(), { replace: true })} />
                 )}
               </>
             )}

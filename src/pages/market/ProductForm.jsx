@@ -211,7 +211,7 @@ export default function ProductForm({ supabase, user, initial, onClose, seller =
 
         <div className="st-img-row">
           <div>
-            <span className="pt-label">Thumbnail (JPG/PNG/WebP, 2 MB)</span>
+            <span className="pt-label">Thumbnail (JPG/PNG/WebP, 12 MB)</span>
             {f.thumbnail_url ? (
               <div className="st-img-prev">
                 <img src={imgSrc(f.thumbnail_url)} alt="" />

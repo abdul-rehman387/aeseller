@@ -2,6 +2,9 @@ import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, CodeXml, Headphones, Layers, MessageCircle, Rocket, Search } from 'lucide-react'
 import { ROUTES, getRoute, serviceFaq } from '../seo/routes'
 import { WHATSAPP_HREF } from '../data/contact'
+import { blogPosts } from '../data/blogPosts'
+import { articlesForService, linksForService } from '../data/relatedLinks'
+import LinkCards from './LinkCards'
 
 const PROCESS = [
   { ic: Search, h: 'Discover', p: 'Free consultation to understand your goals, users, and requirements.' },
@@ -22,14 +25,24 @@ function relatedServices(path) {
     .slice(0, 3)
 }
 
+/** Articles, portfolio work and store categories that fit this service. */
+function MoreLinks({ path }) {
+  const articles = articlesForService(path)
+    .map((slug) => blogPosts.find((b) => b.slug === slug))
+    .filter(Boolean)
+    .map((b) => ({ to: `/insights/${b.slug}`, h: b.h, p: b.p }))
+  return <LinkCards eyebrow="Learn More" title="Guides and Resources" items={[...linksForService(path), ...articles]} />
+}
+
 /**
  * Process, FAQ and related-services sections appended after every service page.
- * Pages with their own FAQ (home, POS, ERP) render their own sections instead.
+ * Pages with their own FAQ (POS, ERP) render their own sections and only get the links.
  */
 export default function ServiceExtras() {
   const { pathname } = useLocation()
   const route = getRoute(pathname)
-  if (!route?.service || route.faq) return null
+  if (!route?.service) return null
+  if (route.faq) return <MoreLinks path={route.path} />
   const faq = serviceFaq(route.service)
   const related = relatedServices(route.path)
 
@@ -103,6 +116,8 @@ export default function ServiceExtras() {
           </div>
         </section>
       )}
+
+      <MoreLinks path={route.path} />
     </>
   )
 }

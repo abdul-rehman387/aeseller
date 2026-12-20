@@ -122,6 +122,12 @@ for (const [target, from] of linkTargets) {
   err(from, `broken internal link -> ${target}`)
 }
 
+// Products must be reachable by links in the HTML, not only through the sitemap.
+for (const p of paths) {
+  if (p.startsWith('/marketplace/product/') && !linkTargets.has(p)) warn(p, 'no page links to this product')
+}
+if (!existsSync(join(dist, 'og-cover.png'))) err('og-cover.png', 'share image is missing')
+
 // Non-indexable pages
 const notFound = read(join(dist, '404.html'))
 if (!/<meta name="robots" content="noindex/.test(notFound)) err('404.html', 'missing noindex')

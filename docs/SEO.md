@@ -64,6 +64,18 @@ After a deploy, run `node scripts/seo-live-check.mjs` and submit `https://aesell
 
 All changes are build-time. To revert prerendering only: set `"build": "vite build"` in `package.json` and add an SPA rewrite in `vercel.json` (this also restores the soft-404 problem).
 
+## Changelog - 2026-12-20 audit fixes
+
+- Empty store categories are `noindex, follow` and left out of the sitemap. The build decides this from the published
+  products (`storePageProducts()` + `scripts/prerender.mjs`), so a category opens to Google on the **next deploy** after its
+  first product is published. If products cannot be loaded at build time, nothing is hidden.
+- Store and category pages are prerendered with their products (embedded as `#ae-products`), so every product has a normal link.
+- Default share image `public/og-cover.png` (1200x630); Twitter card is always `summary_large_image`.
+- New titles: home, industries, POS, ERP, AI agents.
+- Article <-> service links: edit `src/data/relatedLinks.js` when adding an article or service.
+- Photos converted to WebP. New uploads are shrunk to WebP (max 1600 px) in the browser before upload.
+- `seo-live-check.mjs`: accepts 301 or 308, and no longer expects `/cart` to be gone.
+
 ## Changelog - 2026-12-20 digital products marketplace
 
 - `/marketplace` is now the digital products store (`CollectionPage`); the developer directory moved to `/seller/developers` (old address redirects).

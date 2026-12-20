@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const ssrEntry = path.join(root, 'dist-ssr', 'entry-server.js')
 
-const { render, ROUTES, PRIVATE_ROUTES, NOT_FOUND_ROUTE, getSeo, buildHeadTags, productSeo, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } =
+const { render, ROUTES, PRIVATE_ROUTES, NOT_FOUND_ROUTE, getSeo, buildHeadTags, productSeo, storePageProducts, PRODUCT_LIST_COLS, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } =
   await import(pathToFileURL(ssrEntry).href)
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 
@@ -35,9 +35,11 @@ function headHtml(seo) {
     .join('\n    ')
 }
 
-function page(url, seo, product = null) {
-  const html = render(url, product)
-  const data = product ? `<script type="application/json" id="ae-product">${escapeJson(JSON.stringify(product))}</script>` : ''
+const jsonScript = (id, value) => (value ? `<script type="application/json" id="${id}">${escapeJson(JSON.stringify(value))}</script>` : '')
+
+function page(url, seo, { product = null, list = null } = {}) {
+  const html = render(url, { product, list })
+  const data = jsonScript('ae-product', product) + jsonScript('ae-products', list)
   // Replacer functions, so "$&"-style sequences in page content are never treated as patterns.
   return template
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeText(seo.title)}</title>`)
@@ -52,20 +54,12 @@ function fileFor(routePath) {
   return path.join(dist, `${routePath.slice(1)}.html`)
 }
 
-let count = 0
-// Portal pages (/login, /account, /admin...) get a noindex shell; they stay out of the sitemap.
-for (const route of [...ROUTES, ...PRIVATE_ROUTES]) {
-  const out = fileFor(route.path)
-  fs.mkdirSync(path.dirname(out), { recursive: true })
-  fs.writeFileSync(out, page(route.path, getSeo(route.path)))
-  count++
-}
-
 // Marketplace products published at build time get their own HTML with full <head> (title,
 // canonical, Product JSON-LD) and a sitemap entry. Products added later are served by the
 // /marketplace/product shell (vercel.json rewrite) until the next deploy.
 // Read with the public key, so only published products come back (RLS).
 let products = []
+let productsLoaded = false
 try {
   const res = await fetch(
     `${SUPABASE_URL}/rest/v1/products?status=eq.published&select=*&order=created_at.desc&limit=5000`,
@@ -73,15 +67,40 @@ try {
   )
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   products = await res.json()
+  productsLoaded = true
 } catch (e) {
   console.warn(`prerender: could not load marketplace products (${e.message}); product pages use the shell`)
 }
+const LIST_COLS = PRODUCT_LIST_COLS.split(', ')
+const listRow = (p) => Object.fromEntries(LIST_COLS.map((c) => [c, p[c]]))
+const MAX_LISTED = 200 // keeps store pages small; the browser loads the full list anyway
+
+// Categories without products stay open to visitors but are noindex and out of the sitemap until the
+// first deploy after a product is published in them.
+const emptyPages = new Set()
+
+let count = 0
+// Portal pages (/login, /account, /admin...) get a noindex shell; they stay out of the sitemap.
+for (const route of [...ROUTES, ...PRIVATE_ROUTES]) {
+  const rows = productsLoaded ? storePageProducts(route.path, products) : null
+  const seo = getSeo(route.path)
+  if (rows && !rows.length && route.path !== '/marketplace') {
+    emptyPages.add(route.path)
+    seo.robots = 'noindex, follow'
+  }
+  const list = rows && { path: route.path, rows: rows.slice(0, MAX_LISTED).map(listRow) }
+  const out = fileFor(route.path)
+  fs.mkdirSync(path.dirname(out), { recursive: true })
+  fs.writeFileSync(out, page(route.path, seo, { list }))
+  count++
+}
+
 for (const p of products) {
   if (!/^[a-z0-9][a-z0-9-]{2,79}$/.test(p.slug)) continue
   const seo = productSeo(p)
   const out = fileFor(seo.route.path)
   fs.mkdirSync(path.dirname(out), { recursive: true })
-  fs.writeFileSync(out, page(seo.route.path, seo, p))
+  fs.writeFileSync(out, page(seo.route.path, seo, { product: p }))
   count++
 }
 
@@ -92,7 +111,7 @@ const SITE = 'https://aeseller.com'
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...ROUTES.map((r) =>
+  ...ROUTES.filter((r) => !emptyPages.has(r.path)).map((r) =>
     [
       '  <url>',
       `    <loc>${r.path === '/' ? `${SITE}/` : SITE + r.path}</loc>`,
@@ -114,4 +133,4 @@ const sitemap = [
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
 
 fs.rmSync(path.join(root, 'dist-ssr'), { recursive: true, force: true })
-console.log(`Prerendered ${count} pages (${PRIVATE_ROUTES.length} portal/shell pages, ${products.length} products) + 404.html, wrote sitemap.xml`)
+console.log(`Prerendered ${count} pages (${PRIVATE_ROUTES.length} portal/shell pages, ${products.length} products, ${emptyPages.size} empty categories hidden from search) + 404.html, wrote sitemap.xml`)

@@ -1,7 +1,7 @@
 // Per-route SEO metadata (title, description, breadcrumbs, schema.org JSON-LD).
 // Plain JS with no React so it can also be used by the build-time prerender.
 import { blogPosts } from '../data/blogPosts.js'
-import { CATALOG, categoryPath, effectivePrice, productPath } from '../pages/market/catalog.js'
+import { CATALOG, STORE_PATH, categoryPath, effectivePrice, productPath } from '../pages/market/catalog.js'
 
 export const SITE_URL = 'https://aeseller.com'
 export const SITE_NAME = 'AE Seller'
@@ -10,7 +10,8 @@ export const SITE_FULL_NAME = 'AE Seller - Advanced Enterprise Seller'
 export const SITE_DESCRIPTION =
   'AE Seller (Advanced Enterprise Seller) is a software development company providing custom software, web apps, POS systems, ERP and management software, e-commerce, mobile apps, AI automation, and IT solutions.'
 const SCHEMA_PHONE = '+1-424-441-6410'
-export const DEFAULT_IMAGE = `${SITE_URL}/favicon-512.png`
+// Share picture for WhatsApp, Facebook, LinkedIn and X (1200x630).
+export const DEFAULT_IMAGE = `${SITE_URL}/og-cover.png`
 const LOGO_URL = `${SITE_URL}/favicon-512.png`
 const ORG_ID = `${SITE_URL}/#organization`
 const WEBSITE_ID = `${SITE_URL}/#website`
@@ -162,13 +163,13 @@ const MOBILE = { name: 'Mobile App Development', path: '/mobile-app-development'
 export const PAGE_ROUTES = [
   {
     path: '/',
-    title: 'AE Seller - Advanced Enterprise Seller | Software, POS & ERP',
+    title: 'Custom Software, POS & ERP Development | AE Seller',
     description: 'AE Seller (Advanced Enterprise Seller): custom software, web apps, POS systems, ERP and management software, e-commerce, and IT solutions for businesses.',
     faq: HOME_FAQ,
     updated: '2026-11-20',
   },
   { path: '/services', title: 'Software Development Services | AE Seller', description: 'Explore AE Seller software development services: custom and enterprise software, web and mobile apps, SaaS, AI agents, workflow automation, cloud and DevOps.', name: 'Services' },
-  { path: '/industries', title: 'AI & Automation for Tech Companies | AE Seller', description: 'AI agents, bots, and automation built for IT service providers, SaaS companies, fintech, and Web3 teams - designed around how technology businesses operate.', name: 'Industries' },
+  { path: '/industries', title: 'Industries We Serve | Custom Software by AE Seller', description: 'AI agents, bots, and automation built for IT service providers, SaaS companies, fintech, and Web3 teams - designed around how technology businesses operate.', name: 'Industries' },
   { path: '/technologies', title: 'Our Technology Stack | AE Seller', description: 'The languages, frameworks, and cloud platforms AE Seller uses to build software - React, Node.js, Python, .NET, Flutter, AWS, Azure, PostgreSQL and more.', name: 'Technologies' },
   { path: '/insights', title: 'Software Development Blog & Insights | AE Seller', description: 'Practical, engineering-led articles on software development, mobile apps, AI, cloud, and DevOps from the AE Seller team.', name: 'Insights' },
   { path: '/marketplace', title: 'Digital Products Marketplace: Templates, Software & AI Tools', description: 'Buy digital products from AE Seller: business templates, n8n and Zapier automations, WordPress and Shopify themes, POS, CRM and ERP software, and AI business tools.', name: 'Marketplace', type: 'CollectionPage' },
@@ -181,7 +182,7 @@ export const PAGE_ROUTES = [
   { path: '/react-native-apps', title: 'React Native App Development | AE Seller', description: 'React Native app development: one JavaScript codebase with real native UI on iOS and Android, built by engineers who ship production apps.', name: 'React Native Apps', crumbs: [SERVICES], service: 'React Native App Development' },
   {
     path: '/pos-software-development',
-    title: 'Custom POS Software Development | AE Seller',
+    title: 'Custom POS Software Development Company | AE Seller',
     description: 'Custom POS software for retail, restaurants, pharmacies, and multi-branch stores - fast billing, real-time inventory, offline mode, and e-commerce sync.',
     name: 'POS Software',
     crumbs: [SERVICES],
@@ -191,7 +192,7 @@ export const PAGE_ROUTES = [
   },
   {
     path: '/erp-software-development',
-    title: 'Custom ERP & Management Software Development | AE Seller',
+    title: 'Custom ERP Software Development Services | AE Seller',
     description: 'Custom ERP and business management software - inventory, accounting, HR, payroll, CRM, and reporting in one system built around how your business works.',
     name: 'ERP Software',
     crumbs: [SERVICES],
@@ -211,7 +212,7 @@ export const PAGE_ROUTES = [
   { path: '/computer-vision', title: 'Computer Vision Development Services | AE Seller', description: 'Computer vision systems that detect, classify, and track objects in real time - from production-line quality control to automated document processing.', name: 'Computer Vision', crumbs: [SERVICES], service: 'Computer Vision Development' },
   { path: '/nlp-solutions', title: 'NLP Development Services | AE Seller', description: 'Natural language processing systems that read, classify, summarize, and respond to text and speech - for document intelligence and intent-aware search.', name: 'NLP Solutions', crumbs: [SERVICES], service: 'Natural Language Processing Development' },
   { path: '/ai-consulting', title: 'AI Consulting Services | AE Seller', description: 'AI consulting that identifies which AI use cases are worth building - and which are not - so your investment lands on measurable business outcomes.', name: 'AI Consulting', crumbs: [SERVICES], service: 'AI Consulting' },
-  { path: '/ai-agents-chatbots', title: 'AI Agent & Chatbot Development | AE Seller', description: 'Custom AI agents and chatbots trained on your business - answering customers, qualifying leads, and automating back-office tasks around the clock.', name: 'AI Agents & Chatbots', crumbs: [SERVICES], service: 'AI Agent and Chatbot Development' },
+  { path: '/ai-agents-chatbots', title: 'AI Agent & Chatbot Development Company | AE Seller', description: 'Custom AI agents and chatbots trained on your business - answering customers, qualifying leads, and automating back-office tasks around the clock.', name: 'AI Agents & Chatbots', crumbs: [SERVICES], service: 'AI Agent and Chatbot Development' },
   { path: '/workflow-automation', title: 'AI Workflow Automation Services | AE Seller', description: 'Workflow automation that connects your tools and removes busywork - lead routing, order processing, reporting, and data entry with AI decision steps.', name: 'Workflow Automation', crumbs: [SERVICES], service: 'Workflow Automation' },
   { path: '/telegram-discord-bots', title: 'Telegram & Discord Bot Development | AE Seller', description: 'Custom Telegram and Discord bots that moderate, engage, and monetize your community - AI assistants, verification flows, alerts, and gated access.', name: 'Telegram / Discord Bots', crumbs: [SERVICES], service: 'Telegram and Discord Bot Development' },
   { path: '/crypto-trading-bots', title: 'Crypto Trading Bot Development | AE Seller', description: 'Custom crypto trading bots that execute your strategy on centralized and decentralized exchanges, with backtesting, risk controls, and live monitoring.', name: 'Crypto Trading Bots', crumbs: [SERVICES], service: 'Crypto Trading Bot Development' },
@@ -276,6 +277,16 @@ export const STORE_ROUTES = CATALOG.flatMap((c) => [
 ])
 
 export const ROUTES = [...PAGE_ROUTES, ...STORE_ROUTES, ...ARTICLE_ROUTES]
+
+/**
+ * Products shown on a store page: all of them on /marketplace, or one category or subcategory.
+ * Returns null for pages that are not store pages. Used by the build (scripts/prerender.mjs).
+ */
+export function storePageProducts(path, products) {
+  if (path === STORE_PATH) return products
+  const [, cat, sub] = path.match(/^\/marketplace\/category\/([^/]+)(?:\/([^/]+))?$/) || []
+  return cat ? products.filter((p) => p.category === cat && (!sub || p.subcategory === sub)) : null
+}
 
 export const NOT_FOUND_ROUTE = {
   path: '/404',
@@ -499,8 +510,14 @@ export function buildHeadTags(seo) {
     { tag: 'meta', attrs: { property: 'og:description', content: seo.description } },
     { tag: 'meta', attrs: { property: 'og:url', content: seo.url } },
     { tag: 'meta', attrs: { property: 'og:image', content: seo.image } },
+    ...(seo.image === DEFAULT_IMAGE
+      ? [
+          { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+          { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        ]
+      : []),
     { tag: 'meta', attrs: { property: 'og:image:alt', content: seo.title } },
-    { tag: 'meta', attrs: { name: 'twitter:card', content: seo.image === DEFAULT_IMAGE ? 'summary' : 'summary_large_image' } },
+    { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
     { tag: 'meta', attrs: { name: 'twitter:title', content: seo.title } },
     { tag: 'meta', attrs: { name: 'twitter:description', content: seo.description } },
     { tag: 'meta', attrs: { name: 'twitter:image', content: seo.image } },

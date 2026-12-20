@@ -130,7 +130,7 @@ function ImageInput({ supabase, user, value, onChange, label }) {
       {value && !busy && (
         <button type="button" className="pt-link" onClick={() => onChange('')}>Remove</button>
       )}
-      <span className="pt-small pt-muted">JPG, PNG or WebP, max 2 MB</span>
+      <span className="pt-small pt-muted">JPG, PNG or WebP, max 12 MB</span>
       {error && <p className="form-error">{error}</p>}
     </div>
   )

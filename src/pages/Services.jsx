@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
 import { ArrowRight } from 'lucide-react'
-import webDesignImg from '../assets/web-design.jpg'
-import webDevImg from '../assets/digital-idea.jpg'
+import webDesignImg from '../assets/web-design.webp'
+import webDevImg from '../assets/digital-idea.webp'
 import appDevImg from '../assets/mobile-app-development.webp'
-import ecommerceDevImg from '../assets/eCommerce.jpg'
+import ecommerceDevImg from '../assets/eCommerce.webp'
 import uiuxImg from '../assets/UIUX-design.webp'
-import graphicDesignImg from '../assets/Graphic-Design.jpg'
+import graphicDesignImg from '../assets/Graphic-Design.webp'
 import HeroCtas from '../components/HeroCtas'
 
 const unsplash = (id) => `https://images.unsplash.com/photo-${id}?w=600&q=80&auto=format`

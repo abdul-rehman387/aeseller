@@ -1,6 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import { blogPosts } from '../data/blogPosts'
+import { ARTICLE_SERVICES } from '../data/relatedLinks'
+import { getRoute } from '../seo/routes'
 import HeroCtas from '../components/HeroCtas'
+import LinkCards from '../components/LinkCards'
 import NotFound from './NotFound'
 
 export default function BlogArticle() {
@@ -10,6 +13,10 @@ export default function BlogArticle() {
   if (!post) return <NotFound />
 
   const related = blogPosts.filter(b => b.cat === post.cat && b.slug !== post.slug).slice(0, 3)
+  const services = (ARTICLE_SERVICES[post.slug] || [])
+    .map(getRoute)
+    .filter(Boolean)
+    .map((r) => ({ to: r.path, h: r.service, p: r.description }))
 
   return (
     <>
@@ -42,6 +49,8 @@ export default function BlogArticle() {
           </div>
         </div>
       </section>
+
+      <LinkCards eyebrow="How We Can Help" title="Related Services" items={services} />
 
       {related.length > 0 && (
         <section className="sec" style={{ background: 'var(--gray-bg)' }}>
