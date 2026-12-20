@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Heart, ShoppingCart, Trash2, CheckCircle2, MessageCircle } from 'lucide-react'
+import { Heart, ShoppingCart, X, CheckCircle2, MessageCircle } from 'lucide-react'
 import { getSupabase } from '../../lib/supabase'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import { WHATSAPP_HREF } from '../../data/contact'
@@ -39,11 +39,16 @@ function useProducts(ids, ready) {
 
 function Thumb({ p }) {
   const cat = getCategory(p.category)
+  const [failed, setFailed] = useState(false)
   return (
     <Link to={productPath(p.slug)} className="st-line-thumb">
-      {p.thumbnail_url ? <img src={imgSrc(p.thumbnail_url)} alt="" loading="lazy" /> : cat && <CategoryIcon name={cat.icon} size={26} />}
+      {p.thumbnail_url && !failed ? <img src={imgSrc(p.thumbnail_url)} alt="" onError={() => setFailed(true)} /> : cat && <CategoryIcon name={cat.icon} size={26} />}
     </Link>
   )
+}
+
+function RemoveX({ title, from, onClick }) {
+  return <button type="button" className="st-line-x" onClick={onClick} aria-label={`Remove ${title} from ${from}`} title="Remove"><X size={18} /></button>
 }
 
 /** /cart: cart + checkout. */
@@ -148,10 +153,10 @@ export function Cart() {
                   <span className="pt-small pt-muted">by {p.seller_name || 'AE Seller'}</span>
                   <div className="st-line-btns">
                     <button type="button" onClick={() => saveForLater(p.id)}><Heart size={14} /> Save for later</button>
-                    <button type="button" onClick={() => remove(p.id)}><Trash2 size={14} /> Remove</button>
                   </div>
                 </div>
                 <Price p={p} />
+                <RemoveX title={p.title} from="cart" onClick={() => remove(p.id)} />
               </li>
             ))}
           </ul>
@@ -231,10 +236,10 @@ export function Wishlist() {
                   ) : (
                     <button type="button" onClick={() => run(() => shop.toggleCart(p.id, true))}><ShoppingCart size={14} /> Add to cart</button>
                   )}
-                  <button type="button" onClick={() => run(() => shop.toggleWish(p.id, false))}><Trash2 size={14} /> Remove</button>
                 </div>
               </div>
               <Price p={p} />
+              <RemoveX title={p.title} from="wishlist" onClick={() => run(() => shop.toggleWish(p.id, false))} />
             </li>
           ))}
         </ul>
