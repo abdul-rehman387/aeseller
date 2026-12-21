@@ -6711,36 +6711,10 @@ header.scrolled .logo img {
   scroll-margin-top: 110px;
 }
 
-/* Cart sidebar, with the practice card payment */
+/* Cart sidebar, with the card payment form */
 .st-cart-side {
-  position: sticky;
-  top: 110px;
   display: grid;
   gap: 16px;
-}
-.st-democard {
-  display: grid;
-  gap: 12px;
-}
-.st-demo-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.pt-card .st-demo-head h2 {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 18px;
-}
-.st-demo-head > span {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #fff7e6;
-  color: #8a4b00;
-  font-size: 12px;
-  font-weight: 700;
 }
 .st-plastic {
   display: grid;
@@ -6752,7 +6726,6 @@ header.scrolled .logo img {
   color: #fff;
   font-size: 12.5px;
 }
-.st-plastic b,
 .st-plastic em {
   grid-column: 1 / -1;
 }
@@ -6760,15 +6733,14 @@ header.scrolled .logo img {
   font: 600 17px ui-monospace, Consolas, monospace;
   letter-spacing: 1px;
 }
-.st-democard label {
+.st-cc label {
   display: grid;
   gap: 4px;
   color: var(--slate);
   font-size: 12.5px;
   font-weight: 600;
 }
-.st-democard input,
-.st-democard select {
+.st-cc input {
   width: 100%;
   padding: 10px 12px;
   border: 1.5px solid var(--line);
@@ -6777,13 +6749,178 @@ header.scrolled .logo img {
   color: var(--ink);
   font: 14px Inter, sans-serif;
 }
-.st-democard input {
-  background: var(--gray-bg);
-}
 .st-demo-two {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+.st-plastic-brand {
+  justify-self: end;
+}
+.st-plastic-brand .st-brand {
+  background: #fff;
+}
+.st-plastic > span:last-child {
+  justify-self: end;
+}
+.st-brands {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+.st-brand {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  transition: opacity 0.2s;
+}
+.st-brand.dim {
+  opacity: 0.3;
+}
+.st-visa {
+  color: #1a1f71;
+  font: italic 800 13px/1 Inter, sans-serif;
+  letter-spacing: 0.5px;
+}
+.st-pay {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+.st-pay legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.st-pay-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.st-pay-opt.on {
+  border-color: var(--orange);
+  background: #fff8f2;
+}
+.st-pay-opt.off {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.st-pay-opt input {
+  flex: none;
+  accent-color: var(--orange);
+}
+.st-pay-opt > span:first-of-type {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.st-pay-opt b {
+  color: var(--ink);
+  font-size: 14px;
+}
+.st-pay-opt small {
+  color: var(--slate);
+  font-size: 12px;
+}
+.st-pay-ic {
+  flex: none;
+  color: var(--slate);
+}
+.st-cc,
+.st-later {
+  display: grid;
+  gap: 12px;
+}
+.st-cc-num {
+  position: relative;
+  display: block;
+}
+.st-cc-num input {
+  padding-right: 104px;
+  font-variant-numeric: tabular-nums;
+}
+.st-cc-num .st-brands {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+.st-cc-num .st-brand {
+  width: 40px;
+  height: 24px;
+}
+.st-cc input[aria-invalid] {
+  border-color: #b3261e;
+}
+.st-cc-err {
+  color: #b3261e;
+  font-size: 12px;
+  font-weight: 500;
+}
+.st-cc .btn svg {
+  margin-right: 2px;
+}
+.st-testcards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--slate);
+  font-size: 12px;
+  font-weight: 600;
+}
+.st-testcards button {
+  padding: 4px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  background: var(--gray-bg);
+  color: var(--ink);
+  font: 600 12px Inter, sans-serif;
+  cursor: pointer;
+}
+.st-testcards button:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.st-accept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.social-links {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.social-links a {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  color: #cdd6e1;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.social-links a:hover {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #fff;
 }
 .st-demo-result {
   display: grid;
@@ -7200,8 +7337,7 @@ header.scrolled .logo img {
     grid-column: 1;
     grid-row: auto;
   }
-  .st-paside,
-  .st-cart-side {
+  .st-paside {
     position: static;
   }
   .st-spec > div {

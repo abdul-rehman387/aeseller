@@ -18,3 +18,10 @@ export const WHATSAPP_DISPLAY = '+1 (424) 441-6410'
 export const WHATSAPP_NUMBER = '+14244416410'
 export const PHONE_HREF = `tel:${WHATSAPP_NUMBER}`
 export const WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER.slice(1)}?text=Hi%20AE%20Seller%2C%20I'd%20like%20to%20discuss%20a%20project.`
+
+// Official social accounts. Also used as schema.org sameAs, so Google links them to the brand.
+export const SOCIAL_LINKS = [
+  { id: 'instagram', label: 'Instagram', handle: '@aesellerofficial', href: 'https://www.instagram.com/aesellerofficial/' },
+  { id: 'facebook', label: 'Facebook', handle: '@aesellerofficial', href: 'https://www.facebook.com/aesellerofficial' },
+  { id: 'linkedin', label: 'LinkedIn', handle: 'AE Seller', href: 'https://www.linkedin.com/company/aeseller' },
+]

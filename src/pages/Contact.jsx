@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import {
-  CONTACT_EMAIL, INFO_EMAIL, PHONE_HREF, SERVICE_OPTIONS as services, WHATSAPP_DISPLAY, WHATSAPP_HREF,
+  CONTACT_EMAIL, INFO_EMAIL, PHONE_HREF, SERVICE_OPTIONS as services, SOCIAL_LINKS, WHATSAPP_DISPLAY, WHATSAPP_HREF,
 } from '../data/contact'
+import { FacebookIcon, InstagramIcon, LinkedInIcon } from '../components/SocialIcons'
 import useLeadForm from '../lib/useLeadForm'
+
+const SOCIAL_ICONS = { instagram: InstagramIcon, facebook: FacebookIcon, linkedin: LinkedInIcon }
 
 const details = [
   { ic: Mail, h: 'General Inquiries', p: INFO_EMAIL, href: `mailto:${INFO_EMAIL}` },
@@ -14,6 +17,7 @@ const details = [
   { ic: Clock, h: 'Business Hours', p: 'Mon – Fri, 9:00 AM – 6:00 PM' },
   { ic: MapPin, h: 'Office - Coquitlam, Canada', p: '1462 Moore Pl, Coquitlam, BC V3E 3B9' },
   { ic: MapPin, h: 'Office - Karachi, Pakistan', p: 'Shahrah-e-Faisal, Karachi' },
+  ...SOCIAL_LINKS.map((s) => ({ ic: SOCIAL_ICONS[s.id], h: s.label, p: s.id === 'linkedin' ? 'linkedin.com/company/aeseller' : s.handle, href: s.href, external: true })),
 ]
 
 export default function Contact() {

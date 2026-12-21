@@ -1,6 +1,7 @@
 // Per-route SEO metadata (title, description, breadcrumbs, schema.org JSON-LD).
 // Plain JS with no React so it can also be used by the build-time prerender.
 import { blogPosts } from '../data/blogPosts.js'
+import { SOCIAL_LINKS } from '../data/contact.js'
 import { CATALOG, STORE_PATH, categoryPath, effectivePrice, productPath } from '../pages/market/catalog.js'
 
 export const SITE_URL = 'https://aeseller.com'
@@ -16,7 +17,7 @@ const LOGO_URL = `${SITE_URL}/favicon-512.png`
 const ORG_ID = `${SITE_URL}/#organization`
 const WEBSITE_ID = `${SITE_URL}/#website`
 const EMAILS = ['info@aeseller.com', 'contact@aeseller.com']
-const SAME_AS = [] // add social profile URLs here
+const SAME_AS = SOCIAL_LINKS.map((s) => s.href)
 
 const KNOWS_ABOUT = [
   'Custom Software Development',

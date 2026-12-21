@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Heart, ShoppingCart, X, CheckCircle2, MessageCircle } from 'lucide-react'
+import { Heart, ShoppingCart, X, CheckCircle2, MessageCircle, Landmark } from 'lucide-react'
 import { getSupabase } from '../../lib/supabase'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import { WHATSAPP_HREF } from '../../data/contact'
@@ -8,7 +8,8 @@ import { PortalShell } from '../portal/ui'
 import { PRODUCT_LIST_COLS, effectivePrice, getCategory, imgSrc, priceLabel, productPath } from './catalog'
 import { CategoryIcon, Price } from './ProductCard'
 import { shop, useShop } from './shop'
-import DemoCard from './DemoCard'
+import CardPayment, { CardBrands } from './CardPayment'
+import { CARD_LIVE } from '../../lib/payments'
 
 /** Loads the published products for a list of ids (keeps the list's order). */
 function useProducts(ids, ready) {
@@ -71,8 +72,11 @@ export function Cart() {
     return Object.entries(m)
   }, [items])
   const free = totals.length > 0 && totals.every(([, v]) => v === 0)
-  // Practice card payment: admins, and anyone who opens /cart?demo=1. Real buyers do not see it.
-  const demo = !free && totals.length === 1 && (auth.isAdmin || params.get('demo') === '1')
+  // Card payment: test mode for admins and /cart?demo=1 until the payment company is connected
+  // (src/lib/payments.js). Other buyers see it as Coming soon and pay after ordering.
+  const cardOn = !free && totals.length === 1 && (CARD_LIVE || auth.isAdmin || params.get('demo') === '1')
+  const [picked, setPicked] = useState(null)
+  const method = cardOn ? picked ?? 'card' : 'later'
 
   const remove = (id) => shop.toggleCart(id, false).catch((e) => setError(friendlyError(e)))
   const saveForLater = async (id) => {
@@ -166,7 +170,7 @@ export function Cart() {
           </ul>
 
           <div className="st-cart-side">
-            <form className="pt-card st-summary" onSubmit={checkout}>
+            <section className="pt-card st-summary" aria-label="Order summary">
               <h2>Order summary</h2>
               <div className="st-sum-row"><span>Items</span><span>{items.length}</span></div>
               {totals.map(([cur, v]) => (
@@ -179,11 +183,31 @@ export function Cart() {
                   <p className="pt-muted pt-small">Sign in or create a free account to check out. Your cart is kept.</p>
                   <Link className="btn st-full" to={`/login?next=${encodeURIComponent('/cart')}`}>Sign in to check out</Link>
                   <Link className="btn btn-ghost st-full" to={`/signup?next=${encodeURIComponent('/cart')}`}>Create account</Link>
+                  <p className="st-accept pt-small pt-muted"><CardBrands /> Card payments coming soon</p>
                 </>
+              ) : free ? (
+                <form onSubmit={checkout}>
+                  <button className="btn st-full" disabled={busy}>{busy ? 'Placing order…' : 'Get free download'}</button>
+                </form>
               ) : (
                 <>
-                  {!free && (
-                    <>
+                  <fieldset className="st-pay">
+                    <legend>Payment method</legend>
+                    <label className={`st-pay-opt${method === 'card' ? ' on' : ''}${cardOn ? '' : ' off'}`}>
+                      <input type="radio" name="st-pay" value="card" checked={method === 'card'} disabled={!cardOn} onChange={() => setPicked('card')} />
+                      <span><b>Credit / debit card</b><small>{!cardOn ? 'Coming soon' : CARD_LIVE ? 'Visa and Mastercard' : 'Test mode'}</small></span>
+                      <CardBrands />
+                    </label>
+                    <label className={`st-pay-opt${method === 'later' ? ' on' : ''}`}>
+                      <input type="radio" name="st-pay" value="later" checked={method === 'later'} onChange={() => setPicked('later')} />
+                      <span><b>Pay after ordering</b><small>Bank transfer, PayPal or WhatsApp</small></span>
+                      <Landmark size={20} className="st-pay-ic" />
+                    </label>
+                  </fieldset>
+                  {method === 'card' ? (
+                    <CardPayment key={`${totals[0][0]}${totals[0][1]}`} total={totals[0][1]} currency={totals[0][0]} />
+                  ) : (
+                    <form className="st-later" onSubmit={checkout}>
                       <div className="fld">
                         <label htmlFor="st-phone">WhatsApp / phone (optional)</label>
                         <input id="st-phone" type="tel" maxLength={40} value={phone} placeholder="+1 555 000 0000" onChange={(e) => setPhone(e.target.value)} />
@@ -192,17 +216,14 @@ export function Cart() {
                         <label htmlFor="st-note">Note (optional)</label>
                         <textarea id="st-note" rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Preferred payment method, licence details…" />
                       </div>
-                    </>
+                      <button className="btn st-full" disabled={busy || totals.length > 1}>{busy ? 'Placing order…' : 'Place order'}</button>
+                      <p className="pt-small pt-muted">No payment is taken now. We confirm your order and send payment options (bank transfer, PayPal and more) by email.</p>
+                    </form>
                   )}
-                  <button className="btn st-full" disabled={busy || totals.length > 1}>
-                    {busy ? 'Placing order…' : free ? 'Get free download' : 'Place order'}
-                  </button>
-                  {!free && <p className="pt-small pt-muted">No payment is taken now. We confirm your order and send payment options (bank transfer, PayPal and more) by email.</p>}
                 </>
               )}
               {error && <p className="form-error">{error}</p>}
-            </form>
-            {demo && <DemoCard key={totals[0][1]} total={totals[0][1]} currency={totals[0][0]} />}
+            </section>
           </div>
         </div>
       )}
