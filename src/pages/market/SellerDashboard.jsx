@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { friendlyError } from '../../lib/useAuth'
+import { Loading } from '../portal/ui'
 import { ExternalLink, Eye, EyeOff, Pencil, Trash2 } from 'lucide-react'
 import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { CATEGORIES, POST_STATUS, SELLER_STATUS, money, removeImage, safeUrl, sellerPath, slugify, splitList, uploadImage } from './data'
@@ -31,7 +32,7 @@ export default function SellerDashboard({ supabase, user, profile }) {
     return () => clearTimeout(t)
   }, [ready])
 
-  if (seller === undefined) return <p className="pt-muted pt-pad">Loading…</p>
+  if (seller === undefined) return <Loading />
 
   return (
     <>
@@ -346,7 +347,7 @@ function ServicesEditor({ supabase, user }) {
         <ServiceForm supabase={supabase} user={user} initial={EMPTY_SERVICE} onDone={() => { setEditing(null); load() }} />
       )}
       {items === null ? (
-        <p className="pt-muted">Loading…</p>
+        <Loading />
       ) : items.length === 0 && editing !== 'new' ? (
         <p className="pt-muted">No services yet. Add what you offer, with a starting price.</p>
       ) : (
@@ -486,7 +487,7 @@ function PortfolioEditor({ supabase, user }) {
         <WorkForm supabase={supabase} user={user} initial={EMPTY_WORK} onDone={() => { setEditing(null); load() }} />
       )}
       {items === null ? (
-        <p className="pt-muted">Loading…</p>
+        <Loading />
       ) : items.length === 0 && editing !== 'new' ? (
         <p className="pt-muted">No projects yet. Add screenshots and links to your best work.</p>
       ) : (

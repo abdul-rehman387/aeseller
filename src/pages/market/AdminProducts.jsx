@@ -4,6 +4,7 @@ import { Archive, Copy, Download, ExternalLink, EyeOff, Pencil, Plus, Star, Star
 import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
+import { Loading } from '../portal/ui'
 import { getCategory, getSub, imgSrc, priceLabel, productPath, effectivePrice } from './catalog'
 import { CategoryIcon } from './ProductCard'
 import { removeImage } from './data'
@@ -161,7 +162,7 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
         </div>
       )}
       {rows === null ? (
-        <p className="pt-muted">Loading…</p>
+        <Loading />
       ) : shown.length === 0 ? (
         <p className="pt-muted">{rows.length ? 'No products match.' : status ? 'No products in this list.' : 'No products yet. Click “Add product” to create the first one.'}</p>
       ) : (

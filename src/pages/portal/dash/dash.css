@@ -99,6 +99,7 @@
 .ds-home { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
 .ds-home-main { min-width: 0; }
 .ds-kpis, .ds-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
+@media (width > 980px) { .ds-kpis:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ds-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 .ds .ds-kpi { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px; border: 0; text-align: left; cursor: pointer; transition: transform 0.2s; }
 .ds-kpi:hover { transform: translateY(-2px); }

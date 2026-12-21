@@ -12,7 +12,7 @@ const memory = {} // used when the browser blocks localStorage
 
 /** 'grid' or 'list' for one page, remembered in this browser. */
 // eslint-disable-next-line react-refresh/only-export-components -- the hook belongs to the toggle below
-export function useView(page, fallback = 'list') {
+export function useView(page, fallback = 'grid') {
   const key = `aes-view-${page}`
   const read = () => {
     let v = memory[key]

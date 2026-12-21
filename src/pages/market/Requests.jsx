@@ -4,6 +4,7 @@ import { Mail, MessageCircle, Phone } from 'lucide-react'
 import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
+import { Loading } from '../portal/ui'
 import { Stars } from './ProductCard'
 import { digits, sellerPath } from './data'
 
@@ -47,7 +48,7 @@ export default function Requests({ supabase, user }) {
 
   const mailto = (r) => `mailto:${r.buyer_email}?subject=${encodeURIComponent(`Your request on AE Seller Marketplace${r.service?.title ? `: ${r.service.title}` : ''}`)}`
 
-  if (received === null) return <p className="pt-muted pt-pad">Loading…</p>
+  if (received === null) return <Loading />
 
   return (
     <>

@@ -4,7 +4,8 @@ import { Heart, ShoppingCart, X, CheckCircle2, MessageCircle, Landmark } from 'l
 import { getSupabase } from '../../lib/supabase'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import { WHATSAPP_HREF } from '../../data/contact'
-import { PortalShell } from '../portal/ui'
+import { ViewToggle, useView } from '../../components/ViewTools'
+import { Loading, PortalShell } from '../portal/ui'
 import { PRODUCT_LIST_COLS, effectivePrice, getCategory, imgSrc, priceLabel, productPath } from './catalog'
 import { CategoryIcon, Price } from './ProductCard'
 import { shop, useShop } from './shop'
@@ -142,7 +143,7 @@ export function Cart() {
   return (
     <PortalShell eyebrow="Marketplace" title="Your cart" actions={<Link className="btn btn-sm btn-ghost" to="/marketplace">Continue shopping</Link>}>
       {items === null ? (
-        <p className="pt-muted pt-pad" role="status">Loading your cart…</p>
+        <Loading />
       ) : items.length === 0 ? (
         <div className="pt-card pt-center">
           <ShoppingCart size={40} className="st-empty-icon" />
@@ -235,14 +236,15 @@ export function Cart() {
 export function Wishlist() {
   const state = useShop()
   const items = useProducts(state.wish, state.ready)
+  const [view, setView] = useView('wishlist')
   const [error, setError] = useState('')
   const run = (fn) => fn().catch((e) => setError(friendlyError(e)))
 
   return (
-    <PortalShell eyebrow="Marketplace" title="Your wishlist" actions={<Link className="btn btn-sm btn-ghost" to="/cart">Cart ({state.cart.length})</Link>}>
+    <PortalShell eyebrow="Marketplace" title="Your wishlist" actions={<><ViewToggle view={view} onChange={setView} /><Link className="btn btn-sm btn-ghost" to="/cart">Cart ({state.cart.length})</Link></>}>
       {error && <p className="form-error">{error}</p>}
       {items === null ? (
-        <p className="pt-muted pt-pad" role="status">Loading…</p>
+        <Loading />
       ) : items.length === 0 ? (
         <div className="pt-card pt-center">
           <Heart size={40} className="st-empty-icon" />
@@ -251,7 +253,7 @@ export function Wishlist() {
           <Link className="btn" to="/marketplace">Browse the marketplace</Link>
         </div>
       ) : (
-        <ul className="st-lines st-lines-wide">
+        <ul className={`st-lines ${view === 'grid' ? 'st-lines-grid' : 'st-lines-wide'}`}>
           {items.map((p) => (
             <li key={p.id} className="st-line">
               <Thumb p={p} />

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSupabase } from '../../lib/supabase'
 import { friendlyError } from '../../lib/useAuth'
+import { Loading } from '../portal/ui'
 import { BadgeCheck } from 'lucide-react'
 import { ViewToggle, useView } from '../../components/ViewTools'
 import { CATEGORIES, money, sellerPath } from './data'
@@ -122,7 +123,7 @@ export default function Marketplace() {
           {error && <p className="form-error">{error}</p>}
 
           {loading ? (
-            <p className="pt-muted pt-pad" role="status">Loading the marketplace…</p>
+            <Loading />
           ) : view === 'sellers' ? (
             shownSellers.length === 0 ? (
               <Empty />

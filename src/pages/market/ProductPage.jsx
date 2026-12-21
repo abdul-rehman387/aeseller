@@ -7,6 +7,7 @@ import useAuth, { friendlyError } from '../../lib/useAuth'
 import { applyHead } from '../../lib/head'
 import { getSeo, productSeo } from '../../seo/routes'
 import { fmtDate } from '../portal/format'
+import { Loading } from '../portal/ui'
 import { INDUSTRIES, PRODUCT_LIST_COLS, PRODUCT_TYPES, categoryPath, effectivePrice, getCategory, getSub, imgSrc, productPath, sortProducts } from './catalog'
 import ProductCard, { BuyButtons, Price, Stars } from './ProductCard'
 import { shop, useShop } from './shop'
@@ -91,7 +92,7 @@ export default function ProductPage() {
     return (
       <section className="st-page">
         <div className="wrap">
-          <p className="pt-muted pt-pad" role="status">Loading product…</p>
+          <Loading />
         </div>
       </section>
     )

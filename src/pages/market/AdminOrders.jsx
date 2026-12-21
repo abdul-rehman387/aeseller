@@ -4,6 +4,7 @@ import { Mail, MessageCircle, MessageSquare, RotateCcw, Trash2, Undo2, X } from 
 import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
+import { Loading } from '../portal/ui'
 import { ORDER_STATUS, priceLabel, productPath } from './catalog'
 import { digits } from './data'
 
@@ -69,7 +70,7 @@ export default function AdminOrders({ supabase, go, initialStatus, initialQ = ''
       </div>
       {error && <p className="form-error">{error}</p>}
       {rows === null ? (
-        <p className="pt-muted">Loading…</p>
+        <Loading />
       ) : shown.length === 0 ? (
         <p className="pt-muted">No orders in this list.</p>
       ) : (

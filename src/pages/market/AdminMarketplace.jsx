@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, BadgeX, ExternalLink, EyeOff, Star, StarOff } from 'lucide-react'
+import { BadgeCheck, BadgeX, Banknote, ExternalLink, EyeOff, Star, StarOff } from 'lucide-react'
 import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
+import { Loading } from '../portal/ui'
+import { PAYOUT_METHODS } from './sales'
 import { SELLER_STATUS, sellerPath } from './data'
 import { Avatar } from './Marketplace'
 
@@ -21,6 +23,7 @@ export default function AdminMarketplace({ supabase }) {
   const [rows, setRows] = useState(null)
   const [stats, setStats] = useState({})
   const [error, setError] = useState('')
+  const [payout, setPayout] = useState(null) // { id, row }: the open payment details
 
   const load = useCallback(async () => {
     let q = supabase.from('seller_profiles').select('*').order('created_at', { ascending: false }).limit(500)
@@ -49,6 +52,12 @@ export default function AdminMarketplace({ supabase }) {
     load()
   }
 
+  const showPayout = async (id) => {
+    const { data, error: e } = await supabase.from('seller_payouts').select('*').eq('id', id).maybeSingle()
+    if (e) return setError(friendlyError(e))
+    setPayout({ id, row: data })
+  }
+
   return (
     <div className="pt-card">
       <div className="pt-toolbar">
@@ -61,7 +70,7 @@ export default function AdminMarketplace({ supabase }) {
       </div>
       {error && <p className="form-error">{error}</p>}
       {rows === null ? (
-        <p className="pt-muted">Loading…</p>
+        <Loading />
       ) : rows.length === 0 ? (
         <p className="pt-muted">No sellers in this list.</p>
       ) : (
@@ -83,6 +92,7 @@ export default function AdminMarketplace({ supabase }) {
                   </span>
                 </div>
               </div>
+              {payout?.id === r.id && <PayoutDetails row={payout.row} onClose={() => setPayout(null)} />}
               <div className="mk-row-btns">
                 {r.status !== 'approved' && <button className="btn btn-sm" onClick={() => update(r, { status: 'approved' })}>{r.status === 'pending' ? 'Approve' : 'Make live'}</button>}
                 <Link className="btn btn-sm btn-ghost" to={sellerPath(r.slug)} target="_blank">View profile</Link>
@@ -90,6 +100,7 @@ export default function AdminMarketplace({ supabase }) {
                   label={`Actions for ${r.display_name}`}
                   items={[
                     { icon: ExternalLink, label: 'Open profile', to: sellerPath(r.slug) },
+                    { icon: Banknote, label: 'Payment details', onClick: () => showPayout(r.id) },
                     { icon: r.verified ? BadgeX : BadgeCheck, label: r.verified ? 'Remove verified badge' : 'Verify', onClick: () => update(r, { verified: !r.verified }) },
                     r.status === 'approved' && { icon: r.featured ? StarOff : Star, label: r.featured ? 'Unfeature' : 'Feature', onClick: () => update(r, { featured: !r.featured }) },
                     r.status === 'approved' && { icon: EyeOff, label: 'Hide', tone: 'bad', onClick: () => update(r, { status: 'hidden' }) },
@@ -100,6 +111,27 @@ export default function AdminMarketplace({ supabase }) {
           ))}
         </ul>
       )}
+    </div>
+  )
+}
+
+function PayoutDetails({ row, onClose }) {
+  return (
+    <div className="st-payout">
+      {row ? (
+        <dl className="pt-facts">
+          <div><dt>Pay by</dt><dd>{PAYOUT_METHODS[row.method]?.label || row.method}</dd></div>
+          <div><dt>Name</dt><dd>{row.account_name}</dd></div>
+          {row.bank_name && <div><dt>Bank</dt><dd>{row.bank_name}</dd></div>}
+          <div><dt>{PAYOUT_METHODS[row.method]?.number || 'Account'}</dt><dd>{row.account_number}</dd></div>
+          {row.swift && <div><dt>SWIFT</dt><dd>{row.swift}</dd></div>}
+          {row.country && <div><dt>Country</dt><dd>{row.country}</dd></div>}
+          <div><dt>Last changed</dt><dd>{fmtDate(row.updated_at)}</dd></div>
+        </dl>
+      ) : (
+        <p className="pt-small pt-muted">This seller has not added payment details yet.</p>
+      )}
+      <button type="button" className="pt-link" onClick={onClose}>Close</button>
     </div>
   )
 }

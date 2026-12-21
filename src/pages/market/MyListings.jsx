@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom'
 import { ExternalLink, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
-import { fmtDate } from '../portal/format'
 import { Loading } from '../portal/ui'
 import { fetchAll, useLoad } from '../portal/dash/data'
-import { ORDER_STATUS, effectivePrice, getCategory, getSub, imgSrc, priceLabel, productPath } from './catalog'
+import { effectivePrice, getCategory, getSub, imgSrc, priceLabel, productPath } from './catalog'
 import { CategoryIcon } from './ProductCard'
 import ProductForm from './ProductForm'
 import { blankProduct, toForm } from './productRow'
 import { StartSelling } from './SellerDashboard'
 import { removeImage } from './data'
+import { fetchSales } from './sales'
 
 const STATUS = {
   draft: ['Draft', 'Only you can see it. Open it and send it for checking.', 'off'],
@@ -27,14 +27,13 @@ async function loadMine(supabase) {
   const [seller, products, sales] = await Promise.all([
     supabase.from('seller_profiles').select('slug, display_name, status').eq('id', id).maybeSingle(),
     fetchAll(() => supabase.from('products').select('*').eq('seller_id', id).order('created_at', { ascending: false }).order('id')),
-    supabase.rpc('my_sales'),
+    fetchSales(supabase),
   ])
   if (seller.error) throw seller.error
-  if (sales.error) throw sales.error
-  return { seller: seller.data, products, sales: sales.data || [] }
+  return { seller: seller.data, products, sales }
 }
 
-/** Account > My listings: a seller's own digital products and what they sold. */
+/** Account > My listings: a seller's own digital products. */
 export default function MyListings({ supabase, user, profile, params, go }) {
   const { data, error: loadError, reload } = useLoad(supabase, loadMine)
   const [editing, setEditing] = useState(null)
@@ -110,7 +109,7 @@ export default function MyListings({ supabase, user, profile, params, go }) {
             <button type="button" className="btn btn-sm" onClick={() => go('listings', { new: '1' })}><Plus size={15} /> Add listing</button>
           </div>
         </div>
-        <p className="pt-muted pt-small">{count('published')} live · {count('pending')} waiting for check · {count('draft')} drafts</p>
+        <p className="pt-muted pt-small">{count('published')} live · {count('pending')} waiting for check · {count('draft')} drafts · <button type="button" className="pt-link" onClick={() => go('sales')}>See my orders</button></p>
         {(error || loadError) && <p className="form-error" role="alert">{error || loadError}</p>}
         {products.length === 0 ? (
           <p className="pt-muted" style={{ marginTop: 12 }}>
@@ -156,28 +155,6 @@ export default function MyListings({ supabase, user, profile, params, go }) {
                 </li>
               )
             })}
-          </ul>
-        )}
-      </div>
-
-      <div className="pt-card">
-        <h2>My sales</h2>
-        <p className="pt-muted pt-small">
-          Buyers pay AE Seller. Once a payment is confirmed the order shows as completed, and our team contacts you about your payout.
-        </p>
-        {sales.length === 0 ? (
-          <p className="pt-muted" style={{ marginTop: 12 }}>No sales yet.</p>
-        ) : (
-          <ul className="pt-list">
-            {sales.map((s, i) => (
-              <li key={`${s.order_no}-${i}`} className="mk-item-row">
-                <div><strong>{s.title}</strong> <span className="pt-small pt-muted">#{s.order_no} · {fmtDate(s.created_at)}</span></div>
-                <div className="mk-row-btns">
-                  <span>{priceLabel(s.price, s.currency)}</span>
-                  <span className={`pt-badge st-os-${s.status}`}>{ORDER_STATUS[s.status]}</span>
-                </div>
-              </li>
-            ))}
           </ul>
         )}
       </div>

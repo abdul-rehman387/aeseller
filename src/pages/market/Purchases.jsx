@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Download, ExternalLink, Star } from 'lucide-react'
+import { ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
+import { Loading } from '../portal/ui'
 import { ORDER_STATUS, priceLabel, productPath } from './catalog'
 import { safeUrl } from './data'
 
@@ -12,6 +14,7 @@ export default function Purchases({ supabase, userId }) {
   const [delivery, setDelivery] = useState({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
+  const [view, setView] = useView('my-purchases')
 
   const load = useCallback(async () => {
     const { data, error: e } = await supabase
@@ -45,7 +48,7 @@ export default function Purchases({ supabase, userId }) {
     window.location.assign(data.signedUrl)
   }
 
-  if (orders === null) return <p className="pt-muted pt-pad" role="status">Loading your purchases…</p>
+  if (orders === null) return <Loading />
 
   return (
     <div className="pt-card">
@@ -57,7 +60,9 @@ export default function Purchases({ supabase, userId }) {
           <Link className="btn" to="/marketplace">Browse the marketplace</Link>
         </div>
       ) : (
-        <ul className="pt-list st-orders">
+        <>
+        <div className="mk-section-head"><h2>My orders</h2><ViewToggle view={view} onChange={setView} /></div>
+        <ul className={`pt-list st-orders${view === 'grid' ? ' vt-grid wide' : ''}`}>
           {orders.map((o) => (
             <li key={o.id}>
               <div className="st-order-head">
@@ -111,6 +116,7 @@ export default function Purchases({ supabase, userId }) {
             </li>
           ))}
         </ul>
+        </>
       )}
     </div>
   )

@@ -5,6 +5,7 @@ import {
   Link as LinkIcon, List, Pencil, Play, Plus, Send, Share2, ShieldCheck,
 } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
+import { Loading } from '../portal/ui'
 import ShareDialog from '../../components/ShareDialog'
 import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { Avatar } from './Marketplace'
@@ -25,7 +26,7 @@ export default function SellerPage() {
   const [requestFor, setRequestFor] = useState(undefined) // undefined = closed, null = general, id = service
   const [publicView, setPublicView] = useState(false)
   const [workView, setWorkView] = useView('profile-portfolio', 'grid')
-  const [serviceView, setServiceView] = useView('profile-services')
+  const [serviceView, setServiceView] = useView('profile-services', 'list')
 
   useEffect(() => {
     if (!supabase) return
@@ -59,7 +60,7 @@ export default function SellerPage() {
   if (authLoading || state.loading) {
     return (
       <section className="portal">
-        <div className="wrap"><p className="pt-muted pt-pad" role="status">Loading profile…</p></div>
+        <div className="wrap"><Loading /></div>
       </section>
     )
   }

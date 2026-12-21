@@ -4,7 +4,7 @@ import useAuth, { friendlyError } from '../../lib/useAuth'
 import { getSupabase } from '../../lib/supabase'
 import { Loading, PortalShell } from './ui'
 
-const EMPTY = { identifier: '', fullName: '', username: '', phone: '', email: '', password: '', type: '' }
+const EMPTY = { identifier: '', fullName: '', phone: '', email: '', password: '', type: '' }
 
 /** /login and /signup: sign in with email or username + password, or create an account. */
 export default function Login() {
@@ -49,18 +49,11 @@ export default function Login() {
   }
 
   const signUp = async (supabase) => {
-    const username = f.username.trim().toLowerCase()
-    if (username) {
-      if (!/^[a-z0-9_.]{3,30}$/.test(username))
-        throw new Error('Username: 3-30 characters, letters, numbers, dot or underscore.')
-      const { data: free } = await supabase.rpc('username_available', { name: username })
-      if (!free) throw new Error('That username is taken. Please choose another.')
-    }
     const { data, error: e } = await supabase.auth.signUp({
       email: f.email.trim(),
       password: f.password,
       options: {
-        data: { full_name: f.fullName.trim(), username, phone: f.phone.trim(), account_type: type },
+        data: { full_name: f.fullName.trim(), phone: f.phone.trim(), account_type: type },
         emailRedirectTo: `${window.location.origin}/account`,
       },
     })
@@ -109,10 +102,8 @@ export default function Login() {
 
   return (
     <PortalShell eyebrow="Client Portal" title={title}>
-      {loading ? (
+      {user ? (
         <Loading />
-      ) : user ? (
-        <Loading text="Signing you in…" />
       ) : (
         <div className="pt-auth">
           <div className="form-card">
@@ -136,7 +127,6 @@ export default function Login() {
                     ))}
                   </fieldset>
                   <div className="fld"><input name="fullName" value={f.fullName} onChange={on} placeholder="Full name*" required autoComplete="name" /></div>
-                  <div className="fld"><input name="username" value={f.username} onChange={on} placeholder="Username (to sign in without email)" autoComplete="username" /></div>
                   <div className="fld"><input name="phone" value={f.phone} onChange={on} placeholder="Phone / WhatsApp number" autoComplete="tel" /></div>
                   <div className="fld"><input name="email" type="email" value={f.email} onChange={on} placeholder="Email address*" required autoComplete="email" /></div>
                   <div className="fld"><input name="password" type="password" value={f.password} onChange={on} placeholder="Password* (min. 6 characters)" required minLength={6} autoComplete="new-password" /></div>
@@ -160,7 +150,7 @@ export default function Login() {
               {mode === 'signup' && type === 'seller' && (
                 <>Your seller page goes live right away with your name. Your email and phone are shown to signed-in users only, and you can edit or remove them any time. </>
               )}
-              {mode === 'signup' && <>By creating an account you agree to our <Link to="/privacy">Privacy Policy</Link>.</>}
+              {mode === 'signup' && <>Your username is made from your email (the part before @), so you can sign in with either. You can change it in My profile. By creating an account you agree to our <Link to="/privacy">Privacy Policy</Link>.</>}
             </p>
           </div>
           <div className="pt-auth-side">

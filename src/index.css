@@ -8403,3 +8403,105 @@ img.ds-avatar {
   background: #fdecec;
   color: #a32020;
 }
+
+/* Waiting for data: empty space, then a thin moving line when it takes long */
+.pt-wait {
+  position: relative;
+  min-height: 160px;
+  overflow: hidden;
+}
+.pt-wait::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--orange);
+  opacity: 0;
+  animation: pt-wait 1.2s ease-in-out 0.8s infinite;
+}
+@keyframes pt-wait {
+  from { opacity: 1; transform: translateX(-100%); }
+  to { opacity: 1; transform: translateX(340%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-wait::before { animation: none; }
+}
+
+/* Seller orders, revenue and payment details */
+.st-sale-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.st-sale-line > img {
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.st-sale-line > :is(a, span) {
+  flex: 1;
+  min-width: 0;
+}
+.st-orders .pt-facts {
+  margin: 0;
+  font-size: 14px;
+}
+.st-orders .pt-facts > div {
+  padding: 7px 0;
+}
+.st-orders .pt-facts > div:last-child {
+  border-bottom: 0;
+}
+.st-payline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st-payout {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--gray-bg);
+  font-size: 14px;
+}
+.st-payout .pt-facts > div {
+  padding: 6px 0;
+}
+.pt-list.vt-grid.vt-rows > li {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Wishlist as a grid */
+.st-lines-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+}
+.st-lines-grid .st-line {
+  flex-flow: column nowrap;
+  align-items: stretch;
+}
+.st-lines-grid .st-line-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+.st-lines-grid .st-line-info {
+  flex: 1 1 auto;
+  align-content: start;
+  padding-right: 0;
+}
+.st-lines-grid .st-line > .st-price {
+  margin-left: 0;
+}
+.st-order-line > .pt-muted:last-child,
+.st-sale-line > b {
+  flex: none;
+  white-space: nowrap;
+}
+.st-lines-grid .st-line {
+  padding-right: 14px;
+}

@@ -25,8 +25,9 @@ export function PortalShell({ title, eyebrow, actions, children, wide }) {
   )
 }
 
-export function Loading({ text = 'Loading…' }) {
-  return <p className="pt-muted pt-pad" role="status">{text}</p>
+/** Empty space while data arrives. A thin line shows only when it takes longer than a moment. */
+export function Loading() {
+  return <div className="pt-wait" role="status" aria-label="Loading" />
 }
 
 export function NeedLogin({ next }) {

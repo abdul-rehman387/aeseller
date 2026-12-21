@@ -60,7 +60,7 @@ Login uses Supabase Auth (email or username + password). Pages (noindex, not in 
 | URL | Who | What |
 |---|---|---|
 | `/login`, `/signup` | everyone | Sign in, create an account, reset password |
-| `/account` | signed-in clients | Dashboard, messages and replies, purchases and downloads, seller profile, requests, settings |
+| `/account` | signed-in clients | Dashboard, messages and replies, purchases and downloads, seller orders, revenue, listings, seller profile, requests, settings (with the payout details) |
 | `/admin` | admins | Dashboard, analytics, reports (CSV/print), calendar and tasks, messages, contacts and admin roles, products, orders, reviews, sellers, service requests, settings |
 
 Database: `supabase/migrations/20261218000000_portal.sql` (profiles with `role`, `lead_messages` threads,

@@ -24,6 +24,7 @@ const sections = [
   {
     h2: 'Payment Processors',
     body: [
+      'If you sell in our marketplace, you can save payout details (such as a bank account number or PayPal email) so we can pay you your earnings. Only you and our team can see them, and you can change or remove them at any time. Sellers see the name of a buyer who orders their product, but not the email or phone number given with the order.',
       'When you make a payment through our site, your payment details are processed directly by our third-party payment processors, including Stripe and PayPal. We do not store your full card number, CVV, or other sensitive payment credentials on our own servers - that data is handled under each processor\'s own privacy policy and security standards (including PCI-DSS compliance).',
     ],
   },
@@ -56,7 +57,7 @@ export default function Privacy() {
         <div className="wrap">
           <p className="eyebrow orange" style={{ marginBottom: 14 }}>Legal</p>
           <h1>Privacy Policy</h1>
-          <p className="lead">Last updated: January 2026. This policy explains what information AE Seller collects, how we use it, and the choices you have.</p>
+          <p className="lead">Last updated: December 2026. This policy explains what information AE Seller collects, how we use it, and the choices you have.</p>
         </div>
       </section>
 

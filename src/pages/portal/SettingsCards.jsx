@@ -205,7 +205,7 @@ export function DeleteAccountCard({ supabase, user, onDeleted }) {
     <div className="pt-card form-card">
       <h2>Delete my account</h2>
       <p className="pt-small pt-muted" style={{ marginBottom: 14 }}>
-        Permanently deletes your login ({user.email}), profile, seller profile, portfolio, services, images and
+        Permanently deletes your login ({user.email}), profile, seller profile, payment details, portfolio, services, images and
         marketplace requests. This cannot be undone.
       </p>
       <form onSubmit={del}>

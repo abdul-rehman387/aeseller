@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { CircleUserRound, Heart, LayoutDashboard, ListPlus, MessageSquare, Package, Send, Settings, ShieldCheck, ShoppingCart, Store, UserCog, UserRound } from 'lucide-react'
+import { BarChart3, CircleUserRound, Heart, LayoutDashboard, ListPlus, MessageSquare, Package, Send, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Store, UserCog, UserRound } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import useLeadForm from '../../lib/useLeadForm'
 import { SERVICE_OPTIONS } from '../../data/contact'
@@ -14,6 +14,11 @@ import SellerDashboard from '../market/SellerDashboard'
 import Requests from '../market/Requests'
 import Purchases from '../market/Purchases'
 import MyListings from '../market/MyListings'
+import SellerOrders from '../market/SellerOrders'
+import SellerRevenue from '../market/SellerRevenue'
+import PayoutCard from '../market/PayoutCard'
+import { fetchSales, groupOrders } from '../market/sales'
+import { ViewToggle, useView } from '../../components/ViewTools'
 import { useShop } from '../market/shop'
 
 const PAGES = {
@@ -21,11 +26,13 @@ const PAGES = {
   messages: ['Messages', 'Write to the AE Seller team and read our replies.'],
   purchases: ['My purchases', 'Orders, downloads and access details.'],
   listings: ['My listings', 'Digital products you sell in the marketplace.'],
+  sales: ['Orders received', 'What buyers ordered from you, and the amounts.'],
+  revenue: ['Analytics & revenue', 'What your orders bring in.'],
   seller: ['Seller profile', 'Your public profile, services and portfolio.'],
   requests: ['Marketplace requests', 'Requests you received and sent.'],
   profile: ['My profile', 'Your name and contact details. We use them to fill in forms for you.'],
   security: ['Security', 'Your password and signed-in devices.'],
-  settings: ['Settings', 'Your account type and account removal.'],
+  settings: ['Settings', 'Your account type, payment profile and account removal.'],
 }
 const GROUPS = [
   { title: 'Main menu', items: [
@@ -33,15 +40,17 @@ const GROUPS = [
     { tab: 'messages', label: 'Messages', icon: MessageSquare },
     { tab: 'purchases', label: 'My purchases', icon: Package },
   ] },
+  { title: 'Sell', items: [
+    { tab: 'sales', label: 'Orders received', icon: ShoppingBag },
+    { tab: 'revenue', label: 'Analytics & revenue', icon: BarChart3 },
+    { tab: 'listings', label: 'My listings', icon: ListPlus },
+    { tab: 'seller', label: 'Seller profile', icon: UserRound },
+    { tab: 'requests', label: 'Requests', icon: Send },
+  ] },
   { title: 'Shop', items: [
     { to: '/marketplace', label: 'Browse products', icon: Store },
     { to: '/wishlist', label: 'Wishlist', icon: Heart },
     { to: '/cart', label: 'Cart', icon: ShoppingCart },
-  ] },
-  { title: 'Sell', items: [
-    { tab: 'listings', label: 'My listings', icon: ListPlus },
-    { tab: 'seller', label: 'Seller profile', icon: UserRound },
-    { tab: 'requests', label: 'Requests', icon: Send },
   ] },
   { title: 'Account', items: [
     { tab: 'profile', label: 'My profile', icon: CircleUserRound },
@@ -63,6 +72,18 @@ export default function Account() {
   const tab = PAGES[params.get('tab')] ? params.get('tab') : reset ? 'security' : 'home'
   const go = (next, extra = {}) => setParams({ tab: next, ...extra })
 
+  // Orders of this seller that are waiting for payment: menu badge and notification.
+  const [waiting, setWaiting] = useState(0)
+  const userId = user?.id
+  useEffect(() => {
+    if (!supabase || !userId) return
+    let on = true
+    fetchSales(supabase).then((sales) => on && setWaiting(groupOrders(sales).filter((o) => o.status === 'pending').length)).catch(() => {})
+    return () => {
+      on = false
+    }
+  }, [supabase, userId, tab])
+
   if (loading || !user) return <DashGate loading={loading} title="My account" next={`/account${tab !== 'home' ? `?tab=${tab}${params.get('new') ? '&new=1' : ''}` : ''}`} />
 
   const logout = async () => {
@@ -77,6 +98,8 @@ export default function Account() {
       name={name}
       role={isAdmin ? 'Admin' : 'Client'}
       groups={isAdmin ? [...GROUPS, ADMIN_GROUP] : GROUPS}
+      badges={{ sales: waiting }}
+      alerts={[{ text: waiting === 1 ? 'order from a buyer, waiting for payment' : 'orders from buyers, waiting for payment', count: waiting, tab: 'sales' }]}
       tools={
         <Link className="ds-tool" to="/cart" aria-label={`Cart, ${shop.cart.length} items`} title="Cart">
           <ShoppingCart size={19} />{shop.cart.length > 0 && <em>{shop.cart.length}</em>}
@@ -102,6 +125,8 @@ export default function Account() {
       {tab === 'messages' && <MyMessages supabase={supabase} user={user} profile={profile} initialId={Number(params.get('id')) || null} />}
       {tab === 'purchases' && <Purchases supabase={supabase} userId={user.id} />}
       {tab === 'listings' && <MyListings supabase={supabase} user={user} profile={profile} params={params} go={go} />}
+      {tab === 'sales' && <SellerOrders supabase={supabase} profile={profile} go={go} />}
+      {tab === 'revenue' && <SellerRevenue supabase={supabase} profile={profile} go={go} />}
       {tab === 'seller' && <SellerDashboard supabase={supabase} user={user} profile={profile} />}
       {tab === 'requests' && <Requests supabase={supabase} user={user} />}
       {tab === 'profile' && <ProfileCard supabase={supabase} user={user} profile={profile} onSaved={auth.reload} />}
@@ -114,6 +139,7 @@ export default function Account() {
       {tab === 'settings' && (
         <div className="pt-grid pt-grid-even">
           <div>
+            <PayoutCard supabase={supabase} user={user} />
             <AccountTypeCard supabase={supabase} user={user} go={go} />
           </div>
           <div>
@@ -129,6 +155,7 @@ function MyMessages({ supabase, user, profile, initialId }) {
   const [leads, setLeads] = useState(null)
   const [openId, setOpenId] = useState(initialId)
   const [error, setError] = useState('')
+  const [view, setView] = useView('my-messages')
 
   const load = useCallback(async () => {
     const { data, error: e } = await supabase
@@ -149,16 +176,16 @@ function MyMessages({ supabase, user, profile, initialId }) {
     <>
       <NewMessage profile={profile} user={user} onSent={load} />
       <div className="pt-card">
-        <h2>My messages</h2>
+        <div className="mk-section-head"><h2>My messages</h2>{leads?.length > 0 && <ViewToggle view={view} onChange={setView} />}</div>
         {error && <p className="form-error">{error}</p>}
         {leads === null ? (
           <Loading />
         ) : leads.length === 0 ? (
           <p className="pt-muted">No messages yet. Send us one above and our replies will appear here.</p>
         ) : (
-          <ul className="pt-list">
+          <ul className={`pt-list${view === 'grid' ? ' vt-grid vt-rows' : ''}`}>
             {leads.map((l) => (
-              <li key={l.id} className={openId === l.id ? 'open' : ''}>
+              <li key={l.id} className={openId === l.id ? 'open vt-wide' : ''}>
                 <button className="pt-row" onClick={() => setOpenId(openId === l.id ? null : l.id)} aria-expanded={openId === l.id}>
                   <span className="pt-row-main">
                     <strong>{l.service || 'General enquiry'}</strong>
