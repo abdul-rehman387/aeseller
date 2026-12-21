@@ -6545,42 +6545,6 @@ header.scrolled .logo img {
   color: var(--ink);
   font-weight: 600;
 }
-.st-steps {
-  list-style: none;
-}
-.st-steps li {
-  position: relative;
-  display: flex;
-  gap: 16px;
-  padding-bottom: 22px;
-}
-.st-steps li:last-child {
-  padding-bottom: 0;
-}
-.st-steps li:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  top: 34px;
-  bottom: 0;
-  left: 16px;
-  width: 1.5px;
-  background: var(--line);
-}
-.st-steps li > span {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid var(--orange);
-  border-radius: 50%;
-  color: #b83d02;
-  font-weight: 700;
-}
-.st-steps p {
-  color: var(--slate);
-  font-size: 14.5px;
-}
 .st-sellerbox,
 .st-about {
   display: grid;

@@ -13,7 +13,7 @@ import ProductCard, { BuyButtons, Price, Stars } from './ProductCard'
 import { shop, useShop } from './shop'
 import { safeUrl, sellerPath } from './data'
 import { prerenderedProduct } from './prerendered'
-import { Description, Faq, Gallery, RatingBars, SellerCard, Steps } from './ProductParts'
+import { Description, Gallery, RatingBars, SellerCard } from './ProductParts'
 
 const SELLER_COLS = 'id, slug, display_name, headline, bio, skills, avatar_url, city, country, timezone, response_time, verified, created_at'
 
@@ -219,8 +219,6 @@ export default function ProductPage() {
               )}
             </section>
 
-            <Steps free={free} />
-
             {(seller || !p.seller_id) && (
               <section className="st-block">
                 <h2>About the seller</h2>
@@ -228,7 +226,6 @@ export default function ProductPage() {
               </section>
             )}
 
-            <Faq free={free} seller={seller} />
             <Reviews p={p} reviews={data.reviews} owned={owned} auth={auth} onSaved={(list) => setData((d) => ({ ...d, reviews: list }))} />
             <a className="st-report" href={report}><Flag size={14} /> Report this product</a>
           </div>

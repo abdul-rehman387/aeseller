@@ -88,49 +88,6 @@ export function Description({ text }) {
   )
 }
 
-export function Faq({ free, seller }) {
-  const list = [
-    ['How do I get the files?', free
-      ? 'Sign in and get the product for free. The download appears straight away in your account under My purchases.'
-      : 'Place your order first. As soon as we confirm your payment, the download appears in your account under My purchases.'],
-    !free && ['How do I pay?', 'No money is taken when you place the order. Our team sends you the payment options by email (bank transfer, PayPal and more).'],
-    ['Can I download it again later?', 'Yes. Sign in and open My purchases at any time.'],
-    ['Can someone set it up or change it for me?', seller
-      ? `Ask ${seller.display_name} with the “Contact seller” button. You can also ask the AE Seller team for a quote.`
-      : 'Yes. Send the AE Seller team a message with what you need and we reply with a quote.'],
-  ].filter(Boolean)
-  return (
-    <section className="st-block">
-      <h2>Frequently asked questions</h2>
-      <div className="faq">
-        {list.map(([q, a]) => (
-          <details key={q}>
-            <summary><h3>{q}</h3></summary>
-            <p>{a}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-export function Steps({ free }) {
-  const steps = [
-    ['Add it to your cart', 'Sign in or create a free account to check out.'],
-    !free && ['Place the order and pay', 'We email you the payment options. Your order status is always in your account.'],
-    ['Download your files', free ? 'They are ready in My purchases straight away.' : 'They unlock in My purchases as soon as your payment is confirmed.'],
-    ['Leave a review', 'Only people who bought the product can review it, so it really helps other buyers.'],
-  ].filter(Boolean)
-  return (
-    <section className="st-block">
-      <h2>How it works</h2>
-      <ol className="st-steps">
-        {steps.map(([t, d], i) => <li key={t}><span>{i + 1}</span><div><strong>{t}</strong><p>{d}</p></div></li>)}
-      </ol>
-    </section>
-  )
-}
-
 /** How many of the reviews gave 5, 4, 3, 2 and 1 stars. */
 export function RatingBars({ reviews }) {
   return (
