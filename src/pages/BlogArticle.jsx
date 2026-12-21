@@ -1,29 +1,66 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { blogPosts } from '../data/blogPosts'
+import { blogImage, fromRow, prerenderedBlogPost } from '../data/blogStore'
 import { ARTICLE_SERVICES } from '../data/relatedLinks'
-import { getRoute } from '../seo/routes'
+import { getRoute, getSeo, blogSeo } from '../seo/routes'
+import { getSupabase } from '../lib/supabase'
+import { applyHead } from '../lib/head'
 import HeroCtas from '../components/HeroCtas'
 import LinkCards from '../components/LinkCards'
+import { Loading } from './portal/ui'
+import { BlogBody } from './blog/blogText'
+import useBlogPosts from './blog/useBlogPosts'
 import NotFound from './NotFound'
+
+/** A post from the admin panel: embedded at build time, otherwise loaded. undefined = loading. */
+function useAdminPost(slug, skip) {
+  const [state, setState] = useState(() => ({ slug, row: skip ? null : prerenderedBlogPost(slug) || undefined }))
+  useEffect(() => {
+    if (skip) return
+    let on = true
+    getSupabase()
+      .then((s) => s.from('blog_posts').select('*').eq('slug', slug).eq('status', 'published').maybeSingle())
+      .then(({ data }) => {
+        if (!on) return
+        setState({ slug, row: data || null })
+        applyHead(data ? blogSeo(data) : { ...getSeo('/__not-found__'), title: 'Article not found | AE Seller' })
+      })
+      .catch(() => on && setState({ slug, row: null }))
+    return () => {
+      on = false
+    }
+  }, [slug, skip])
+  return state.slug === slug ? state.row : undefined
+}
 
 export default function BlogArticle() {
   const { slug } = useParams()
-  const post = blogPosts.find(b => b.slug === slug)
+  const coded = blogPosts.find((b) => b.slug === slug)
+  const row = useAdminPost(slug, Boolean(coded))
+  const all = useBlogPosts()
 
-  if (!post) return <NotFound />
+  if (!coded && row === undefined) return <section className="intro"><div className="wrap"><Loading /></div></section>
+  if (!coded && !row) return <NotFound />
+  const post = coded || fromRow(row)
 
-  const related = blogPosts.filter(b => b.cat === post.cat && b.slug !== post.slug).slice(0, 3)
+  const related = all.filter((b) => b.cat === post.cat && b.slug !== post.slug).slice(0, 3)
   const services = (ARTICLE_SERVICES[post.slug] || [])
     .map(getRoute)
     .filter(Boolean)
     .map((r) => ({ to: r.path, h: r.service, p: r.description }))
+  const hero = post.cover || post.img ? blogImage(post, 1200) : null
 
   return (
     <>
       <section className="intro" style={{ paddingBottom: 0 }}>
         <div className="wrap">
           <div className="article-head">
-            <span className="blog-meta">{post.topic} · {post.readTime}</span>
+            <span className="blog-meta">
+              {post.topic} · {post.readTime}
+              {post.author ? ` · ${post.author}` : ''}
+              {post.published ? ` · ${new Date(`${post.published}T12:00:00`).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}
+            </span>
             <h1>{post.h}</h1>
             <p className="lead">{post.p}</p>
           </div>
@@ -32,16 +69,14 @@ export default function BlogArticle() {
 
       <section className="sec" style={{ paddingTop: 30 }}>
         <div className="wrap">
-          <div className="article-hero">
-            <img src={`https://images.unsplash.com/photo-${post.img}?w=1200&q=80&auto=format`} alt="" loading="lazy" />
-          </div>
+          {hero && (
+            <div className="article-hero">
+              <img src={hero} alt="" loading="lazy" />
+            </div>
+          )}
 
           <div className="article-body">
-            {post.body.map((block, i) => (
-              block.h2
-                ? <h2 key={i}>{block.h2}</h2>
-                : <p key={i}>{block.p}</p>
-            ))}
+            {coded ? coded.body.map((block, i) => (block.h2 ? <h2 key={i}>{block.h2}</h2> : <p key={i}>{block.p}</p>)) : <BlogBody text={row.body} />}
           </div>
 
           <div className="article-back">
@@ -60,11 +95,9 @@ export default function BlogArticle() {
               <h2>Related Articles</h2>
             </div>
             <div className="blog-grid">
-              {related.map(b => (
+              {related.map((b) => (
                 <div key={b.slug} className="blog">
-                  <div className="img">
-                    <img src={`https://images.unsplash.com/photo-${b.img}?w=600&q=80&auto=format`} alt="" loading="lazy" />
-                  </div>
+                  <div className="img">{blogImage(b) && <img src={blogImage(b)} alt="" loading="lazy" />}</div>
                   <div className="bd">
                     <span className="blog-meta">{b.topic} · {b.readTime}</span>
                     <h3>{b.h}</h3>

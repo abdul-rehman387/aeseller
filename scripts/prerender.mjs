@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const ssrEntry = path.join(root, 'dist-ssr', 'entry-server.js')
 
-const { render, ROUTES, PRIVATE_ROUTES, NOT_FOUND_ROUTE, getSeo, buildHeadTags, productSeo, storePageProducts, PRODUCT_LIST_COLS, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } =
+const { render, ROUTES, PRIVATE_ROUTES, NOT_FOUND_ROUTE, getSeo, buildHeadTags, productSeo, blogSeo, BLOG_LIST_COLS, storePageProducts, PRODUCT_LIST_COLS, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } =
   await import(pathToFileURL(ssrEntry).href)
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 
@@ -37,9 +37,9 @@ function headHtml(seo) {
 
 const jsonScript = (id, value) => (value ? `<script type="application/json" id="${id}">${escapeJson(JSON.stringify(value))}</script>` : '')
 
-function page(url, seo, { product = null, list = null } = {}) {
-  const html = render(url, { product, list })
-  const data = jsonScript('ae-product', product) + jsonScript('ae-products', list)
+function page(url, seo, { product = null, list = null, blogs = null, post = null } = {}) {
+  const html = render(url, { product, list, blogs, post })
+  const data = jsonScript('ae-product', product) + jsonScript('ae-products', list) + jsonScript('ae-blogs', blogs) + jsonScript('ae-blog-post', post)
   // Replacer functions, so "$&"-style sequences in page content are never treated as patterns.
   return template
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeText(seo.title)}</title>`)
@@ -71,6 +71,23 @@ try {
 } catch (e) {
   console.warn(`prerender: could not load marketplace products (${e.message}); product pages use the shell`)
 }
+// Blog posts written in the admin panel: same idea as products (own page + sitemap entry once built).
+let blogs = []
+try {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/blog_posts?status=eq.published&select=*&order=published_at.desc&limit=1000`,
+    { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, signal: AbortSignal.timeout(15000) },
+  )
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  blogs = (await res.json()).filter((b) => /^[a-z0-9][a-z0-9-]{2,79}$/.test(b.slug) && !ROUTES.some((r) => r.path === `/insights/${b.slug}`))
+} catch (e) {
+  console.warn(`prerender: could not load blog posts (${e.message}); new articles use the shell`)
+}
+const BLOG_COLS = BLOG_LIST_COLS.split(', ')
+const blogRows = blogs.map((b) => Object.fromEntries(BLOG_COLS.map((c) => [c, b[c]])))
+// Pages that list articles (the browser loads the latest list anyway).
+const BLOG_PAGES = new Set(['/', '/insights'])
+
 const LIST_COLS = PRODUCT_LIST_COLS.split(', ')
 const listRow = (p) => Object.fromEntries(LIST_COLS.map((c) => [c, p[c]]))
 const MAX_LISTED = 200 // keeps store pages small; the browser loads the full list anyway
@@ -91,7 +108,8 @@ for (const route of [...ROUTES, ...PRIVATE_ROUTES]) {
   const list = rows && { path: route.path, rows: rows.slice(0, MAX_LISTED).map(listRow) }
   const out = fileFor(route.path)
   fs.mkdirSync(path.dirname(out), { recursive: true })
-  fs.writeFileSync(out, page(route.path, seo, { list }))
+  const withBlogs = BLOG_PAGES.has(route.path) || route.path.startsWith('/insights/')
+  fs.writeFileSync(out, page(route.path, seo, { list, blogs: withBlogs && blogRows.length ? blogRows : null }))
   count++
 }
 
@@ -101,6 +119,14 @@ for (const p of products) {
   const out = fileFor(seo.route.path)
   fs.mkdirSync(path.dirname(out), { recursive: true })
   fs.writeFileSync(out, page(seo.route.path, seo, { product: p }))
+  count++
+}
+
+for (const b of blogs) {
+  const seo = blogSeo(b)
+  const out = fileFor(seo.route.path)
+  fs.mkdirSync(path.dirname(out), { recursive: true })
+  fs.writeFileSync(out, page(seo.route.path, seo, { blogs: blogRows, post: b }))
   count++
 }
 
@@ -119,6 +145,14 @@ const sitemap = [
       '  </url>',
     ].join('\n'),
   ),
+  ...blogs.map((b) =>
+    [
+      '  <url>',
+      `    <loc>${SITE}/insights/${b.slug}</loc>`,
+      `    <lastmod>${String(b.updated_at).slice(0, 10)}</lastmod>`,
+      '  </url>',
+    ].join('\n'),
+  ),
   ...products.map((p) =>
     [
       '  <url>',
@@ -133,4 +167,4 @@ const sitemap = [
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
 
 fs.rmSync(path.join(root, 'dist-ssr'), { recursive: true, force: true })
-console.log(`Prerendered ${count} pages (${PRIVATE_ROUTES.length} portal/shell pages, ${products.length} products, ${emptyPages.size} empty categories hidden from search) + 404.html, wrote sitemap.xml`)
+console.log(`Prerendered ${count} pages (${PRIVATE_ROUTES.length} portal/shell pages, ${products.length} products, ${blogs.length} admin blog posts, ${emptyPages.size} empty categories hidden from search) + 404.html, wrote sitemap.xml`)

@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   BarChart3, CalendarDays, ClipboardCheck, FileText, LayoutDashboard, Mail, MessageCircle, MessageSquare, Package, Plus, Send, Settings,
-  ShieldCheck, ShieldOff, ShoppingBag, Star, Store, Users, UserRound,
+  Newspaper, ShieldCheck, ShieldOff, ShoppingBag, Star, Store, Users, UserRound,
 } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
-import { Loading, StatusBadge, Thread } from './ui'
+import { Loading, StatusBadge } from './ui'
+import Chat from './Chat'
 import { STATUS_LABELS, fmtDate } from './format'
 import { PasswordCard, ProfileCard } from './SettingsCards'
 import DashShell, { Avatar } from './dash/DashShell'
@@ -17,6 +18,7 @@ import AdminReports from './dash/AdminReports'
 import AdminCalendar from './dash/AdminCalendar'
 import AdminReviews from './dash/AdminReviews'
 import AdminRequests from './dash/AdminRequests'
+import AdminBlog from './dash/AdminBlog'
 import AdminMarketplace from '../market/AdminMarketplace'
 import AdminPosts from '../market/AdminPosts'
 import AdminProducts from '../market/AdminProducts'
@@ -35,6 +37,7 @@ const PAGES = {
   posts: ['Posts to check', 'Services and projects from sellers. They go live when you approve them.'],
   marketplace: ['Sellers', 'New sellers are approved automatically. Hide or feature them here.'],
   requests: ['Service requests', 'What buyers asked marketplace sellers.'],
+  blog: ['Blog', 'Write and publish articles for the blog.'],
   settings: ['Settings', 'Your profile and password.'],
 }
 const GROUPS = [
@@ -65,6 +68,9 @@ const GROUPS = [
     { tab: 'posts', label: 'Posts to check', icon: ClipboardCheck },
     { tab: 'marketplace', label: 'Sellers', icon: UserRound },
     { tab: 'requests', label: 'Service requests', icon: Send },
+  ] },
+  { title: 'Content', items: [
+    { tab: 'blog', label: 'Blog', icon: Newspaper },
   ] },
   { title: 'System', items: [
     { tab: 'settings', label: 'Settings', icon: Settings },
@@ -179,6 +185,7 @@ export default function Admin() {
       {tab === 'posts' && <AdminPosts supabase={supabase} onChanged={refresh} />}
       {tab === 'marketplace' && <AdminMarketplace supabase={supabase} />}
       {tab === 'requests' && <AdminRequests supabase={supabase} />}
+      {tab === 'blog' && <AdminBlog supabase={supabase} user={user} />}
       {tab === 'settings' && (
         <div className="pt-grid pt-grid-even">
           <ProfileCard supabase={supabase} user={user} profile={profile} onSaved={auth.reload} />
@@ -368,11 +375,6 @@ function LeadDetail({ supabase, me, id, onChanged, onClose }) {
         </dd>
       </dl>
 
-      <div className="pt-msg pt-msg-client">
-        <div className="pt-msg-meta">Original message</div>
-        <div className="pt-msg-body">{lead.message || '(no message)'}</div>
-      </div>
-
       <div className="pt-detail-actions">
         <a className="btn btn-sm" href={`mailto:${lead.email}?subject=${subject}&body=${quoted}`}>Reply by email</a>
         <label className="pt-inline">
@@ -384,8 +386,8 @@ function LeadDetail({ supabase, me, id, onChanged, onClose }) {
         <button className="btn btn-sm btn-ghost pt-danger" onClick={remove}>Delete</button>
       </div>
 
-      <h3 className="pt-h3">Conversation in client portal</h3>
-      <Thread supabase={supabase} lead={lead} userId={me.id} asAdmin onChange={load} />
+      <h3 className="pt-h3">Chat</h3>
+      <Chat supabase={supabase} lead={lead} userId={me.id} asAdmin onChange={load} />
 
       <h3 className="pt-h3">Internal note (only admins see this)</h3>
       <textarea className="pt-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={5000} aria-label="Internal note" />

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { BarChart3, CircleUserRound, Heart, LayoutDashboard, ListPlus, MessageSquare, Package, Send, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Store, UserCog, UserRound } from 'lucide-react'
+import { ArrowLeft, BarChart3, CircleUserRound, Heart, LayoutDashboard, ListPlus, MessageSquare, Plus, Package, Send, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Store, UserCog, UserRound } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
 import useLeadForm from '../../lib/useLeadForm'
 import { SERVICE_OPTIONS } from '../../data/contact'
-import { Loading, StatusBadge, Thread } from './ui'
-import { fmtDate } from './format'
+import { Loading, StatusBadge } from './ui'
+import Chat from './Chat'
+import { ago } from './dash/data'
 import { AccountTypeCard, DeleteAccountCard, PasswordCard, ProfileCard, SessionsCard } from './SettingsCards'
 import DashShell from './dash/DashShell'
 import DashGate from './dash/DashGate'
@@ -18,12 +19,11 @@ import SellerOrders from '../market/SellerOrders'
 import SellerRevenue from '../market/SellerRevenue'
 import PayoutCard from '../market/PayoutCard'
 import { fetchSales, groupOrders } from '../market/sales'
-import { ViewToggle, useView } from '../../components/ViewTools'
 import { useShop } from '../market/shop'
 
 const PAGES = {
   home: ['Dashboard', 'Your orders, messages and requests at a glance.'],
-  messages: ['Messages', 'Write to the AE Seller team and read our replies.'],
+  messages: ['Messages', 'Chat with the AE Seller team. Send messages, pictures and documents.'],
   purchases: ['My purchases', 'Orders, downloads and access details.'],
   listings: ['My listings', 'Digital products you sell in the marketplace.'],
   sales: ['Orders received', 'What buyers ordered from you, and the amounts.'],
@@ -74,11 +74,13 @@ export default function Account() {
 
   // Orders of this seller that are waiting for payment: menu badge and notification.
   const [waiting, setWaiting] = useState(0)
+  const [isSeller, setIsSeller] = useState(false)
   const userId = user?.id
   useEffect(() => {
     if (!supabase || !userId) return
     let on = true
     fetchSales(supabase).then((sales) => on && setWaiting(groupOrders(sales).filter((o) => o.status === 'pending').length)).catch(() => {})
+    supabase.from('seller_profiles').select('id').eq('id', userId).maybeSingle().then(({ data }) => on && setIsSeller(Boolean(data)))
     return () => {
       on = false
     }
@@ -96,7 +98,7 @@ export default function Account() {
   return (
     <DashShell
       name={name}
-      role={isAdmin ? 'Admin' : 'Client'}
+      role={isAdmin ? 'Admin' : isSeller ? 'Seller' : 'Client'}
       groups={isAdmin ? [...GROUPS, ADMIN_GROUP] : GROUPS}
       badges={{ sales: waiting }}
       alerts={[{ text: waiting === 1 ? 'order from a buyer, waiting for payment' : 'orders from buyers, waiting for payment', count: waiting, tab: 'sales' }]}
@@ -154,17 +156,19 @@ export default function Account() {
 function MyMessages({ supabase, user, profile, initialId }) {
   const [leads, setLeads] = useState(null)
   const [openId, setOpenId] = useState(initialId)
+  const [composing, setComposing] = useState(false)
+  const [q, setQ] = useState('')
   const [error, setError] = useState('')
-  const [view, setView] = useView('my-messages')
 
   const load = useCallback(async () => {
     const { data, error: e } = await supabase
       .from('leads')
-      .select('id, created_at, updated_at, service, message, status, user_id')
+      .select('id, created_at, updated_at, service, message, status, user_id, name, replies:lead_messages(body, file_name, from_admin, created_at)')
       .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
+      .order('updated_at', { ascending: false })
     if (e) setError(friendlyError(e))
     setLeads(data || [])
+    return data || []
   }, [supabase, user.id])
 
   useEffect(() => {
@@ -172,42 +176,81 @@ function MyMessages({ supabase, user, profile, initialId }) {
     load()
   }, [load])
 
+  const lastOf = (l) => [...(l.replies || [])].sort((a, b) => a.created_at.localeCompare(b.created_at)).pop()
+  const term = q.trim().toLowerCase()
+  const shown = (leads || []).filter((l) => !term || [l.service, l.message, ...(l.replies || []).map((r) => r.body)].some((v) => v?.toLowerCase().includes(term)))
+  const open = (leads || []).find((l) => l.id === openId)
+  const back = () => { setOpenId(null); setComposing(false) }
+
   return (
-    <>
-      <NewMessage profile={profile} user={user} onSent={load} />
-      <div className="pt-card">
-        <div className="mk-section-head"><h2>My messages</h2>{leads?.length > 0 && <ViewToggle view={view} onChange={setView} />}</div>
+    <div className={`wa${open || composing ? ' wa-open' : ''}`}>
+      <aside className="wa-list">
+        <div className="wa-list-head">
+          <h2>Chats</h2>
+          <button type="button" className="btn btn-sm" onClick={() => { setComposing(true); setOpenId(null) }}><Plus size={15} /> New chat</button>
+        </div>
+        <input className="wa-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" aria-label="Search chats" />
         {error && <p className="form-error">{error}</p>}
         {leads === null ? (
           <Loading />
-        ) : leads.length === 0 ? (
-          <p className="pt-muted">No messages yet. Send us one above and our replies will appear here.</p>
+        ) : shown.length === 0 ? (
+          <p className="pt-muted pt-small wa-none">{leads.length ? 'No chats match.' : 'No chats yet. Start one with “New chat”.'}</p>
         ) : (
-          <ul className={`pt-list${view === 'grid' ? ' vt-grid vt-rows' : ''}`}>
-            {leads.map((l) => (
-              <li key={l.id} className={openId === l.id ? 'open vt-wide' : ''}>
-                <button className="pt-row" onClick={() => setOpenId(openId === l.id ? null : l.id)} aria-expanded={openId === l.id}>
-                  <span className="pt-row-main">
-                    <strong>{l.service || 'General enquiry'}</strong>
-                    <span className="pt-muted pt-small">{fmtDate(l.created_at)}</span>
-                  </span>
-                  <StatusBadge status={l.status} />
-                </button>
-                {openId === l.id && (
-                  <div className="pt-detail">
-                    <div className="pt-msg pt-msg-client">
-                      <div className="pt-msg-meta">You · {fmtDate(l.created_at)}</div>
-                      <div className="pt-msg-body">{l.message || '(no message)'}</div>
-                    </div>
-                    <Thread supabase={supabase} lead={l} userId={user.id} asAdmin={false} onChange={load} />
-                  </div>
-                )}
-              </li>
-            ))}
+          <ul>
+            {shown.map((l) => {
+              const last = lastOf(l)
+              const unread = l.status === 'replied' && last?.from_admin
+              return (
+                <li key={l.id}>
+                  <button type="button" className={`wa-item${openId === l.id ? ' on' : ''}`} onClick={() => { setOpenId(l.id); setComposing(false) }}>
+                    <span className="wa-avatar">AE</span>
+                    <span className="wa-item-main">
+                      <strong>{l.service || 'General enquiry'}</strong>
+                      <span>{last ? `${last.from_admin ? '' : 'You: '}${last.body || `📎 ${last.file_name}`}` : l.message}</span>
+                    </span>
+                    <span className="wa-item-side">
+                      <small>{ago(last?.created_at || l.created_at)}</small>
+                      {unread ? <i className="wa-dot" aria-label="New reply" /> : l.status === 'closed' && <small>Closed</small>}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         )}
-      </div>
-    </>
+      </aside>
+      <section className="wa-main">
+        {composing ? (
+          <div className="wa-new">
+            <button type="button" className="wa-back" onClick={back}><ArrowLeft size={18} /> Chats</button>
+            <NewMessage profile={profile} user={user} onSent={async () => { const list = await load(); if (list[0]) { setOpenId(list[0].id); setComposing(false) } }} />
+          </div>
+        ) : open ? (
+          <Chat
+            key={open.id}
+            supabase={supabase}
+            lead={open}
+            userId={user.id}
+            asAdmin={false}
+            onChange={load}
+            head={
+              <div className="wa-head">
+                <button type="button" className="wa-back-ic" onClick={back} aria-label="Back to chats"><ArrowLeft size={20} /></button>
+                <span className="wa-avatar">AE</span>
+                <div><strong>AE Seller Team</strong><small>{open.service || 'General enquiry'} · <StatusBadge status={open.status} /></small></div>
+              </div>
+            }
+          />
+        ) : (
+          <div className="wa-empty">
+            <span className="wa-avatar big">AE</span>
+            <h2>Chat with the AE Seller team</h2>
+            <p className="pt-muted">Pick a chat on the left, or start a new one. You can send messages, pictures and documents.</p>
+            <button type="button" className="btn btn-sm" onClick={() => setComposing(true)}><Plus size={15} /> New chat</button>
+          </div>
+        )}
+      </section>
+    </div>
   )
 }
 

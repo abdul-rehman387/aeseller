@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ConsultForm from '../components/ConsultForm'
-import { blogPosts } from '../data/blogPosts'
+import { blogImage } from '../data/blogStore'
+import useBlogPosts from './blog/useBlogPosts'
 
 const featured = {
   tag: 'Industry Report',
@@ -10,10 +11,11 @@ const featured = {
   img: '1515879218367-8466d910aaa4',
 }
 
-const categories = ['All', 'Mobile', 'AI', 'Web', 'Cloud']
 
 export default function Insights() {
   const [tab, setTab] = useState('All')
+  const blogPosts = useBlogPosts()
+  const categories = ['All', ...['Mobile', 'AI', 'Web', 'Cloud', 'Business', 'Marketing'].filter((c) => blogPosts.some((b) => b.cat === c))]
   const filtered = tab === 'All' ? blogPosts : blogPosts.filter(b => b.cat === tab)
 
   return (
@@ -72,7 +74,7 @@ export default function Insights() {
             {filtered.map(b => (
               <div key={b.slug} className="blog">
                 <div className="img">
-                  <img src={`https://images.unsplash.com/photo-${b.img}?w=600&q=80&auto=format`} alt="" loading="lazy" />
+                  {blogImage(b) && <img src={blogImage(b)} alt="" loading="lazy" />}
                 </div>
                 <div className="bd">
                   <span className="blog-meta">{b.topic} · {b.readTime}</span>

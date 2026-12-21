@@ -50,6 +50,11 @@
       "source": "/checkout",
       "destination": "/contact",
       "permanent": true
+    },
+    {
+      "source": "/marketplace/category/website-development/woocommerce-templates",
+      "destination": "/marketplace/category/website-development/wordpress-plugins",
+      "permanent": true
     }
   ],
   "headers": [
@@ -91,6 +96,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/insights/:slug",
+      "destination": "/insights/post"
+    },
     {
       "source": "/marketplace/product/:slug",
       "destination": "/marketplace/product"

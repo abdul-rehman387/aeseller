@@ -7,7 +7,8 @@ import {
 } from 'lucide-react'
 import digitalServicesImg from '../assets/Digital-Services.webp'
 import { industries } from '../data/industries'
-import { blogPosts } from '../data/blogPosts'
+import { blogImage } from '../data/blogStore'
+import useBlogPosts from './blog/useBlogPosts'
 import { POS_FEATURES, ERP_FEATURES } from '../data/businessSystems'
 import {
   CONTACT_EMAIL, INFO_EMAIL, PHONE_HREF, WHATSAPP_DISPLAY, WHATSAPP_HREF,
@@ -338,6 +339,7 @@ const BLOG_TABS = ['All', 'AI', 'Mobile', 'Web', 'Cloud']
 
 export default function Home() {
   const [activeCase, setActiveCase] = useState(0),
+    blogPosts = useBlogPosts(),
     [blogTab, setBlogTab] = useState('All'),
     { form, onChange, onSubmit, sending, sent, error, honeypotField } = useLeadForm('home', {
       name: '',
@@ -1026,7 +1028,7 @@ export default function Home() {
               <article key={e.slug} className="blog">
                 <div className="img">
                   <img
-                    src={`https://images.unsplash.com/photo-${e.img}?w=600&q=80&auto=format`}
+                    src={blogImage(e)}
                     alt={e.h}
                     width="600"
                     height="340"

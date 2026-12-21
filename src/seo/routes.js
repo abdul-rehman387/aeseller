@@ -312,6 +312,8 @@ export const PRIVATE_ROUTES = [
   { path: '/wishlist', title: 'Your Wishlist | AE Seller Marketplace', description: 'Products you saved on the AE Seller Marketplace.', name: 'Wishlist', noindex: true },
   // Shell for /marketplace/product/<slug> when the product was added after the last build
   // (vercel.json rewrite). The product page writes its own title, canonical and JSON-LD.
+  // Shell for /insights/<slug> when the post was written in the admin panel after the last build
+  { path: '/insights/post', title: 'Article | AE Seller Blog', description: 'An article from the AE Seller blog.', name: 'Article', selfManaged: true, crumbs: [{ name: 'Insights', path: '/insights' }] },
   { path: '/marketplace/product', title: 'Product | AE Seller Marketplace', description: 'A digital product on the AE Seller Marketplace.', name: 'Product', selfManaged: true, crumbs: [MARKETPLACE] },
 ]
 
@@ -328,6 +330,7 @@ export function getRoute(pathname) {
   if (BY_PATH.has(p)) return BY_PATH.get(p)
   if (/^\/marketplace\/product\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/marketplace/product')
   if (/^\/seller\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/seller/profile')
+  if (/^\/insights\/[a-z0-9-]+$/.test(p)) return BY_PATH.get('/insights/post')
   return null
 }
 
@@ -475,7 +478,24 @@ function buildJsonLd(route, url) {
 
 /** Resolve everything the <head> needs for a pathname (falls back to the 404 entry). */
 export function getSeo(pathname) {
-  const route = getRoute(pathname) || NOT_FOUND_ROUTE
+  return seoFor(getRoute(pathname) || NOT_FOUND_ROUTE)
+}
+
+/** Head tags for a blog post written in the admin panel (row from blog_posts). */
+export function blogSeo(row) {
+  const title = row.title.length <= 48 ? `${row.title} | AE Seller` : row.title
+  return seoFor({
+    path: `/insights/${row.slug}`,
+    title: clip(title, 70),
+    description: clip(row.meta_description || row.excerpt, 160),
+    name: row.title,
+    crumbs: [INSIGHTS],
+    image: row.cover_url || DEFAULT_IMAGE,
+    article: { h: row.title, published: row.published_at?.slice(0, 10), updated: row.updated_at?.slice(0, 10) },
+  })
+}
+
+function seoFor(route) {
   const url = absUrl(route.path)
   return {
     route,
