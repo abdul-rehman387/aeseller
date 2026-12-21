@@ -313,7 +313,7 @@ export const PRIVATE_ROUTES = [
   // Shell for /marketplace/product/<slug> when the product was added after the last build
   // (vercel.json rewrite). The product page writes its own title, canonical and JSON-LD.
   // Shell for /insights/<slug> when the post was written in the admin panel after the last build
-  { path: '/insights/post', title: 'Article | AE Seller Blog', description: 'An article from the AE Seller blog.', name: 'Article', selfManaged: true, crumbs: [{ name: 'Insights', path: '/insights' }] },
+  { path: '/insights/post', title: 'Article | AE Seller Blog', description: 'An article from the AE Seller blog.', name: 'Article', selfManaged: true, noindex: true, crumbs: [{ name: 'Insights', path: '/insights' }] },
   { path: '/marketplace/product', title: 'Product | AE Seller Marketplace', description: 'A digital product on the AE Seller Marketplace.', name: 'Product', selfManaged: true, crumbs: [MARKETPLACE] },
 ]
 

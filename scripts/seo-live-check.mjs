@@ -52,7 +52,13 @@ for (const [t, ps] of titles) if (ps.length > 1) record(false, `duplicate title 
 
 // soft-404 protection
 await expectStatus('/this-page-should-not-exist-' + Date.now(), 404, 'unknown URL returns 404')
-await expectStatus('/insights/not-a-real-article', 404, 'unknown article returns 404')
+// Articles written in the admin panel are served from a shell until the next deploy gives them their own page,
+// so an unknown article is a 200 shell — it must say noindex before any script runs.
+{
+  const r = await get('/insights/not-a-real-article')
+  const noindex = /<meta name="robots" content="[^"]*noindex/.test(r.body) || /noindex/.test(r.xrobots)
+  record(r.status === 404 || noindex, 'unknown article is 404 or noindex', `${r.status}${noindex ? ' noindex' : ''}`)
+}
 
 // canonicalisation
 await expectStatus('/services/', [301, 308], 'trailing slash redirects')
