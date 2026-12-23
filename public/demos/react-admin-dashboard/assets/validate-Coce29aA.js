@@ -1,0 +1,1 @@
+var e=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e).trim());export{e as t};
