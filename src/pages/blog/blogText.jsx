@@ -3,7 +3,7 @@ import { safeUrl } from '../market/data'
 /**
  * Article text written in the admin panel:
  *   ## Heading   ### Smaller heading   - list item   1. numbered item
- *   ![picture description](https://...)   [link text](https://...)   blank line = new paragraph
+ *   ![picture description](https://...)   [link text](https://...)   **bold**   blank line = new paragraph
  */
 function blogBlocks(text) {
   const out = []
@@ -30,10 +30,12 @@ function blogBlocks(text) {
   return out
 }
 
-/** Text with [label](https://...) links; anything else stays plain text. */
+/** Text with [label](https://...) links and **bold**; anything else stays plain text. */
 function Inline({ text }) {
-  const parts = String(text).split(/(\[[^\]]+\]\([^)\s]+\))/g)
+  const parts = String(text).split(/(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*)/g)
   return parts.map((part, i) => {
+    const bold = part.match(/^\*\*([^*]+)\*\*$/)
+    if (bold) return <strong key={i}>{bold[1]}</strong>
     const m = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/)
     const href = m && (m[2].startsWith('/') && !m[2].startsWith('//') ? m[2] : safeUrl(m[2]))
     if (!href) return part

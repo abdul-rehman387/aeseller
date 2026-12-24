@@ -2,38 +2,14 @@
 // the article lists these services, and each of those service pages lists the article back.
 
 export const ARTICLE_SERVICES = {
-  'ai-transforming-enterprise-software-2026': ['/ai-agents-chatbots', '/workflow-automation', '/enterprise-software'],
-  'react-native-vs-flutter': ['/react-native-apps', '/cross-platform-apps', '/mobile-app-development'],
-  'hiring-a-software-development-partner': ['/enterprise-software', '/saas-development', '/react-nextjs-development'],
   'cloud-cost-optimization-strategies': ['/aws-solutions', '/cloud-migration', '/devops-cicd'],
   'hipaa-compliant-apps-checklist': ['/enterprise-software', '/mobile-app-development', '/api-integration'],
-  'generative-ai-for-product-teams-2026': ['/ai-consulting', '/ai-agents-chatbots', '/nlp-solutions'],
-  'microservices-vs-monoliths': ['/legacy-modernization', '/nodejs-development', '/api-integration'],
-  'devops-cicd-pipelines-2026': ['/devops-cicd', '/azure-devops', '/aws-solutions'],
   'dedicated-mobile-team-signs': ['/mobile-app-development', '/ios-app-development', '/android-app-development'],
 }
 
-const HIRING = 'hiring-a-software-development-partner'
-
 // Articles for service pages that no article names above.
 const EXTRA_ARTICLES = {
-  '/pos-software-development': [HIRING, 'microservices-vs-monoliths'],
-  '/erp-software-development': [HIRING, 'ai-transforming-enterprise-software-2026'],
-  '/ecommerce-development': [HIRING, 'microservices-vs-monoliths'],
-  '/cms-solutions': [HIRING],
-  '/machine-learning': ['generative-ai-for-product-teams-2026', 'ai-transforming-enterprise-software-2026'],
-  '/computer-vision': ['ai-transforming-enterprise-software-2026'],
-  '/telegram-discord-bots': ['ai-transforming-enterprise-software-2026'],
-  '/crypto-trading-bots': [HIRING],
-  '/mining-node-tools': ['devops-cicd-pipelines-2026'],
-  '/smart-contracts': [HIRING],
-  '/defi-platforms': [HIRING],
-  '/nft-marketplace': [HIRING],
-  '/web3-integration': [HIRING],
-  '/unity-3d-games': [HIRING],
-  '/unreal-engine': [HIRING],
-  '/ar-vr-games': [HIRING],
-  '/casual-mobile-games': ['dedicated-mobile-team-signs', 'react-native-vs-flutter'],
+  '/casual-mobile-games': ['dedicated-mobile-team-signs'],
 }
 
 const PORTFOLIO = '/portfolio'

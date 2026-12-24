@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Eye, EyeOff, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Clock, Eye, EyeOff, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Kebab, ViewToggle, useView } from '../../../components/ViewTools'
 import { friendlyError } from '../../../lib/useAuth'
 import { BLOG_CATEGORIES, isStaticSlug } from '../../../data/blogStore'
@@ -15,6 +15,18 @@ async function loadPosts(supabase) {
 }
 
 const BLANK = { title: '', slug: '', excerpt: '', meta_description: '', body: '', category: 'Web', cover_url: '', author_name: '', status: 'draft' }
+
+/** live, scheduled (published with a future date) or draft. */
+const stateOf = (p) => (p.status !== 'published' ? 'draft' : p.published_at && new Date(p.published_at) > new Date() ? 'scheduled' : 'live')
+const STATE = { live: ['Live', 'approved'], scheduled: ['Scheduled', 'pending'], draft: ['Draft', 'off'] }
+/** Publish now: keep the original date of a post that was live before, otherwise today. */
+const nowFields = (p) => (p.published_at && new Date(p.published_at) <= new Date() ? {} : { published_at: new Date().toISOString() })
+/** ISO time as the value of a datetime-local input, in this computer's time zone. */
+const toLocalInput = (iso) => {
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+const fmtWhen = (iso) => new Date(iso).toLocaleString('en', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 /** Admin > Blog: write, publish and manage articles for /insights. */
 export default function AdminBlog({ supabase, user }) {
@@ -37,7 +49,10 @@ export default function AdminBlog({ supabase, user }) {
     if (p.cover_url) await removeImage(supabase, p.cover_url).catch(() => {})
     run(supabase.from('blog_posts').delete().eq('id', p.id))
   }
-  const live = data.filter((p) => p.status === 'published').length
+  const count = (s) => data.filter((p) => stateOf(p) === s).length
+  const live = count('live')
+  const scheduled = count('scheduled')
+  const drafts = count('draft')
 
   return (
     <div className="pt-card">
@@ -49,21 +64,23 @@ export default function AdminBlog({ supabase, user }) {
         </div>
       </div>
       <p className="pt-muted pt-small">
-        {live} published · {data.length - live} {data.length - live === 1 ? 'draft' : 'drafts'}. Published articles appear on the <Link to="/insights">Blog</Link> and the home page right away.
-        Google gets their own page and a sitemap entry with the next site update.
+        {live} published · {scheduled} scheduled · {drafts} {drafts === 1 ? 'draft' : 'drafts'}. Published articles appear on the <Link to="/insights">Blog</Link> and the home page right away;
+        scheduled ones appear by themselves at the time you set. Google gets their own page and a sitemap entry with the next site update.
       </p>
       {(error || loadError) && <p className="form-error" role="alert">{error || loadError}</p>}
       {data.length === 0 ? (
-        <p className="pt-muted" style={{ marginTop: 12 }}>No articles yet. The 9 articles already on the blog are part of the website code and stay as they are.</p>
+        <p className="pt-muted" style={{ marginTop: 12 }}>No articles yet. The 3 articles already on the blog are part of the website code and stay as they are.</p>
       ) : (
         <ul className={`pt-list${view === 'grid' ? ' vt-grid' : ''}`}>
-          {data.map((p) => (
+          {data.map((p) => {
+            const st = stateOf(p)
+            return (
             <li key={p.id} className="st-admin-row">
               <span className="st-line-thumb"><img src={p.cover_url || '/og-cover.png'} alt="" loading="lazy" /></span>
               <div className="st-admin-info">
-                <strong>{p.status === 'published' ? <Link to={`/insights/${p.slug}`} target="_blank">{p.title}</Link> : p.title}</strong>
-                <span className="pt-small pt-muted">{p.category} · {p.read_minutes} min read · {p.status === 'published' ? `published ${fmtDate(p.published_at)}` : `draft, changed ${fmtDate(p.updated_at)}`}</span>
-                <div className="mk-post-state"><span className={`pt-badge mk-post-${p.status === 'published' ? 'approved' : 'off'}`}>{p.status === 'published' ? 'Live' : 'Draft'}</span></div>
+                <strong>{st === 'live' ? <Link to={`/insights/${p.slug}`} target="_blank">{p.title}</Link> : p.title}</strong>
+                <span className="pt-small pt-muted">{p.category} · {p.read_minutes} min read · {st === 'live' ? `published ${fmtDate(p.published_at)}` : st === 'scheduled' ? `goes live ${fmtWhen(p.published_at)}` : `draft, changed ${fmtDate(p.updated_at)}`}</span>
+                <div className="mk-post-state"><span className={`pt-badge mk-post-${STATE[st][1]}`}>{st === 'scheduled' && <Clock size={12} />} {STATE[st][0]}</span></div>
               </div>
               <div className="mk-row-btns">
                 <button type="button" className="btn btn-sm btn-ghost" onClick={() => setEditing(p)}>Edit</button>
@@ -71,16 +88,17 @@ export default function AdminBlog({ supabase, user }) {
                   label={`Actions for ${p.title}`}
                   items={[
                     { icon: Pencil, label: 'Edit', onClick: () => setEditing(p) },
-                    p.status === 'published' && { icon: ExternalLink, label: 'View on the blog', to: `/insights/${p.slug}` },
-                    p.status === 'published'
-                      ? { icon: EyeOff, label: 'Unpublish (make draft)', onClick: () => run(supabase.from('blog_posts').update({ status: 'draft' }).eq('id', p.id)) }
-                      : { icon: Eye, label: 'Publish', onClick: () => run(supabase.from('blog_posts').update({ status: 'published' }).eq('id', p.id)) },
+                    st === 'live' && { icon: ExternalLink, label: 'View on the blog', to: `/insights/${p.slug}` },
+                    st !== 'live' && { icon: Eye, label: 'Publish now', onClick: () => run(supabase.from('blog_posts').update({ status: 'published', ...nowFields(p) }).eq('id', p.id)) },
+                    st === 'draft' && { icon: Clock, label: 'Schedule…', onClick: () => setEditing(p) },
+                    st !== 'draft' && { icon: EyeOff, label: st === 'scheduled' ? 'Cancel schedule (make draft)' : 'Unpublish (make draft)', onClick: () => run(supabase.from('blog_posts').update({ status: 'draft' }).eq('id', p.id)) },
                     { icon: Trash2, label: 'Delete', tone: 'bad', onClick: () => remove(p) },
                   ]}
                 />
               </div>
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
     </div>
@@ -94,6 +112,9 @@ function BlogForm({ supabase, user, initial, onClose }) {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const isNew = !initial.id
+  const [when, setWhen] = useState(stateOf(initial) === 'scheduled' ? 'later' : 'now')
+  const [minAt] = useState(() => toLocalInput(new Date(Date.now() + 5 * 60000).toISOString()))
+  const [at, setAt] = useState(stateOf(initial) === 'scheduled' ? toLocalInput(initial.published_at) : '')
 
   const on = (e) => {
     const { name, value } = e.target
@@ -122,6 +143,13 @@ function BlogForm({ supabase, user, initial, onClose }) {
     if (!/^[a-z0-9][a-z0-9-]{2,79}$/.test(slug) || slug === 'post') return setError('Web address: 3-80 small letters, numbers and dashes.')
     if (isStaticSlug(slug)) return setError('An article with this web address already exists. Please change it.')
     if (f.body.trim().length < 50) return setError('Please write the article (at least 50 characters).')
+    let date = {}
+    if (status === 'published' && when === 'later') {
+      const d = new Date(at)
+      if (!at || Number.isNaN(d.getTime())) return setError('Please choose the date and time to publish.')
+      if (d.getTime() < Date.now() + 60000) return setError('The scheduled time must be in the future.')
+      date = { published_at: d.toISOString() }
+    } else if (status === 'published') date = nowFields(initial)
     setBusy(status)
     const row = {
       slug,
@@ -133,6 +161,7 @@ function BlogForm({ supabase, user, initial, onClose }) {
       cover_url: f.cover_url || null,
       author_name: f.author_name.trim() || null,
       status,
+      ...date,
     }
     const { error: e } = isNew ? await supabase.from('blog_posts').insert(row) : await supabase.from('blog_posts').update(row).eq('id', initial.id)
     setBusy('')
@@ -188,11 +217,22 @@ function BlogForm({ supabase, user, initial, onClose }) {
             <textarea name="body" value={f.body} onChange={on} rows={16} required maxLength={60000} className="bl-body" />
           </label>
           <p className="pt-small pt-muted bl-help">
-            <b>## Heading</b> · <b>### Small heading</b> · <b>- list item</b> · <b>1. numbered item</b> · <b>[link text](https://…)</b> ·{' '}
+            <b>## Heading</b> · <b>### Small heading</b> · <b>- list item</b> · <b>1. numbered item</b> · <b>[link text](https://…)</b> · <b>**bold**</b> ·{' '}
             <b>![picture description](https://…)</b> · an empty line starts a new paragraph.
           </p>
+          <fieldset className="bl-when">
+            <legend>When to publish</legend>
+            <label><input type="radio" name="when" checked={when === 'now'} onChange={() => setWhen('now')} /> Publish now</label>
+            <label><input type="radio" name="when" checked={when === 'later'} onChange={() => setWhen('later')} /> Schedule for later</label>
+            {when === 'later' && (
+              <span className="bl-when-at">
+                <input type="datetime-local" value={at} min={minAt} onChange={(e) => setAt(e.target.value)} required aria-label="Publish date and time" />
+                <small className="pt-muted">Your time zone: {Intl.DateTimeFormat().resolvedOptions().timeZone}. It goes live by itself at this time.</small>
+              </span>
+            )}
+          </fieldset>
           <div className="ds-btns">
-            <button className="btn btn-sm" disabled={Boolean(busy)}>{busy === 'published' ? 'Publishing…' : f.status === 'published' && !isNew ? 'Save and keep live' : 'Publish'}</button>
+            <button className="btn btn-sm" disabled={Boolean(busy)}>{busy === 'published' ? 'Saving…' : when === 'later' ? 'Schedule' : stateOf(initial) === 'live' ? 'Save and keep live' : 'Publish now'}</button>
             <button type="button" className="btn btn-sm btn-ghost" disabled={Boolean(busy)} onClick={() => save('draft')}>{busy === 'draft' ? 'Saving…' : 'Save as draft'}</button>
             <button type="button" className="btn btn-sm btn-ghost" onClick={onClose}>Cancel</button>
           </div>

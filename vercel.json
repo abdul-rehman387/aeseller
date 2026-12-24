@@ -42,6 +42,36 @@
       "permanent": true
     },
     {
+      "source": "/insights/ai-transforming-enterprise-software-2026",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/insights/react-native-vs-flutter",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/insights/hiring-a-software-development-partner",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/insights/generative-ai-for-product-teams-2026",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/insights/microservices-vs-monoliths",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/insights/devops-cicd-pipelines-2026",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
       "source": "/brand/ae-seller",
       "destination": "/about",
       "permanent": true

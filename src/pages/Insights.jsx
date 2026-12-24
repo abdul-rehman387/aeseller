@@ -4,14 +4,6 @@ import ConsultForm from '../components/ConsultForm'
 import { blogImage } from '../data/blogStore'
 import useBlogPosts from './blog/useBlogPosts'
 
-const featured = {
-  tag: 'Industry Report',
-  h: 'The State of Custom Software Development: 2026 Industry Report',
-  desc: 'We surveyed 200+ CTOs and engineering leaders to uncover the trends shaping how enterprises build, buy, and scale software this year - from AI-assisted development to the return of platform engineering.',
-  img: '1515879218367-8466d910aaa4',
-}
-
-
 export default function Insights() {
   const [tab, setTab] = useState('All')
   const blogPosts = useBlogPosts()
@@ -32,28 +24,12 @@ export default function Insights() {
                 written by the team that ships the projects, not a marketing desk.
               </p>
               <div className="pillars">
-                {['120+ Articles Published', '50k+ Monthly Readers', 'Written by Our Engineers', 'No Fluff, No Filler'].map(p => (
+                {['Practical Guides', 'Plain English', 'Written by Our Engineers', 'No Fluff, No Filler'].map(p => (
                   <div key={p}>{p}</div>
                 ))}
               </div>
             </div>
             <ConsultForm title={'Have a Project\nin Mind?'} />
-          </div>
-        </div>
-      </section>
-
-      <section className="sec" style={{ paddingTop: 0 }}>
-        <div className="wrap">
-          <div className="case">
-            <div>
-              <p style={{ color: 'var(--orange)', fontFamily: 'Poppins', fontWeight: 700, fontSize: 13, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 8 }}>{featured.tag}</p>
-              <h3>{featured.h}</h3>
-              <p>{featured.desc}</p>
-              <Link to="/" className="btn">Read Full Report</Link>
-            </div>
-            <div className="case-img">
-              <img src={`https://images.unsplash.com/photo-${featured.img}?w=700&q=80&auto=format`} alt="" loading="lazy" />
-            </div>
           </div>
         </div>
       </section>

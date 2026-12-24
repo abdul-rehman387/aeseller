@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { blogPosts } from '../data/blogPosts'
-import { blogImage, fromRow, prerenderedBlogPost } from '../data/blogStore'
+import { blogImage, fromRow, postText, prerenderedBlogPost } from '../data/blogStore'
 import { ARTICLE_SERVICES } from '../data/relatedLinks'
 import { getRoute, getSeo, blogSeo } from '../seo/routes'
 import { getSupabase } from '../lib/supabase'
@@ -20,7 +20,7 @@ function useAdminPost(slug, skip) {
     if (skip) return
     let on = true
     getSupabase()
-      .then((s) => s.from('blog_posts').select('*').eq('slug', slug).eq('status', 'published').maybeSingle())
+      .then((s) => s.from('blog_posts').select('*').eq('slug', slug).eq('status', 'published').lte('published_at', new Date().toISOString()).maybeSingle())
       .then(({ data }) => {
         if (!on) return
         setState({ slug, row: data || null })
@@ -50,6 +50,7 @@ export default function BlogArticle() {
     .filter(Boolean)
     .map((r) => ({ to: r.path, h: r.service, p: r.description }))
   const hero = post.cover || post.img ? blogImage(post, 1200) : null
+  const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
     <>
@@ -58,8 +59,9 @@ export default function BlogArticle() {
           <div className="article-head">
             <span className="blog-meta">
               {post.topic} · {post.readTime}
-              {post.author ? ` · ${post.author}` : ''}
-              {post.published ? ` · ${new Date(`${post.published}T12:00:00`).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}
+              {` · ${post.author || 'AE Seller Team'}`}
+              {post.published ? ` · ${day(post.published)}` : ''}
+              {post.updated && post.updated !== post.published ? ` · Updated ${day(post.updated)}` : ''}
             </span>
             <h1>{post.h}</h1>
             <p className="lead">{post.p}</p>
@@ -76,7 +78,7 @@ export default function BlogArticle() {
           )}
 
           <div className="article-body">
-            {coded ? coded.body.map((block, i) => (block.h2 ? <h2 key={i}>{block.h2}</h2> : <p key={i}>{block.p}</p>)) : <BlogBody text={row.body} />}
+            <BlogBody text={coded ? postText(coded) : row.body} />
           </div>
 
           <div className="article-back">

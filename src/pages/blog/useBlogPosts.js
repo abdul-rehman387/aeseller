@@ -8,7 +8,7 @@ export default function useBlogPosts() {
   useEffect(() => {
     let on = true
     getSupabase()
-      .then((s) => s.from('blog_posts').select(BLOG_LIST_COLS).eq('status', 'published').order('published_at', { ascending: false }).limit(200))
+      .then((s) => s.from('blog_posts').select(BLOG_LIST_COLS).eq('status', 'published').lte('published_at', new Date().toISOString()).order('published_at', { ascending: false }).limit(200))
       .then(({ data, error }) => on && !error && data && setRows(data))
       .catch(() => {})
     return () => {

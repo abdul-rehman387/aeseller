@@ -75,7 +75,7 @@ try {
 let blogs = []
 try {
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/blog_posts?status=eq.published&select=*&order=published_at.desc&limit=1000`,
+    `${SUPABASE_URL}/rest/v1/blog_posts?status=eq.published&published_at=lte.${encodeURIComponent(new Date().toISOString())}&select=*&order=published_at.desc&limit=1000`,
     { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, signal: AbortSignal.timeout(15000) },
   )
   if (!res.ok) throw new Error(`HTTP ${res.status}`)

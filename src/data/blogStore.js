@@ -12,7 +12,7 @@ const unsplash = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80
 /** Picture of a post card or article (code posts use Unsplash ids, admin posts a full URL). */
 export const blogImage = (post, w = 600) => post.cover || (post.img ? unsplash(post.img, w) : '/og-cover.png')
 
-export const readTime = (text) => `${Math.max(1, Math.round(String(text || '').split(/\s+/).length / 200))} min read`
+export { readTime, postText } from './readTime.js'
 
 /** A blog_posts row in the same shape as the posts in blogPosts.js. */
 export function fromRow(r) {

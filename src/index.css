@@ -1373,6 +1373,45 @@ header.scrolled .logo img {
   font-size: 15.5px;
   line-height: 1.8;
 }
+.article-body h3 {
+  color: var(--ink);
+  margin: 26px 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.article-body ul,
+.article-body ol {
+  margin: 0 0 20px;
+  padding-left: 22px;
+  color: var(--slate);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+.article-body li::marker {
+  color: var(--orange);
+}
+.article-body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.article-body a {
+  color: var(--orange-d);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.article-body a:hover {
+  color: var(--orange);
+}
 .article-back {
   border-top: 1px solid var(--line);
   max-width: 720px;
@@ -9050,4 +9089,47 @@ img.ds-avatar {
 }
 .wa-compose input[type='file'] {
   display: none !important;
+}
+.bl-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin: 4px 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.bl-when legend {
+  padding: 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.bl-when label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.bl-when-at {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-basis: 100%;
+}
+.bl-when-at input {
+  max-width: 260px;
+}
+.pt-badge svg {
+  vertical-align: -2px;
+}
+.bl-when input[type='radio'] {
+  width: auto !important;
+  margin: 0;
+  flex: none;
+  accent-color: var(--orange);
+}
+.bl-when label {
+  white-space: nowrap;
 }
