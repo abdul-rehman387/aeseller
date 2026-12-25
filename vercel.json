@@ -42,6 +42,16 @@
       "permanent": true
     },
     {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/home/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/insights/ai-transforming-enterprise-software-2026",
       "destination": "/insights",
       "permanent": true
