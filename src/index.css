@@ -9133,3 +9133,18 @@ img.ds-avatar {
 .bl-when label {
   white-space: nowrap;
 }
+
+/* Admin: move products to another seller */
+.tr-card h3 { margin-bottom: 18px; }
+.tr-card .sub { margin-top: -8px; }
+.tr-search { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; font-size: 14.5px; outline: none; }
+.tr-search:focus { border-color: var(--primary); }
+.tr-list { margin: 12px 0 14px; max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+.tr-opt { display: flex; gap: 10px; align-items: center; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.tr-opt:last-child { border-bottom: none; }
+.tr-opt:hover { background: var(--gray-bg); }
+.tr-opt.on { background: #fff4ec; }
+.tr-opt input { width: auto; margin: 0; accent-color: var(--orange); flex: none; }
+.tr-opt > span { display: flex; flex-direction: column; min-width: 0; }
+.tr-opt strong { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-list > p { padding: 12px; margin: 0; }

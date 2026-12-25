@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Archive, Copy, Download, ExternalLink, EyeOff, Pencil, Plus, Star, StarOff, Trash2, X } from 'lucide-react'
+import { Archive, Copy, Download, ExternalLink, EyeOff, Pencil, Plus, Star, StarOff, Trash2, UserRoundCog, X } from 'lucide-react'
 import { Kebab, ViewToggle, useView } from '../../components/ViewTools'
 import { friendlyError } from '../../lib/useAuth'
 import { fmtDate } from '../portal/format'
@@ -9,6 +9,7 @@ import { getCategory, getSub, imgSrc, priceLabel, productPath, effectivePrice } 
 import { CategoryIcon } from './ProductCard'
 import { removeImage } from './data'
 import ProductForm from './ProductForm'
+import TransferModal from './TransferModal'
 import { PRODUCT_STATUS, blankProduct, discountOf, toForm, toSlug } from './productRow'
 
 /** Admin panel > Products: add, edit, publish and delete store products. */
@@ -21,6 +22,8 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
   const [view, setView] = useView('admin-products')
   const [picked, setPicked] = useState([])
   const [error, setError] = useState('')
+  const [moving, setMoving] = useState(null)
+  const [notice, setNotice] = useState('')
 
   const load = useCallback(async () => {
     let query = supabase.from('products').select('*, delivery:product_delivery(note, link)').order('created_at', { ascending: false }).limit(1000)
@@ -144,6 +147,19 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
         <Link className="btn btn-sm btn-ghost" to="/marketplace" target="_blank">Open store</Link>
       </div>
       {error && <p className="form-error">{error}</p>}
+      {notice && <p className="pt-small" role="status">{notice}</p>}
+      {moving && (
+        <TransferModal
+          supabase={supabase}
+          products={moving}
+          onClose={() => setMoving(null)}
+          onDone={(n, name) => {
+            setMoving(null)
+            setNotice(n ? `Moved ${n === 1 ? '1 product' : `${n} products`} to ${name}.` : `Nothing to move: ${name} already owns ${moving.length === 1 ? 'it' : 'them'}.`)
+            load()
+          }}
+        />
+      )}
       {shown.length > 0 && (
         <div className="ds-bulk">
           <label className="st-check">
@@ -157,6 +173,7 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
               <button className="btn btn-sm btn-ghost" onClick={() => bulk({ featured: true })}>Feature</button>
               <button className="btn btn-sm btn-ghost" onClick={() => bulk({ featured: false })}>Unfeature</button>
               <button className="btn btn-sm btn-ghost" onClick={() => bulk({ status: 'archived' })}>Archive</button>
+              <button className="btn btn-sm btn-ghost" onClick={() => setMoving(rows.filter((r) => picked.includes(r.id)))}>Move to seller</button>
             </>
           )}
         </div>
@@ -198,6 +215,7 @@ export default function AdminProducts({ supabase, user, params, go, onChanged })
                       r.status === 'published' && { icon: ExternalLink, label: 'View in store', to: productPath(r.slug) },
                       r.file_name && { icon: Download, label: 'Get file', onClick: () => getFile(r) },
                       !r.from_seller && { icon: Copy, label: 'Duplicate', onClick: () => duplicate(r) },
+                      { icon: UserRoundCog, label: 'Move to another seller', onClick: () => setMoving([r]) },
                       { icon: r.featured ? StarOff : Star, label: r.featured ? 'Unfeature' : 'Feature', onClick: () => update(r, { featured: !r.featured }) },
                       r.status === 'published' && { icon: EyeOff, label: 'Unpublish', onClick: () => update(r, { status: 'draft' }) },
                       ['published', 'draft'].includes(r.status) && { icon: Archive, label: 'Archive', onClick: () => update(r, { status: 'archived' }) },
