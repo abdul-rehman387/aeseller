@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  BarChart3, CalendarDays, ClipboardCheck, FileText, LayoutDashboard, Mail, MessageCircle, MessageSquare, Package, Plus, Send, Settings,
+  BarChart3, CalendarDays, ClipboardCheck, FileText, ReceiptText, LayoutDashboard, Mail, MessageCircle, MessageSquare, Package, Plus, Send, Settings,
   Newspaper, ShieldCheck, ShieldOff, ShoppingBag, Star, Store, Users, UserRound,
 } from 'lucide-react'
 import useAuth, { friendlyError } from '../../lib/useAuth'
@@ -19,6 +19,7 @@ import AdminCalendar from './dash/AdminCalendar'
 import AdminReviews from './dash/AdminReviews'
 import AdminRequests from './dash/AdminRequests'
 import AdminBlog from './dash/AdminBlog'
+import AdminInvoices from './dash/AdminInvoices'
 import AdminMarketplace from '../market/AdminMarketplace'
 import AdminPosts from '../market/AdminPosts'
 import AdminProducts from '../market/AdminProducts'
@@ -32,6 +33,7 @@ const PAGES = {
   messages: ['Messages', 'Enquiries from the website and client portal.'],
   clients: ['Contacts', 'Everyone with an account, and who is an admin.'],
   products: ['Products', 'Your digital products, and the ones sellers send you to check.'],
+  invoices: ['Invoices', 'Make, print and track invoices for your services.'],
   orders: ['Orders', 'Confirm payments, cancel or refund.'],
   reviews: ['Reviews', 'What buyers say about your products.'],
   posts: ['Posts to check', 'Services and projects from sellers. They go live when you approve them.'],
@@ -48,6 +50,7 @@ const GROUPS = [
     { tab: 'calendar', label: 'Calendar', icon: CalendarDays },
     { tab: 'messages', label: 'Messages', icon: MessageSquare },
     { tab: 'clients', label: 'Contacts', icon: Users },
+    { tab: 'invoices', label: 'Invoices', icon: ReceiptText },
   ] },
   { title: 'Store', items: [
     { tab: 'products', label: 'Products', icon: Package, children: [
@@ -185,6 +188,7 @@ export default function Admin() {
       {tab === 'posts' && <AdminPosts supabase={supabase} onChanged={refresh} />}
       {tab === 'marketplace' && <AdminMarketplace supabase={supabase} />}
       {tab === 'requests' && <AdminRequests supabase={supabase} />}
+      {tab === 'invoices' && <AdminInvoices supabase={supabase} />}
       {tab === 'blog' && <AdminBlog supabase={supabase} user={user} />}
       {tab === 'settings' && (
         <div className="pt-grid pt-grid-even">
